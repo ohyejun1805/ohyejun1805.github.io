@@ -5,6 +5,7 @@ src/content.py(분야별 원고) + src/diagrams/*.svg + src/site.css → docs/ (
   docs/vision/index.html     Vision
   docs/robotics/index.html   로보틱스·자율주행
   docs/ai/index.html         ML·AI
+  docs/process/index.html    공정 자동화
   docs/driving/index.html    예전 주소 → robotics/ 로 이동
 
 실행:  python build.py
@@ -31,12 +32,11 @@ from content import ENTRIES, PROJECTS, SECTORS  # noqa: E402
 SITE_URL = "https://ohyejun1805.github.io/"
 EMAIL = "yjun1805@naver.com"
 GITHUB = "https://github.com/ohyejun1805"
-SECTOR_ORDER = ["vision", "robotics", "ai"]
-PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "uavugv", "gigacha", "lab", "vla"]
-HOME_THESIS = "실제 로봇에서 데이터를 모으고,<br>실험으로 기능을 개선합니다."
-HOME_INTRO = ("인하대학교 전기전자공학과 3학년, 미래자동차공학을 부전공하는 오예준입니다. "
-              "화재 순찰 로봇, 4륜 독립조향 플랫폼, 모래 지형 로버, 캠퍼스 배송 로봇을 팀으로 만들며 "
-              "카메라 인식, 로봇 주행, 모델 학습을 맡아 왔습니다. 관심 분야별로 한 일을 나눠 정리했습니다.")
+SECTOR_ORDER = ["vision", "robotics", "ai", "process"]
+PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "dispensing", "uavugv", "gigacha", "lab", "bdd", "vla"]
+HOME_THESIS = "로봇 인지와 자율주행,<br>머신비전 기반 공정 제어"
+HOME_INTRO = ("카메라 영상으로 주행 가능 영역을 분할하고, LiDAR로 구축한 지도에서 로봇의 위치를 추정합니다. "
+              "접착제 도포 시뮬레이터에서는 영상으로 측정한 도포 폭을 펌프 제어에 활용했습니다.")
 
 STRIP = [
     ("r1-couv-robot.jpg", "Co-UV 화재 순찰 로봇", "TurtleBot3 · Jetson · 열화상", "50% 50%", "robotics#couv"),
@@ -180,7 +180,7 @@ def figs_html(figs) -> str:
     return f'<div class="figs full" style="--n: {len(figs)};">{cells}</div>'
 
 
-def entry_html(e: dict, n: int, root: str) -> str:
+def entry_html(e: dict, n: int, root: str, sector: str) -> str:
     pname, pmeta = PROJECTS[e["id"]]
     meta = pmeta if e["title"] == pname else f"{pname} · {pmeta}"
     award = f'<p class="award">{e["award"]}</p>' if e.get("award") else ""
@@ -190,6 +190,10 @@ def entry_html(e: dict, n: int, root: str) -> str:
     md = f'<div class="ch-md">{media}</div>' if media else ""
     wide = f'<div class="full">{e["wide"]}</div>' if e.get("wide") else ""
     note = f'<p class="note-s full">{e["note"]}</p>' if e.get("note") else ""
+    links = "".join(
+        f'<a href="{root}{SECTORS[k]["dir"]}/#{item["id"]}"><b>{SECTORS[k]["name"]}</b>{item["title"]} →</a>'
+        for k in SECTOR_ORDER if k != sector for item in ENTRIES[k] if item["id"] == e["id"])
+    related = f'<nav class="related full" aria-label="{pname} 관련 항목">{links}</nav>' if links else ""
     html = f"""<article class="ch" id="{e['id']}" aria-labelledby="{e['id']}-t">
   <div class="wrap">
     <header class="ch-h">
@@ -211,18 +215,19 @@ def entry_html(e: dict, n: int, root: str) -> str:
     {wide}
     {figs_html(e.get('figs'))}
     {note}
+    {related}
   </div>
 </article>"""
     html = fill_diagrams(html, e["id"])
     html = fill_numbers(html, n)
-    return html.replace("{root}", root)
+    return re.sub(r"(?m)^ +$", "", html.replace("{root}", root))
 
 
 def sector_page(key: str) -> str:
     s = SECTORS[key]
     depth, root = 1, "../"
     entries = ENTRIES[key]
-    body = "\n\n".join(entry_html(e, i, root) for i, e in enumerate(entries, 1))
+    body = "\n\n".join(entry_html(e, i, root, key) for i, e in enumerate(entries, 1))
     toc = "\n            ".join(
         f'<li><a href="#{e["id"]}"><span class="no">{i}</span><span class="t">{e["title"]}'
         f'<small>{PROJECTS[e["id"]][0]}</small></span><span class="go" aria-hidden="true">↓</span></a></li>'
@@ -244,7 +249,7 @@ def sector_page(key: str) -> str:
       <div>
         <p class="intro">{s["intro"]}</p>
         <section>
-          <h2 class="sh">이 분야에서 쓴 기술</h2>
+          <h2 class="sh">핵심 기술</h2>
           <dl class="stack">
             {stack}
           </dl>
@@ -253,7 +258,7 @@ def sector_page(key: str) -> str:
       </div>
       <div>
         <section>
-          <h2 class="sh h-row">{s["name"]}에서 한 일 <span>{len(entries)}건</span></h2>
+          <h2 class="sh h-row">프로젝트 목차 <span>{len(entries)}건</span></h2>
           <ol class="toc">
             {toc}
           </ol>
@@ -272,17 +277,18 @@ def sector_page(key: str) -> str:
 def home_page() -> str:
     depth = 0
     strip = "\n      ".join(
-        f'<figure><a href="{p.split("#")[0]}/#{p.split("#")[1]}"><div class="ph" style="--ar: 4 / 5; --pos: {pos};">'
-        f'<img src="photos/{src}" alt="{name}"></div></a><figcaption>{name}<span class="src">{sub}</span></figcaption></figure>'
+        f'<a href="{p.replace("#", "/#")}" title="{sub}"><div class="ph" style="--ar: 4 / 3; --pos: {pos};">'
+        f'<img src="photos/{src}" alt=""></div><span>{name}</span></a>'
         for src, name, sub, pos, p in STRIP)
     rows = []
     for i, key in enumerate(SECTOR_ORDER, 1):
         s = SECTORS[key]
-        titles = " · ".join(e["title"] for e in ENTRIES[key][:4])
-        rows.append(f"""<li><a href="{href(key, depth)}">
-            <span class="no">{i}</span>
+        pid, experiment, result = s["highlight"]
+        rows.append(f"""<li><a href="{href(key, depth)}#{pid}">
+            <span class="no">{i:02}</span>
             <span class="f-name">{s["name"]}</span>
-            <span class="f-desc">{s["home"]}<small>{s["keywords"]}</small><em>{titles}</em></span>
+            <span class="f-desc">{experiment}<small>{s["keywords"]}</small></span>
+            <strong>{result}</strong>
             <span class="go" aria-hidden="true">→</span>
           </a></li>""")
     fields = "\n          ".join(rows)
@@ -299,16 +305,20 @@ def home_page() -> str:
         mrows.append(f'<tr><td class="k">{name}<small>{meta}</small></td>{"".join(cells)}</tr>')
     matrix = "\n              ".join(mrows)
     th = "".join(f'<th><a href="{href(k, depth)}">{SECTORS[k]["name"]}</a></th>' for k in SECTOR_ORDER)
-    return (head("오예준 기술 포트폴리오", "인하대학교 전기전자공학과 오예준. Vision, 로보틱스·자율주행, ML·AI 분야별 프로젝트 포트폴리오.",
+    return (head("오예준 기술 포트폴리오", "인하대학교 전기전자공학과 오예준. Vision, 로보틱스·자율주행, ML·AI, 공정 자동화 분야별 프로젝트 포트폴리오.",
                  HOME_THESIS.replace("<br>", " "), "", depth) + bar(None, depth) + f"""
 <main id="main">
 <section class="hero home" aria-labelledby="thesis">
   <div class="wrap">
-    <div class="hero-h">
-      <div class="cl" aria-hidden="true">0</div>
+    <div class="overview">
       <div>
+        <p class="author">오예준 · 전기전자공학</p>
         <h1 id="thesis">{HOME_THESIS}</h1>
         <p class="intro">{HOME_INTRO}</p>
+        <div class="jump"><a href="#matrix-t">프로젝트 {len(PROJECT_ORDER)}개 전체 보기 ↓</a><a href="process/">공정 자동화 →</a></div>
+      </div>
+      <div class="strip">
+        {strip}
       </div>
     </div>
     <dl class="who who-row">
@@ -319,18 +329,9 @@ def home_page() -> str:
   </div>
 </section>
 
-<section class="sec" aria-labelledby="robots-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="robots-t">다뤄 본 로봇</h2>
-    <div class="strip">
-      {strip}
-    </div>
-  </div>
-</section>
-
 <section class="sec" aria-labelledby="fields-t">
   <div class="wrap">
-    <h2 class="sec-t" id="fields-t">관심 분야</h2>
+    <h2 class="sec-t" id="fields-t">분야별 대표 실험</h2>
     <ol class="fields">
           {fields}
     </ol>
@@ -340,7 +341,7 @@ def home_page() -> str:
 <section class="sec" aria-labelledby="matrix-t">
   <div class="wrap">
     <h2 class="sec-t" id="matrix-t">프로젝트 한눈에</h2>
-    <p class="sec-d">같은 프로젝트도 분야마다 다른 부분을 다룹니다. 칸을 누르면 해당 분야 페이지의 설명으로 이동합니다.</p>
+    <p class="sec-d">프로젝트별로 구현한 기능과 검증 결과를 분야별로 정리했습니다.</p>
     <div class="matrix-wrap">
       <table class="matrix">
         <thead><tr><th>프로젝트</th>{th}</tr></thead>
@@ -383,7 +384,8 @@ def add_img_dims(html: str, out_dir: Path) -> str:
         src = re.search(r'src="([^"]+)"', tag).group(1)
         with Image.open((out_dir / src).resolve()) as im:
             w, h = im.size
-        return tag[:-1] + f' width="{w}" height="{h}" loading="lazy" decoding="async">'
+        loading = "eager" if out_dir == OUT and src != "photos/p7-award-advantech.jpg" else "lazy"
+        return tag[:-1] + f' width="{w}" height="{h}" loading="{loading}" decoding="async">'
     return re.sub(r"<img\b[^>]*>", repl, html)
 
 

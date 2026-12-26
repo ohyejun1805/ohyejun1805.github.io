@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오예준 · 공정 자동화 포트폴리오</title>
+<meta name="description" content="접착제 도포 시뮬레이터에서 펌프 제어 방식 6종을 비교하고 카메라 측정 편향이 도포 품질에 미치는 영향을 분석했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/process/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="오예준 · 공정 자동화 포트폴리오">
+<meta property="og:description" content="접착제 도포 공정의 폐루프 제어와 품질 평가">
+<meta property="og:url" content="https://ohyejun1805.github.io/process/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="분야">
+      <ul class="nav">
+        <li><a href="../">홈</a></li>
+        <li><a href="../vision/">Vision</a></li>
+        <li><a href="../robotics/"><span class="nl-l">로보틱스·자율주행</span><span class="nl-s">로봇·주행</span></a></li>
+        <li><a href="../ai/">ML·AI</a></li>
+        <li><a href="../process/" aria-current="page"><span class="nl-l">공정 자동화</span><span class="nl-s">공정</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="thesis">
+  <div class="wrap">
+    <div class="hero-h">
+      <div class="cl" aria-hidden="true">0</div>
+      <div>
+        <h1 id="thesis">접착제 도포 공정의<br>폐루프 제어와 품질 평가</h1>
+      </div>
+    </div>
+    <div class="hero-b">
+      <div>
+        <p class="intro">컨베이어 속도를 입력으로 쓰는 피드포워드 제어와 카메라로 측정한 도포 폭을 이용하는 PI 피드백을 결합했습니다. 시뮬레이터에서 노즐과 카메라 사이의 이송 지연과 조명에 따른 측정 편향이 제어 성능에 미치는 영향을 각각 분석했습니다.</p>
+        <section>
+          <h2 class="sh">핵심 기술</h2>
+          <dl class="stack">
+            <dt>제어</dt><dd>피드포워드 · PI · 적응 제어</dd>
+            <dt>측정</dt><dd>OpenCV HSV · U-Net · ONNX</dd>
+            <dt>품질</dt><dd>폭 오차 · 측정 편향 · Cpk</dd>
+            <dt>진단</dt><dd>규칙 기반 진단 · 랜덤 포레스트</dd>
+          </dl>
+        </section>
+        <p class="also">다른 분야로 보기 · <a href="../vision/">Vision</a> · <a href="../robotics/">로보틱스·자율주행</a> · <a href="../ai/">ML·AI</a></p>
+      </div>
+      <div>
+        <section>
+          <h2 class="sh h-row">프로젝트 목차 <span>1건</span></h2>
+          <ol class="toc">
+            <li><a href="#dispensing"><span class="no">1</span><span class="t">이송 지연 보상과 적응형 펌프 제어<small>접착제 도포 시뮬레이터</small></span><span class="go" aria-hidden="true">↓</span></a></li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<article class="ch" id="dispensing" aria-labelledby="dispensing-t">
+  <div class="wrap">
+    <header class="ch-h">
+      <div class="cl" aria-hidden="true">1</div>
+      <div class="ttl">
+        <h2 id="dispensing-t"><span class="sr">1 </span>이송 지연 보상과 적응형 펌프 제어</h2>
+        <p class="meta">접착제 도포 시뮬레이터 · 가상 설비 · 합성 영상 기반 검증</p>
+      </div>
+
+    </header>
+    <p class="lead">벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.</p>
+    <div class="ch-body">
+      <div class="ch-tx">
+        <p class="role">목표 폭을 5 mm, 허용 범위를 4.5–5.5 mm로 정하고 펌프 맥동과 카메라 지연까지 동시에 적용해 제어 방식 6종을 비교했습니다.</p>
+        <ol class="keys"><li><span>벨트 속도로 필요한 펌프 출력을 미리 계산하고, 카메라가 측정한 폭과 목표 폭의 차이를 PI 제어로 보정</span></li><li><span>측정 위치에 도달한 접착제를 바를 당시의 펌프 명령을 반영해 평균 오차를 0.23 mm에서 0.18 mm로 축소</span></li><li><span>펌프 성능 변화에 맞춰 출력 계산식을 조정하면 오차는 0.17 mm까지 감소. 기포로 인한 순간적인 도포 끊김은 제어만으로 해결하기 어려웠음</span></li></ol>
+      </div>
+      <div class="ch-md"><figure><ul class="errors"><li style="--pct:100.00%"><span>고정 출력</span><b>2.02 mm</b></li><li style="--pct:43.56%"><span>피드포워드</span><b>0.88 mm</b></li><li style="--pct:17.33%"><span>PI 피드백</span><b>0.35 mm</b></li><li style="--pct:11.39%"><span>피드포워드 + PI</span><b>0.23 mm</b></li><li style="--pct:8.91%"><span>피드포워드 + PI + 지연 보상</span><b>0.18 mm</b></li><li style="--pct:8.42%"><span>적응 제어</span><b>0.17 mm</b></li></ul><figcaption><span class="no">그림 1.1</span>제어 방식별 평균 도포 폭 오차<span class="src">복합 외란 시뮬레이션 · 막대가 짧을수록 목표 폭에 가깝습니다.</span></figcaption></figure></div>
+    </div>
+    <div class="full"><figure><div class="scroll" tabindex="0" role="region" aria-label="도포 폭 제어 루프 도식" style="--dg-min: 45rem;"><svg class="dg" viewBox="0 0 900 232" role="img" aria-labelledby="dispensing-dispensing" text-anchor="middle" font-size="16">
+  <title id="dispensing-dispensing">목표 폭과 측정 폭의 차이에 따라 PI 제어가 피드포워드 출력을 보정한다. 카메라는 노즐에서 제품이 이송된 뒤 도포 폭을 측정한다.</title>
+  <defs>
+    <marker id="dispensing-dispensing-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#1b2f55" d="M0 0L7 3.5L0 7Z"/></marker>
+  </defs>
+  <g fill="#e4e9f2" stroke="#1b2f55" stroke-width="1.5">
+    <rect x="190" y="8" width="170" height="48"/>
+    <rect x="190" y="90" width="170" height="48"/>
+    <rect x="500" y="90" width="140" height="48"/>
+    <rect x="710" y="90" width="166" height="48"/>
+    <rect x="490" y="177" width="160" height="48"/>
+    <rect x="190" y="177" width="170" height="48"/>
+    <circle cx="130" cy="114" r="15" fill="white"/>
+    <circle cx="426" cy="114" r="15" fill="white"/>
+  </g>
+  <g font-weight="700">
+    <text x="275" y="38">피드포워드</text><text x="275" y="120">PI 제어</text>
+    <text x="570" y="120">펌프 · 노즐</text><text x="793" y="120">접착제 도포</text>
+    <text x="570" y="207">이송 지연</text><text x="275" y="207">카메라 폭 측정</text>
+    <text x="130" y="120">Σ</text><text x="426" y="120">+</text>
+  </g>
+  <g fill="none" stroke="#1b2f55" stroke-width="2" marker-end="url(#dispensing-dispensing-arrow)">
+    <path d="M112 32H188"/><path d="M360 32H426V97"/><path d="M90 114H113"/>
+    <path d="M145 114H188"/><path d="M360 114H409"/><path d="M441 114H498"/>
+    <path d="M640 114H708"/><path d="M793 138V201H652"/><path d="M490 201H362"/><path d="M190 201H130V131"/>
+  </g>
+  <text x="58" y="38">벨트 속도</text><text x="45" y="120">목표 폭</text>
+  <text x="106" y="102">+</text><text x="114" y="151">−</text>
+  <text x="470" y="103">출력</text><text x="675" y="103">유량</text>
+  <text x="723" y="188">도포 폭</text><text x="63" y="207">측정값</text>
+</svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 1.2</span>도포 폭 제어 루프<span class="src">목표 폭 5 mm · 카메라 위치까지의 이송 지연을 고려한 피드백</span></figcaption></figure><section><p class="cap"><span class="no">표 1.1</span>조명과 측정 방식이 도포 품질에 미치는 영향</p><div class="scroll" tabindex="0" role="region" aria-label="조명과 측정 방식이 도포 품질에 미치는 영향"><table class="t-res"><thead><tr><th>실험 조건</th><th class="n">측정 편향</th><th class="n">도포 폭 오차</th></tr></thead><tbody><tr><td class="k">기준 조명 · HSV</td><td class="n">−0.001 mm</td><td class="n after">0.135 mm</td></tr><tr><td class="k">어두운 조명 · HSV</td><td class="n">−0.336 mm</td><td class="n after">0.336 mm</td></tr><tr><td class="k">어두운 조명 · U-Net</td><td class="n">−0.059 mm</td><td class="n after">0.140 mm</td></tr></tbody></table></div><p class="note-s">별도 조명 실험에서 HSV가 폭을 좁게 측정하자 제어기가 펌프 출력을 높였습니다. 이때 카메라 측정값으로 계산한 공정능력지수(Cpk)는 2.25였지만 시뮬레이터 기준값으로는 1.38이었습니다. 측정 신뢰성을 확인할 때까지 품질 판정을 보류하도록 했습니다.</p></section></div>
+
+    <p class="note-s full">펌프와 재료 특성은 가정값이며 실물 설비에서는 검증하지 않았습니다.</p>
+    <nav class="related full" aria-label="접착제 도포 시뮬레이터 관련 항목"><a href="../ai/#dispensing"><b>ML·AI</b>접착제 도포 폭 측정 모델 비교 →</a></nav>
+  </div>
+</article>
+
+<section class="end" aria-labelledby="end-t">
+  <div class="wrap">
+    <header class="ch-h">
+      <div class="cl" aria-hidden="true">2</div>
+      <div class="ttl"><h2 id="end-t">수상과 활동</h2></div>
+    </header>
+    <div class="end-b">
+      <div class="awards2">
+        <figure>
+          <div class="ph paper" style="--ar: 1100 / 1416;"><img src="../photos/p7-award-advantech.jpg" alt="2026 Advantech Innoworks Project 대상 상장. 팀명 Co-UV, 인하대학교 총장 명의." width="1100" height="1416" loading="lazy" decoding="async"></div>
+          <figcaption><b>대상</b>2026 Advantech AIoT Innoworks · 인하대학교 총장상</figcaption>
+        </figure>
+        <ul class="awards">
+          <li><b>대상</b><span>2026 Advantech AIoT Innoworks<small>Co-UV 순찰 로봇 · 인하대학교 총장상 · 2026.12.17</small></span></li>
+          <li><b>금상</b><span>에어로텍 트랙 경진대회<small>Co-UV 화재 순찰 로봇 · 팀 성과 · 2026.10</small></span></li>
+          <li><b>장려상</b><span>2026-2 연구동향분석 포스터 경진대회<small>VLA 로봇 연구 분석 · 단독</small></span></li>
+          <li><b>수행</b><span>한이음 드림업(ICT멘토링)<small>캠퍼스 자율 배송 로봇 · 2026.04–10</small></span></li>
+          <li><b>참가</b><span>2026 대학생 AI·SW 모빌리티 경진대회<small>KATRI · THE GIGACHA · 2026.10.30–31</small></span></li>
+        </ul>
+      </div>
+      <div class="colophon">
+        <p class="c-thesis">접착제 도포 공정의<br>폐루프 제어와 품질 평가</p>
+        <dl>
+          <dt>성명</dt><dd>오예준 · 인하대학교 전기전자공학과</dd>
+          <dt>이메일</dt><dd><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></dd>
+          <dt>GitHub</dt><dd><a href="https://github.com/ohyejun1805">github.com/ohyejun1805</a></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<svg class="dg" viewBox="0 0 900 232" role="img" aria-labelledby="{id}" text-anchor="middle" font-size="16">
+  <title id="{id}">목표 폭과 측정 폭의 차이에 따라 PI 제어가 피드포워드 출력을 보정한다. 카메라는 노즐에서 제품이 이송된 뒤 도포 폭을 측정한다.</title>
+  <defs>
+    <marker id="{id}-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#1b2f55" d="M0 0L7 3.5L0 7Z"/></marker>
+  </defs>
+  <g fill="#e4e9f2" stroke="#1b2f55" stroke-width="1.5">
+    <rect x="190" y="8" width="170" height="48"/>
+    <rect x="190" y="90" width="170" height="48"/>
+    <rect x="500" y="90" width="140" height="48"/>
+    <rect x="710" y="90" width="166" height="48"/>
+    <rect x="490" y="177" width="160" height="48"/>
+    <rect x="190" y="177" width="170" height="48"/>
+    <circle cx="130" cy="114" r="15" fill="white"/>
+    <circle cx="426" cy="114" r="15" fill="white"/>
+  </g>
+  <g font-weight="700">
+    <text x="275" y="38">피드포워드</text><text x="275" y="120">PI 제어</text>
+    <text x="570" y="120">펌프 · 노즐</text><text x="793" y="120">접착제 도포</text>
+    <text x="570" y="207">이송 지연</text><text x="275" y="207">카메라 폭 측정</text>
+    <text x="130" y="120">Σ</text><text x="426" y="120">+</text>
+  </g>
+  <g fill="none" stroke="#1b2f55" stroke-width="2" marker-end="url(#{id}-arrow)">
+    <path d="M112 32H188"/><path d="M360 32H426V97"/><path d="M90 114H113"/>
+    <path d="M145 114H188"/><path d="M360 114H409"/><path d="M441 114H498"/>
+    <path d="M640 114H708"/><path d="M793 138V201H652"/><path d="M490 201H362"/><path d="M190 201H130V131"/>
+  </g>
+  <text x="58" y="38">벨트 속도</text><text x="45" y="120">목표 폭</text>
+  <text x="106" y="102">+</text><text x="114" y="151">−</text>
+  <text x="470" y="103">출력</text><text x="675" y="103">유량</text>
+  <text x="723" y="188">도포 폭</text><text x="63" y="207">측정값</text>
+</svg>
