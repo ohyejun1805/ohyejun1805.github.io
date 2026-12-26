@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalman Filter: 칼만 게인 - 오예준 기술 노트</title>
+<meta name="description" content="예측 불확실성과 측정 불확실성의 비율로 칼만 게인이 정해지는 원리를 스칼라 식으로 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/control/kalman-filter/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kalman Filter: 칼만 게인 - 오예준 기술 노트">
+<meta property="og:description" content="예측 불확실성과 측정 불확실성의 비율로 칼만 게인이 정해지는 원리를 스칼라 식으로 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/control/kalman-filter/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/control/">제어, 상태 추정</a></li><li><span aria-current="page">Kalman Filter: 칼만 게인</span></li></ol></nav>
+    <h1 id="nt-t">Kalman Filter: 칼만 게인</h1>
+    <p class="intro">예측 불확실성과 측정 불확실성의 비율로 칼만 게인이 정해지는 원리를 스칼라 식으로 정리했습니다.</p>
+    <p class="note-meta"><span><b>분류</b>개념</span><span><b>출처</b>자율주행 동아리 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#gigacha">자율주행 동아리 LiDAR 인지</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<ul>
+<li>칼만 게인의  핵심</li>
+</ul>
+<pre><code class="language-cpp">  Eigen::MatrixXd K = P_ * H_.transpose() * S.inverse();
+</code></pre>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.1297em;vertical-align:-0.7693em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>스칼라 형태로 보면 이해하기 쉽다.</p>
+<p>쉽게 말해, 예측 불확실성에 측정 불확실성(lidar) 더한 거 분에 예측 불확실성이다.</p>
+<p>0 &lt; K &lt; 1인데,</p>
+<p>P&gt;&gt;R이면, K값이 엄청 크게 나올거다 ( ex. P=1000, R=1 → K=0.999)</p>
+<p>측정 불확실성이 1이면 완전 믿을만 하다는거! K가 높으면 측정값을 믿겠다!!</p>
+<p>P&lt;&lt;R이면, K값이 엄청 작아짐( ex. P=1, R=1000 → K=0.0009)</p>
+<p>예측 불확실성이 1이면 내 예측이 완전 맞다는거! K가 작으면 내 예측을 믿을게</p>
+<p>이런 구조임.</p>
+<pre><code class="language-cpp">        P_ = (I - K * H_) * P_;
+</code></pre>
+<p>이 칼만 게인을 토대로 내 예측 불확실성을 또 업데이트해</p>
+<p>1에서 내 예측이 믿음직한 정도를 빼서, P를 계속 업데이트해가면,</p>
+<p>P가 예측 불확실성이 작은 값으로 계속 수정되겠지.</p>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="next" href="../../../knowledge/control/quaternion/"><small>다음 노트 →</small><span>Quaternion: 회전 표현</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

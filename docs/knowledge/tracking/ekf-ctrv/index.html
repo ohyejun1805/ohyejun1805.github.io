@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EKF와 CTRV 모델: LiDAR 객체 추적 - 오예준 기술 노트</title>
+<meta name="description" content="속도와 회전율이 일정하다고 보는 CTRV 모델에 확장 칼만 필터를 적용해 LiDAR 객체를 추적하고, 동적 물체와 정적 물체를 구분한 기록입니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/tracking/ekf-ctrv/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="EKF와 CTRV 모델: LiDAR 객체 추적 - 오예준 기술 노트">
+<meta property="og:description" content="속도와 회전율이 일정하다고 보는 CTRV 모델에 확장 칼만 필터를 적용해 LiDAR 객체를 추적하고, 동적 물체와 정적 물체를 구분한 기록입니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/tracking/ekf-ctrv/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/tracking/">자율주행 LiDAR 인지, 추적</a></li><li><span aria-current="page">EKF와 CTRV 모델: LiDAR 객체 추적</span></li></ol></nav>
+    <h1 id="nt-t">EKF와 CTRV 모델: LiDAR 객체 추적</h1>
+    <p class="intro">속도와 회전율이 일정하다고 보는 CTRV 모델에 확장 칼만 필터를 적용해 LiDAR 객체를 추적하고, 동적 물체와 정적 물체를 구분한 기록입니다.</p>
+    <p class="note-meta"><span><b>분류</b>적용 기록</span><span><b>출처</b>자율주행 동아리 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#gigacha">자율주행 동아리 LiDAR 인지</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<p>원래 트래킹 코드에서 확장 칼만 필터를 적용하고, 동적 물체와 정적 물체를 구분해서 트래킹함.</p>
+<ul>
+<li>CTRV model (Constant Turn Rate and Velocity Model)</li>
+</ul>
+<p>속도 v 와 핸들을 꺾는 정도 Turn Rate가 일정하다고 가정하고 위치를 예측하는 모델.</p>
+<p>class ExtendedKalmanFilter 지정</p>
+<ul>
+<li>ExtendKalmanFilter() 생성자 초기화 단계</li>
+</ul>
+<p>state_ vector : x, y, z, v, yaw, yaw_rate (6차원임) 다 0.</p>
+<p><span class="img-note">그림: state_ vector 초기화 (노션 원본에만 있음)</span>P_ 행렬 (초기 예측 오차 공분산)</p>
+<p><span class="img-note">그림: P_ 행렬 초기화 (노션 원본에만 있음)</span>Q_ 행렬 (프로세스 노이즈 공분산)</p>
+<p><span class="img-note">그림: Q_ 행렬 초기화 (노션 원본에만 있음)</span>R_행렬 (관측 노이즈 공분산)</p>
+<p><span class="img-note">그림: R_행렬 초기화 (노션 원본에만 있음)</span>그다음 초기화 함수 선언</p>
+<p><span class="img-note">그림: 초기화 함수 (노션 원본에만 있음)</span>정지물체 속도 0 set</p>
+<p><span class="img-note">그림: 정지물체 속도 설정 (노션 원본에만 있음)</span>void predict (double dt) 단위 시간마다 예측하는 함수</p>
+<pre><code class="language-cpp">    void predict(double dt)
+    {
+        if (!initialized_) return;
+        //초기화 안되었을 시 반환
+
+        double v = state_(3);
+        double yaw = state_(4);
+        double yaw_rate = state_(5);
+
+        // 1. 상태 예측 (CTRV 모델)
+        if (fabs(yaw_rate) &gt; 0.001) {
+            state_(0) += (v / yaw_rate) * (sin(yaw + yaw_rate * dt) - sin(yaw));
+            state_(1) += (v / yaw_rate) * (-cos(yaw + yaw_rate * dt) + cos(yaw));
+        } else {
+            state_(0) += v * cos(yaw) * dt;
+            state_(1) += v * sin(yaw) * dt;
+        }
+        // z는 등속 유지 (state_(2) += 0)
+        state_(4) += yaw_rate * dt;
+
+        // 2. 자코비안 F 계산
+        Eigen::MatrixXd Fj = Eigen::MatrixXd::Identity(6, 6);
+        if (fabs(yaw_rate) &gt; 0.001) {
+            double theta_new = yaw + yaw_rate * dt;
+            Fj(0, 3) = (1/yaw_rate) * (sin(theta_new) - sin(yaw));
+            Fj(0, 4) = (v/yaw_rate) * (cos(theta_new) - cos(yaw));
+            Fj(0, 5) = (dt*v/yaw_rate)*cos(theta_new) - (v/pow(yaw_rate,2))*(sin(theta_new)-sin(yaw));
+            Fj(1, 3) = (1/yaw_rate) * (-cos(theta_new) + cos(yaw));
+            Fj(1, 4) = (v/yaw_rate) * (sin(theta_new) - sin(yaw));
+            Fj(1, 5) = (dt*v/yaw_rate)*sin(theta_new) - (v/pow(yaw_rate,2))*(-cos(theta_new)+cos(yaw));
+        } else {
+            Fj(0, 3) = cos(yaw) * dt;
+            Fj(0, 4) = -v * sin(yaw) * dt;
+            Fj(1, 3) = sin(yaw) * dt;
+            Fj(1, 4) = v * cos(yaw) * dt;
+        }
+        Fj(4, 5) = dt;
+
+        // 3. 공분산 예측
+        P_ = Fj * P_ * Fj.transpose() + Q_;
+    }
+</code></pre>
+<p>inital 안되어 있으면 반환,</p>
+<p>yaw_rate 각속도가 조금이라도 있으면 위치 예측</p>
+<p>자코비안 Fj 계산. yaw_rate 있을 때 없을때 나눠서!</p>
+<p>공분산 예측! <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9933em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord" style="margin-right:0.0278em;">_</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.0358em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0572em;">j</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span></p>
+<p>P는 불확실성이고, Fj는 변환행렬 Q는 프로세스 노이즈.</p>
+<p>update 함수</p>
+<p><span class="img-note">그림: update 함수 (노션 원본에만 있음)</span>상태 벡터를 측정 벡터로 만들 측정 벡터 z 선언.</p>
+<p>잔차 계산 z - H * state : 측정 벡터 z에서 state를 측정벡터로 만들어서 예측값을 빼줌.</p>
+<p><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9933em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord" style="margin-right:0.0278em;">_</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9247em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span> :  예측 오차 공분산에 센서 노이즈 더한 거 S</p>
+<p>칼만게인 계산 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9933em;vertical-align:-0.31em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mord" style="margin-right:0.0278em;">_</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.1389em;">T</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∗</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span></p>
+<p>P_ / P_ + R_ : 내 예측과 센서 오차의 비율이 칼만게인</p>
+<p>각도 정규화도 시켜줘야됨.</p>
+<p><span class="img-note">그림: getPosition, getVelocity 및 공분산 관련 함수 (노션 원본에만 있음)</span>getposition getVelocity 함수 지정해주고,</p>
+<p>공분산 return하는 함수, 초기화 되었는지 return하는 함수 지정.</p>
+<ul>
+<li>HungarianAlgorithm 클래스</li>
+</ul>
+<p><span class="img-note">그림: HungarianAlgorithm 클래스 (노션 원본에만 있음)</span>2차원 벡터 지점, 둘중하나라도 비어있으면 그냥 리턴,</p>
+<p>n size, m size 뽑고, 둘 중 더 큰놈. size로 지정.</p>
+<p>cost_matrix 다 넣어줘.</p>
+<p>그 Munkres 알고리즘으로 assignment 찾고,</p>
+<p>for문으로 assignment에 dummy값들은 제외하고, result에 담음. 매칭 안된놈들은 그냥 -1(매칭 안됨)으로 남는거지.</p>
+<p>그 밑에는 Munkres 알고리즘 코딩 구조,</p>
+<p>최솟값 for문으로 다 빼줌.</p>
+<p>assignment에 일단 다 -1 넣어놓고, 매칭 시켜서 true로 넣어주고,~~</p>
+<ul>
+<li>class GigachaLidarTracking</li>
+</ul>
+<p><span class="img-note">그림: GigachaLidarTracking 클래스 및 Track struct (노션 원본에만 있음)</span>Track struct 및 나머지 변수들 지정.</p>
+<p><span class="img-note">그림: getYawFromQuaternion, getCenter 및 calculateMahalanobisDistance 함수 (노션 원본에만 있음)</span>getYawFromQuaternion 으로 쿼터니언을 yaw로 바꿔줌. 수식.</p>
+<p>getCenter함수도 구하고.</p>
+<p>calculateMahalanobisDistance</p>
+<p>S = 공분산 위치값만 빼옴.</p>
+<p>역행렬 S하면 S로 나누는 것임.</p>
+<p>공분산(S)가 크면 불확실하다는 것 → 역행렬은 작음 → 거리를 작게 계산함. → 관대함.</p>
+<p>공분산(S)가 작으면 확실하다는 것 → 역행렬은 커짐 → 거리를 크게 뻥튀기함 → 깐깐함.</p>
+<p>단순한 거리 sqrt 한게 아니라 S_inv 곱해줌으로써 방향별 가중치를 계산.</p>
+<ul>
+<li>buildCostMatrix 벡터 함수 선언</li>
+</ul>
+<pre><code class="language-cpp">    std::vector&lt;std::vector&lt;double&gt;&gt; buildCostMatrix(const vision_msgs::Detection3DArray&amp; detections)
+    {
+        std::vector&lt;std::vector&lt;double&gt;&gt; cost_matrix;
+        if (tracks_.empty() || detections.detections.empty()) return cost_matrix;
+
+        cost_matrix.resize(tracks_.size());
+        for (size_t i = 0; i &lt; tracks_.size(); i++)
+        {
+            cost_matrix[i].resize(detections.detections.size());
+            geometry_msgs::Point predicted_pos = tracks_[i].kf.getPosition();
+            Eigen::MatrixXd covariance = tracks_[i].kf.getCovariance();
+
+            for (size_t j = 0; j &lt; detections.detections.size(); j++)
+            {
+                geometry_msgs::Point det_center = getCenter(detections.detections[j]);
+                double mahal_dist = calculateMahalanobisDistance(predicted_pos, det_center, covariance);
+
+                if (mahal_dist &gt; gating_threshold_) cost_matrix[i][j] = 1e6;
+                else cost_matrix[i][j] = mahal_dist;
+            }
+        }
+        return cost_matrix;
+    }
+</code></pre>
+<p>track은 행이고, detection은 열임.</p>
+<p>그래서, predicted_pos랑 detection center랑 거리서 cost계산.</p>
+<ul>
+<li>associateDetectionsToTracks 함수 지정</li>
+</ul>
+<pre><code class="language-cpp">    void associateDetectionsToTracks(const vision_msgs::Detection3DArray&amp; detections,
+                                     std::vector&lt;int&gt;&amp; matched_tracks,
+                                     std::vector&lt;int&gt;&amp; unmatched_detections)
+    {
+        matched_tracks.clear();
+        unmatched_detections.clear();
+
+        if (tracks_.empty()) {
+            for (size_t i = 0; i &lt; detections.detections.size(); i++) unmatched_detections.push_back(i);
+            return;
+        }
+        if (detections.detections.empty()) {
+            matched_tracks.resize(tracks_.size(), -1);
+            return;
+        }
+
+        std::vector&lt;std::vector&lt;double&gt;&gt; cost_matrix = buildCostMatrix(detections);
+        matched_tracks = HungarianAlgorithm::solve(cost_matrix);
+
+        std::vector&lt;bool&gt; det_matched(detections.detections.size(), false);
+        for (size_t i = 0; i &lt; matched_tracks.size(); i++) {
+            if (matched_tracks[i] &gt;= 0 &amp;&amp; matched_tracks[i] &lt; (int)detections.detections.size()) {
+                if (cost_matrix[i][matched_tracks[i]] &gt; max_mahalanobis_distance_) matched_tracks[i] = -1;
+                else det_matched[matched_tracks[i]] = true;
+            }
+        }
+
+        for (size_t j = 0; j &lt; detections.detections.size(); j++)
+            if (!det_matched[j]) unmatched_detections.push_back(j);
+    }
+</code></pre>
+<p>track이 empty면 다 unmatch로 해서 push_back</p>
+<p>detection이 empty면 matched_tracks. resize 해서 리턴 모든 트랙이 매칭 실패! -1</p>
+<p>buildcostmatrix하고, hungarianalgorithm solve 함수 해서 match함.</p>
+<p>헝가리안이 매칭했는데, max_mahalanobis_distance보다 거리가 크면, 너네는 짝이 아닌데 억지로 묶여있어! 하고 -1 매칭 취소함.</p>
+<p>가까우면 true하는 거고</p>
+<p>아예 매칭 안되었으면 unmatched_detection에 push back 하는거고.</p>
+<ul>
+<li>publishMarkers 함수</li>
+</ul>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/tracking/hungarian/"><small>← 이전 노트</small><span>Hungarian Algorithm</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

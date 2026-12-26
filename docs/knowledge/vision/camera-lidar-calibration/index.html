@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카메라, LiDAR 보정 조사 - 오예준 기술 노트</title>
+<meta name="description" content="센서 고정, MATLAB 보정 앱, 분할 결과를 점군 비용지도로 옮기는 방법까지 카메라와 LiDAR 보정 절차를 조사했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/vision/camera-lidar-calibration/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="카메라, LiDAR 보정 조사 - 오예준 기술 노트">
+<meta property="og:description" content="센서 고정, MATLAB 보정 앱, 분할 결과를 점군 비용지도로 옮기는 방법까지 카메라와 LiDAR 보정 절차를 조사했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/vision/camera-lidar-calibration/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/vision/">비전, 센서 보정</a></li><li><span aria-current="page">카메라, LiDAR 보정 조사</span></li></ol></nav>
+    <h1 id="nt-t">카메라, LiDAR 보정 조사</h1>
+    <p class="intro">센서 고정, MATLAB 보정 앱, 분할 결과를 점군 비용지도로 옮기는 방법까지 카메라와 LiDAR 보정 절차를 조사했습니다.</p>
+    <p class="note-meta"><span><b>분류</b>조사, 사용법</span><span><b>출처</b>학부연구생 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#lab">학부연구생 험지 인지 연구</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<ol>
+<li>하드웨어 고정</li>
+</ol>
+<p>lidar랑 camera를 calibration 한 후에도 위치(카메라와 라이더)간의 위치가 절대 변하면 안되기 때문에 3D printing 같은 걸로 마운트를 설계하는 과정이 반드시 필요함.</p>
+<p>주행 중에 험지 진동으로 센서가 1mm 혹은 1도만 틀어져도 오차가 엄청나지기 때문에 캘리브레이션 완료 후에도 두 센서의 상대적인 위치나 각도가 절대 변하면 안됨.</p>
+<ol start="2">
+<li>MATLAB calibration</li>
+</ol>
+<p>MATLAB에서 camera와 lidar의 calibration app 이 존재한다고 함(제미나이에서 추천한 방식)</p>
+<p>큰 과정은 체커보드를 들고, 카메라와 라이다의 동시 각도에서 막 움직이면서 rosbag 을 땀.</p>
+<p>카메라 rgb랑 lidar point cloud 쌍을 추출해서 넣어주면, 체커보드 모서리 픽셀이랑 라이다 포인트에서의 체커보드의 평면 3D 좌표를 매칭에서 카메라와 라이더 간의 틀어진 각도와 거리를 계산해줌.</p>
+<ol start="3">
+<li>코스트맵 mapping</li>
+</ol>
+<p>이렇게 두 센서 간 상대위치 오차를 구하면, 라이다의 3D point 좌표를 행렬에 넣으면 카메라 이미지 픽셀 값이 나옴. 그러면 이제 segformer로 이미지 넣어서 segmentation으로 cost 구하면, 그 픽셀 cost 정보를 3D 포인트에 입히는거임.</p>
+<p>추천 github 자료:</p>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/vision/reject-with-f/"><small>← 이전 노트</small><span>FeatureTracker: rejectWithF 함수</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

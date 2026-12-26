@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기술 지식 - 오예준</title>
+<meta name="description" content="오예준이 공부한 SLAM, 자율주행 인지, 제어, 경로 계획, ROS 2 기술 노트를 폴더별로 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="기술 지식 - 오예준">
+<meta property="og:description" content="분야별 기술 노트 폴더">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../">홈</a></li>
+        <li><a href="../projects/">프로젝트</a></li>
+        <li><a href="../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero" aria-labelledby="kn-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><span aria-current="page">기술 지식</span></li></ol></nav>
+    <h1 id="kn-t">기술 지식</h1>
+    <p class="intro">학부연구, 자율주행 동아리, 수업에서 공부하며 노션에 남긴 기록입니다. 개념 정리, 알고리즘, 직접 주석을 단 코드, 논문 리뷰를 분야별 폴더로 묶었습니다. 폴더 8개, 노트 32개입니다.</p>
+    <ul class="folders">
+      <li><a class="folder" href="../knowledge/slam/"><span class="f-top"><b class="f-n">SLAM, 측위</b><span class="f-c">노트 8개</span></span><p class="f-d">위치 추정 모델, VIO, 장소 인식, OpenVINS 코드 읽기</p><ul class="f-items"><li>로봇 위치추정: Motion/Sensor Model</li><li>VIO: 카메라와 IMU로 이동량 추정</li><li>Scan Context: 원리와 튜닝 기록</li><li>OpenVINS: VioManager 코드 구조</li><li>OpenVINS: VioManager 학습 해설</li><li class="more">외 3개</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="../knowledge/tracking/"><span class="f-top"><b class="f-n">자율주행 LiDAR 인지, 추적</b><span class="f-c">노트 4개</span></span><p class="f-d">점군 군집화부터 객체 추적까지, 동아리에서 쓴 알고리즘</p><ul class="f-items"><li>KD-tree</li><li>L-shape Fitting</li><li>Hungarian Algorithm</li><li>EKF와 CTRV 모델: LiDAR 객체 추적</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="../knowledge/vision/"><span class="f-top"><b class="f-n">비전, 센서 보정</b><span class="f-c">노트 3개</span></span><p class="f-d">특징점 추적, 이상치 제거, 카메라와 LiDAR 보정</p><ul class="f-items"><li>KLT: 특징점 추적</li><li>FeatureTracker: rejectWithF 함수</li><li>카메라, LiDAR 보정 조사</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="../knowledge/control/"><span class="f-top"><b class="f-n">제어, 상태 추정</b><span class="f-c">노트 4개</span></span><p class="f-d">칼만 필터, 쿼터니언, PID</p><ul class="f-items"><li>Kalman Filter: 칼만 게인</li><li>Quaternion: 회전 표현</li><li>단일 루프 PID</li><li>이중 루프 PID</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="../knowledge/planning/"><span class="f-top"><b class="f-n">경로 계획</b><span class="f-c">노트 4개</span></span><p class="f-d">RRT, RRT*, KD-tree와 드론 적용</p><ul class="f-items"><li>RRT: 경로 탐색 강의노트</li><li>RRT: PythonRobotics 코드</li><li>RRT*: PythonRobotics 코드</li><li>RRT*: PX4 드론 경로 계획 적용</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="../knowledge/ros/"><span class="f-top"><b class="f-n">ROS 2, PX4</b><span class="f-c">노트 4개</span></span><p class="f-d">ROS 2 기초, PX4 uORB, Offboard 제어</p><ul class="f-items"><li>ROS 2 입문: 설정, 토픽, 서비스</li><li>ROS 2 속성 강의: 토픽, 파라미터, 첫 노드</li><li>PX4 uORB와 ROS 2 Offboard 제어</li><li>드론 개발 용어</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="../knowledge/papers/"><span class="f-top"><b class="f-n">논문, 연구</b><span class="f-c">노트 3개</span></span><p class="f-d">논문 리뷰와 연구 배경 조사</p><ul class="f-items"><li>HiTPR: Point Cloud Place Recognition</li><li>Lift, Splat, Shoot: 논문 리뷰</li><li>Class A/B Low-power Amplifier: 논문</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="../knowledge/basics/"><span class="f-top"><b class="f-n">딥러닝, 프로그래밍</b><span class="f-c">노트 2개</span></span><p class="f-d">딥러닝 학습 노트와 Python 기초</p><ul class="f-items"><li>딥러닝: 동아리 학습 노트</li><li>Python: 기초, 자료형, 제어문</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+    </ul>
+  </div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

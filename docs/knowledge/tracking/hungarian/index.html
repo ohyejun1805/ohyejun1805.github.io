@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hungarian Algorithm - 오예준 기술 노트</title>
+<meta name="description" content="track과 detection 사이 거리로 cost matrix를 만들고, 합이 가장 작은 짝을 찾는 매칭 알고리즘입니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/tracking/hungarian/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hungarian Algorithm - 오예준 기술 노트">
+<meta property="og:description" content="track과 detection 사이 거리로 cost matrix를 만들고, 합이 가장 작은 짝을 찾는 매칭 알고리즘입니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/tracking/hungarian/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/tracking/">자율주행 LiDAR 인지, 추적</a></li><li><span aria-current="page">Hungarian Algorithm</span></li></ol></nav>
+    <h1 id="nt-t">Hungarian Algorithm</h1>
+    <p class="intro">track과 detection 사이 거리로 cost matrix를 만들고, 합이 가장 작은 짝을 찾는 매칭 알고리즘입니다.</p>
+    <p class="note-meta"><span><b>분류</b>알고리즘</span><span><b>출처</b>자율주행 동아리 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#gigacha">자율주행 동아리 LiDAR 인지</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<p>매칭 알고리즘이라고 보면 됨.</p>
+<p>여기서 이제 Cost Matrix라는 것도 나오는데</p>
+<p>이제 track과 detection과 짝을 지어주는건데</p>
+<p>두 track과 detection 간의 거리가 다 찍히는데, 이게 높을 수록 cost가 크다고 정의하는 알고리즘임.</p>
+<p>즉, cost sum = 모든 cost 비용을 합했을 때 제일 작은 값을 가지는 최적의 solution을 찾아주는것이</p>
+<p>헝가리안 알고리즘의 핵심인 것임.</p>
+<p>적용 방법은</p>
+<ol>
+<li>cost matrix를 만들어야됨. 누구랑 누가 얼마나 먼지를 일단 다 정리</li>
+<li>헝가리안 알고리즘에 cost matrix를 전해주면,</li>
+<li>알고리즘이 cost sum이 제일 최소가 되는 리스트를 줌.</li>
+<li>그 리스트를 update 하는것이지.</li>
+</ol>
+<p>Munkres 알고리즘</p>
+<p>먼저 각 행(track)별로 가장 낮은 cost인 사람들 다 뺌.</p>
+<p>그 다음에 열(detection)중에 어떤 track도 0이 아닌 detection 중 가장 작은 값을 열에 빼줍니다.</p>
+<p>0인 값들을 다 집어가서 최적해를 구하는 구하는 방식이다.</p>
+<p>근데 이게 둘 다 0일 때는 뭘 선택해야될지 잘 모름.</p>
+<p>헝가리안 알고리즘 개선 방향이 이거야. 다음에 더 최적화 하자.</p>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/tracking/l-shape-fitting/"><small>← 이전 노트</small><span>L-shape Fitting</span></a><a class="next" href="../../../knowledge/tracking/ekf-ctrv/"><small>다음 노트 →</small><span>EKF와 CTRV 모델: LiDAR 객체 추적</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

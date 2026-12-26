@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이중 루프 PID - 오예준 기술 노트</title>
+<meta name="description" content="각도 루프 안에 각속도 루프를 둔 이중 PID가 외란에서 더 빨리 회복하는 이유를 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/control/double-pid/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="이중 루프 PID - 오예준 기술 노트">
+<meta property="og:description" content="각도 루프 안에 각속도 루프를 둔 이중 PID가 외란에서 더 빨리 회복하는 이유를 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/control/double-pid/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/control/">제어, 상태 추정</a></li><li><span aria-current="page">이중 루프 PID</span></li></ol></nav>
+    <h1 id="nt-t">이중 루프 PID</h1>
+    <p class="intro">각도 루프 안에 각속도 루프를 둔 이중 PID가 외란에서 더 빨리 회복하는 이유를 정리했습니다.</p>
+    <p class="note-meta"><span><b>분류</b>개념</span><span><b>출처</b>학부연구생 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#lab">학부연구생 드론, VIO 연구</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<p><a href="https://www.youtube.com/watch?v=yMG_2ZDpM8w">https://www.youtube.com/watch?v=yMG_2ZDpM8w</a></p>
+<p>싱글 PID는 제어가 좀 느슨하게 된다거나, 한쪽이 무거울 때 조종기로 제어해야된다는 등 단점이 존재함. 이를 더블 PID를 배우면서 해결해보자.</p>
+<p>더블 PID는 각도의 변화가 아닌 각속도의 변화를 사용</p>
+<ul>
+<li>Limit of basic single PID control in Self-leveling mode</li>
+</ul>
+<p><span class="img-note">그림: Limit of basic single PID control in Self-leveling mode (노션 원본에만 있음)</span>싱글 PID의 한계..</p>
+<p><span class="img-note">그림: 싱글 PID 각도 제어 (노션 원본에만 있음)</span>싱글 PID는 각도 제어임.</p>
+<p><span class="img-note">그림: P 게인 및 D 게인에 따른 진동 (노션 원본에만 있음)</span>오차를 줄이자고 P 게인을 크게 했더니, 위아래로 진동이 생기고,</p>
+<p>오버슈트 줄이자고 D게인을 키우니 잔 진동이 각속도에 따라 생겼었음.</p>
+<ul>
+<li>그러면 각속도를 제어하면 어떨까?</li>
+<li>Angular rate single PID control</li>
+</ul>
+<p><span class="img-note">그림: Angular rate single PID control (노션 원본에만 있음)</span>싱글 PID의 각도를 각속도로, D 제어의 각속도를 각가속도로 변환하면,</p>
+<p>목표 각속도에 수렴하게 제어가 작용하므로, 좀 더 부드러운 주행이 가능함.</p>
+<ul>
+<li>System block diagram of angular rate single PID control</li>
+</ul>
+<p><span class="img-note">그림: System block diagram of angular rate single PID control (노션 원본에만 있음)</span>아직 싱글 PID 인데, 각도가 아니라 각속도로 하면 어떤 변화가 있는지 알아보자.</p>
+<p>이 전에 싱글 PID 오차나 계산값에 다 미분 때리면 각속도겠죠?</p>
+<p>각가속도는 매우 민감하게 반응하기 때문에 D 게인값은 작게 잡아야됨.</p>
+<ul>
+<li>Advantage and limit of angular rate PID control</li>
+</ul>
+<p><span class="img-note">그림: Advantage and limit of angular rate PID control (노션 원본에만 있음)</span>P 제어에서 각속도를 제어하기 때문에, 목표 각속도보다 드론이 빨리 회전하면, 좀 제동시켜주는 효과도 있음.</p>
+<p>D제어로 각가속도 제동을 하기 때문에 조금만 값 주면, 움직임이 되게 부드러워짐.</p>
+<p>따라서, 각도 제어에서 각도를 유지하는 특성이랑 각속도 제어에서 부드럽게 움직이는 특성이 같이 필요함.</p>
+<p>그러면, 각도에 따라 각속도를 제어하면 어떨까??</p>
+<ul>
+<li>Concept of angular rate control depends on angle error</li>
+</ul>
+<p><span class="img-note">그림: Concept of angular rate control depends on angle error (노션 원본에만 있음)</span>이제부터는 단위를 좀 무시하고,</p>
+<p>각도 오차 = 목표 각도에서 현재 각도 뺀 값을 “”목표 가속도””로 정의</p>
+<p>그만큼 P 제어에 게인 곱해서 더하고 빼주는거지.</p>
+<p><span class="img-note">그림: 수평 상태의 각도 오차와 목표 각속도 (노션 원본에만 있음)</span>그러면 수평이 되었을 때, 각도 오차가 0이니까, 목표 각속도가 0이 되면서 현재 상태를 유지하려고 함.</p>
+<p>그러면 이게 뭐가 장점인데?</p>
+<p><span class="img-note">그림: 목표 각속도에 따른 제동 (노션 원본에만 있음)</span>목표 각속도가 20이었다가 제어되면 수평 맞추려고 하는데, 목표 각속도가 10도 저 부분에서 10보다 더 빨리 기울어지고 있으면 반대방향으로 제동이 걸림.</p>
+<p>쉽게 말하면, 목표보다 차이가 컸을 때는 빨리 제어하고, 목표에 가까워질수록, P 제어에서 제동이 걸리면서 천천히 제어되어간다. 이런 뜻이지.</p>
+<p><span class="img-note">그림: 각도 오차에 따른 각속도 reference 방식 (노션 원본에만 있음)</span>그 대신 아까 각속도 싱글 PID 제어에 reference 방식이 달라짐.</p>
+<p>왜냐면, 아까는 각속도만으로 목표 회전을 계산했는데, 이제는 각도 오차에 따른 각속도 목표니까</p>
+<p>목표각도에서 현재각도 뺀 것을 목표 각속도로 하는 방식으로 reference를 수정함.</p>
+<p>근데 이렇게 프로그램 적용하고 해보니까, 확실히 부드러워지고 목표 각도로 따라가려고도 하고, 외란에 잘 버티긴 하지만, 목표 각도에 정확히 가지는 않음.</p>
+<p><span class="img-note">그림: 각도 오차와 목표 각속도의 관계 (노션 원본에만 있음)</span>그 이유에 대해서 생각해보면, 아까 목표 각속도를 목표 각도에서 현재 각도를 뺀 건데, 이게 뭐 30도 정도밖에 안되니까 이게 각속도로 들어가면 1초에 30도 회전밖에 안하는거니까 엄청 느린거임.</p>
+<p>그래서 천천히 움직인거고 0도로 수렴도 못했던 거임</p>
+<p>그래서 목표각도 - 현재 각도에 얼마를 곱해서 좀 목표 각도에서 멀수록 빨리 접근할 수 있게 만드는거임. 목표 각도에 가까워지면 각속도가 0으로 수렴하게 되는거고.</p>
+<ul>
+<li>System block diagram of cascade feedback control - double loop</li>
+</ul>
+<p><span class="img-note">그림: System block diagram of cascade feedback control - double loop (노션 원본에만 있음)</span>목표각도 - 현재 각도에 얼마 곱한 시스템~ 이거 싱글 PID 각도 제어 하는 거랑 똑같은 거니까</p>
+<p>위에처럼 더블 PID 방식이 도입된거임</p>
+<p>그냥 각도의 오차를 controller 해서 구하는 loop, 그 각도의 오차를 각속도로 사용해서 각속도 싱글 PID loop하나를 연결한 double loop, 더블 PID 제어임.</p>
+<p><span class="img-note">그림: outer pid loop과 inner pid loop (노션 원본에만 있음)</span>각도 제어 하는건 outer pid loop이라 하고, 각속도 제어하는걸 inner pid loop이라고 함.</p>
+<ul>
+<li>더블 PID 장점</li>
+</ul>
+<p><span class="img-note">그림: 더블 PID 장점 (노션 원본에만 있음)</span>- 최종 코드</p>
+<p><span class="img-note">그림: 더블 PID 최종 코드 (노션 원본에만 있음)</span>위에가 outer pid loop 그 pitch_pid값을 inner pid loop 의 목표값에 대입.</p>
+<ul>
+<li>더블 PID 제어 한계</li>
+</ul>
+<p>싱글 input 싱글 output, 제어 대상이 하나인 경우만 pid 제어</p>
+<p>회전익 방식은 모터의 속도만 제어하면 되니까 pid 사용할 수 있는거임.</p>
+<p>제어 대상이 여러개면 다른 제어가 필요함.</p>
+<ul>
+<li>pid 제어의 종류</li>
+</ul>
+<p><span class="img-note">그림: pid 제어의 종류 (노션 원본에만 있음)</span><a href="https://www.youtube.com/watch?v=d17R_sJVhgo">https://www.youtube.com/watch?v=d17R_sJVhgo</a></p>
+<ul>
+<li>롤 및 피지 축 더블 pid 제어</li>
+</ul>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/control/single-pid/"><small>← 이전 노트</small><span>단일 루프 PID</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

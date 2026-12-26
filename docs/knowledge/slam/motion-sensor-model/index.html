@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 위치추정: Motion/Sensor Model - 오예준 기술 노트</title>
+<meta name="description" content="제어 입력으로 위치를 예측하는 Motion model과 센서 관측으로 보정하는 Sensor model, 둘을 합치는 베이즈 필터, LiDAR 거리 측정 원리를 강의를 들으며 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/slam/motion-sensor-model/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="로봇 위치추정: Motion/Sensor Model - 오예준 기술 노트">
+<meta property="og:description" content="제어 입력으로 위치를 예측하는 Motion model과 센서 관측으로 보정하는 Sensor model, 둘을 합치는 베이즈 필터, LiDAR 거리 측정 원리를 강의를 들으며 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/slam/motion-sensor-model/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/slam/">SLAM, 측위</a></li><li><span aria-current="page">로봇 위치추정: Motion/Sensor Model</span></li></ol></nav>
+    <h1 id="nt-t">로봇 위치추정: Motion/Sensor Model</h1>
+    <p class="intro">제어 입력으로 위치를 예측하는 Motion model과 센서 관측으로 보정하는 Sensor model, 둘을 합치는 베이즈 필터, LiDAR 거리 측정 원리를 강의를 들으며 정리했습니다.</p>
+    <p class="note-meta"><span><b>분류</b>개념</span><span><b>출처</b>학부연구생 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#lab">학부연구생 드론, VIO 연구</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<ul>
+<li>여태까지 로봇이 자기 위치 정확히 안다고 치고 경로 짜는 법만 배움.</li>
+<li>이번 장에 우리는 localization으로 로봇의 위치 추정하는 기술을 알려줄거야. 센서 데이터를 가지고 로봇이 내가 어디일거야를 확률적으로 때려 맞추는 기술.</li>
+</ul>
+<p>로봇 위치를 수학적으로 푸는 두 가지 방법</p>
+<ul>
+<li>Motion model</li>
+</ul>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
+<p>u(t)는 내가 뭔가 제어를 준거임. 예를 들어서 액셀을 밟았다던가, 핸들을 30도 꺾었다던가.</p>
+<p>x(t-1)는 내가 이 전에 있었던 위치인거.</p>
+<p>즉 풀어 쓰면, 현재 위치 x(t)를 두 개의 변수, 제어와 이 전 위치 두개를 가지고 현재 위치를 파악하는 모델이 Motion model임</p>
+<p>얘는 로봇이 움직이면 필연적으로 오차가 발생.</p>
+<p>Motion model을 거치면, 위치에 대한 불확실성이 커짐.</p>
+<p>주로 Odometry나 IMU 데이터 사용</p>
+<ul>
+<li>Sensor Model</li>
+</ul>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">m</span><span class="mclose">)</span></span></span></span></span>
+<p>m은 map임. x(t)는 현재 추측한 나의 위치. 그래서 지도의 정보와 실제 센서 값 z(t)를 비교해서 위치를 보정해나가는 기술임.</p>
+<p>Sensor Model을 거치면 불확실성이 줄어듬.</p>
+<p>주로 LiDAR, 카메라, GPS 데이터 사용.</p>
+<p>이렇게 두 model을 끊임없이 충돌시켜 위치를 특정화시키는 과정이 Localization인거야.</p>
+<ul>
+<li>Bayes filter(베이즈 필터)</li>
+</ul>
+<p>이 두 가지 모델을 하나도 합쳐서 내가 어디 있을 확률이 높을까?를 계산하는게 베이즈 필터</p>
+<p>핵심은 Posterior Probability(사후 확률)를 계산하거나 근사하는 것이다.</p>
+<p>데이터로 관측한 후!! 내가 여기 있을 확률이 크다라는 최종 결론을 내리는 것!</p>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mrel mtight">:</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mrel mtight">:</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">m</span><span class="mclose">)</span></span></span></span></span>
+<p>x0 처음 위치에서 u1~ut까지 여러가지 제어와 z1~zt까지의 센서 관측값(Lidar), map 을 고려하였을 때의내 위치확률</p>
+<p>→ 근데 매번 계산할 때마다 이 전체 정보를 다 끌어가지고 오면 너무 비효율적이네? 그래서 바로 이전 정보만 끌고 와서 t-1 시점, 현재 t 시점을 계산하는 재귀적 방식을 주로 사용하고,</p>
+<p>→ 이를 이제 나중에 배울 칼만 필터, 파티클 필터의 기초임.</p>
+<ul>
+<li>Robot Pose Estimation - LiDAR</li>
+</ul>
+<span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.9781em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.2921em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span>
+<p>measuring distance with time of flight</p>
+<p>기본 중에 기본</p>
+<p>거리 잴 때 레이저 쏴서 빛의 속도와 도달한 시간 t에 시간이 왕복 기준이니까 절반으로 나눈게 거리구나.</p>
+<p>그러니까 이 시간만 정밀하게 재면 거리를 정확히 알 수 있겠네?</p>
+<ul>
+<li>3D Lidar sensor 변수?</li>
+</ul>
+<p><span class="img-note">그림: 3D Lidar sensor의 거리, 방위각, 고각 (노션 원본에만 있음)</span>r은 물체 P까지의 직선거리</p>
+<p>알파는 방위각으로 수평면에서 돌아간 각도. 약간 고개 좌우 돌리는 느낌</p>
+<p>입실론은 고각 위아래로 꺽인 각도.</p>
+<p>추가 정보로 intensity 반사 강도가 더 붙어요</p>
+<p>이게 Lidar 위치 뿐 아니라 얼마나 강하게 반사되어 돌아왔는지도 알려주는거임</p>
+<p>예를 들면, 차선이 흰색일 때 밝은 색이니까 아스팔트보다 반사가 잘 돼서 intensity 값이 높게 나오겠지? 이게 차선 인식에 유용하게 쓰임.</p>
+<ul>
+<li>2D는?</li>
+</ul>
+<p><span class="img-note">그림: 2D Lidar sensor (노션 원본에만 있음)</span>- lidar 센서 데이터의 오차가 생기는 현실적인 이유, 수학 모델링.(17페이지)</p>
+<p>4가지 이유</p>
+<ol>
+<li>타이밍의 불확실성 : 빛 속도 너무 빨라서 조금만 오차나도 차이가 생김</li>
+<li>미러 각도의 불확실성 : lidar 안에 고속으로 회전하는 거울이 있음 이게 몇도고 측정하는 엔코더(Encoder)는 몇도인지 위치 오차로 오차 생김</li>
+<li>물체 표면과의 상호작용 : 레이저 쏘았을 때 뭐 물체가 빛을 흡수하거나, 정반사, 난반사되면 정확도가 떨어지지.</li>
+<li>전파 속도의 변화 : 수학 계산할 때는 빛의 속도로 계산하지만, 실제로 비나 안개, 습도, 온도 등 매질에 따라 빛의 속도가 미세하게 변함.</li>
+</ol>
+<p>→ 그래서~ 완벽한 센서 모델에 노이즈를 추가함.</p>
+<p><span class="img-note">그림: 노이즈를 추가한 센서 모델과 가우시안 분포 (노션 원본에만 있음)</span>가장 밑에 줄은 v(노이즈)가 N(0.R) 가우시안 분포(정규 분포)를 따른다는 가정입니다.</p>
+<p>0: 평균적으로는 오차가 0인거고,</p>
+<p>R: 오차의 크기(분산)</p>
+<p>중요한 이유는 R(Covariance Matrix, 공분산 행렬) 때문임. 나중에 <strong>칼만필터</strong> 설계할 때, 이 센서가 얼마나 믿을만한지 분산값을 넣어야되는데 이걸 사용함.</p>
+<ul>
+<li>Motion Distortion (18페이지)</li>
+</ul>
+<p>lidar scan은 보통 5~20Hz임. 0.05~0.2초 꼴로 한번씩 회전한다는 뜻</p>
+<p>근데 차가 만약에 빠른 속도로 달리고 있다고 생각하면, 한바퀴 돌 동안 차가 전진해 있으니까, 똑같은 건물을 찍어도 시작점과 끝점 안맞고, 찌그러지거나 늘어져 보임. 이걸 Motion Distortion 이라고 하지.</p>
+<p>→ 그러면 이거 해결 어떻게 해?</p>
+<p>보정 작업하는거임. 로봇의 속도 정보를 이용해서 움직인 만큼 점들의 위치를 다시 원상복구 해주는 보정작업이 필요함.</p>
+<ul>
+<li>lidar 센서 모델과 점군(Point Cloud)*******************************************************************</li>
+</ul>
+<p><span class="img-note">그림: lidar 센서 모델과 점군(Point Cloud) (노션 원본에만 있음)</span><span class="img-note">그림: 점군의 좌표 변환 (노션 원본에만 있음)</span>점들 움직이는 방법 3가지</p>
+<ol>
+<li>Translation(평행 이동) : 로봇이 뭐 전진 후진할때</li>
+<li>Rotation(회전) : 우회전하거나 로봇이 고개 돌릴 때</li>
+<li>Scaling(스케일링) : 점들의 간격을 늘리거나 줄여서 크기를 바꿈</li>
+</ol>
+<p>이 점들을 움직이면서, 좌표계를 변환하는 것임. lidar 데이터를 지도로 옮기기 위한 작업.</p>
+<ul>
+<li>평행이동(Translation)</li>
+</ul>
+<p><span class="img-note">그림: 센서의 평행이동과 관측물체 P의 위치 (노션 원본에만 있음)</span>S : 원래 위치 , S’ : 이동한 위치, P : 관측물체</p>
+<p>r\^ps : S에서 봤을 때 물체 P까지의 벡터</p>
+<p>r\^s’s : 센서가 이동한 벡터</p>
+<p>r\^ps’ : (우리가 알고 싶은 거) 새로운 위치에서 봤을 때 P는 어디에 있는거야? 빼면 돼~</p>
+<p><span class="img-note">그림: 각 점과 whole cloud의 평행이동 (노션 원본에만 있음)</span>if) 로봇이 1m 전진했으면, 새로운 좌표는 원래 좌표에 -1 한것.</p>
+<p>밑에꺼는 이제 whole cloud 전체 데이터에 적용하는거에요</p>
+<p>첫번째 식 each point : 각각 포인트 벡터들이 r\^s’s 빼주는거고</p>
+<p>그거 다 합치면 원래 위치 P 행렬에다가 - 변한 위치 R 행렬을 빼준것과 같다</p>
+<ul>
+<li>회전(rotation)</li>
+</ul>
+<p><span class="img-note">그림: 회전 행렬과 점군의 회전 (노션 원본에만 있음)</span>rotation은 C_s’s로 하는데 이게 3<em>3 행렬이래.  원래 위치 r_s에서 C(3</em>3) 행렬 곱하면 r_s’ 회전한 후 좌표계에서의 물체 위치가 나오는것.</p>
+<p>즉, rotation은 행렬 곱셈으로 계산하는 거고, 밑에 보면, 각각 C 행렬 곱한 것들로 whole cloud 나오는거야.</p>
+<ul>
+<li>스케일링(scaling)</li>
+</ul>
+<p><span class="img-note">그림: 점군의 스케일링 (노션 원본에만 있음)</span>이제 스케일링은 크기 늘리고 줄이는거임. 똑같이 행렬 곱셈으로 나타내는 거지.</p>
+<ul>
+<li>이거를 3개 동시에 하는거야******************************************</li>
+</ul>
+<p><span class="img-note">그림: 평행이동, 회전, 스케일링을 동시에 적용하는 좌표 변환 (노션 원본에만 있음)</span>- 그러면 lidar는 지면을 어떻게 찾냐? 3D Plane Fitting으로 찾음</p>
+<p><span class="img-note">그림: 3D Plane Fitting과 최소자승법 (노션 원본에만 있음)</span>수만, 수십만개의 point들이 있을 것임.</p>
+<p>얘네를 z = a + bx + cy로 평면을 구하는거지 (a는 평면의 높이, b,c는 평면의 기울기)</p>
+<p>근데 오차가 분명히 존재함. zj는 실제 센서가 찍은 값이고, 이론값에다 이 실제값 뺀게 오차 ej로 정의</p>
+<p>해서 이 오차값 ej들을 다 합했을 때 0에 가깝도록 가장 작은 a,b,c를 최소자승법으로 찾겠다!</p>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="next" href="../../../knowledge/slam/vio/"><small>다음 노트 →</small><span>VIO: 카메라와 IMU로 이동량 추정</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

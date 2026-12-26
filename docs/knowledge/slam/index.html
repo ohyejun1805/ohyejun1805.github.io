@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLAM, 측위 기술 노트 - 오예준</title>
+<meta name="description" content="SLAM, 측위: 위치 추정 모델, VIO, 장소 인식, OpenVINS 코드 읽기">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/slam/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SLAM, 측위 기술 노트 - 오예준">
+<meta property="og:description" content="위치 추정 모델, VIO, 장소 인식, OpenVINS 코드 읽기">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/slam/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../">홈</a></li>
+        <li><a href="../../projects/">프로젝트</a></li>
+        <li><a href="../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero" aria-labelledby="kf-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../">홈</a></li><li><a href="../../knowledge/">기술 지식</a></li><li><span aria-current="page">SLAM, 측위</span></li></ol></nav>
+    <h1 id="kf-t">SLAM, 측위</h1>
+    <p class="intro">위치 추정 모델, VIO, 장소 인식, OpenVINS 코드 읽기. 노트 8개.</p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap">
+      <div class="notes-g"><ol class="notes">
+        <li><a href="../../knowledge/slam/motion-sensor-model/"><span class="n-k">개념</span><span class="n-t">로봇 위치추정: Motion/Sensor Model</span><span class="n-d">제어 입력으로 위치를 예측하는 Motion model과 센서 관측으로 보정하는 Sensor model, 둘을 합치는 베이즈 필터, LiDAR 거리 측정 원리를 강의를 들으며 정리했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/slam/vio/"><span class="n-k">개념</span><span class="n-t">VIO: 카메라와 IMU로 이동량 추정</span><span class="n-d">IMU는 빠른 움직임을, 카메라는 누적 오차를 맡는 VIO의 구조와 VINS-Mono, VINS-Fusion 같은 대표 오픈소스를 정리했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/slam/scan-context/"><span class="n-k">적용 기록</span><span class="n-t">Scan Context: 원리와 튜닝 기록</span><span class="n-d">LiDAR 스캔을 원형 격자 기술자로 바꿔 지도 안에서 현재 위치를 찾는 Scan Context의 원리와, 로봇에서 DB와 ICP를 튜닝하는 5단계 확인 순서입니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+      </ol></div><div class="notes-g"><h2>OpenVINS 코드 읽기</h2><ol class="notes">
+        <li><a href="../../knowledge/slam/openvins-viomanager-structure/"><span class="n-k">강의, 학습 묶음</span><span class="n-t">OpenVINS: VioManager 코드 구조</span><span class="n-d">VioManager.h와 VioManager.cpp를 열어 OpenVINS 추정기가 IMU와 영상을 받아 처리하는 흐름을 따라간 코드 노트입니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/slam/openvins-viomanager/"><span class="n-k">코드 해설</span><span class="n-t">OpenVINS: VioManager 학습 해설</span><span class="n-d">VioManager.cpp에서 KLT 추적, 초기화, 상태 전파와 업데이트가 어떤 순서로 호출되는지 해설했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/slam/openvins-state-h/"><span class="n-k">코드 해설</span><span class="n-t">OpenVINS: State.h</span><span class="n-d">MSCKF 상태 벡터(IMU 자세, 속도, 바이어스, 카메라 클론)를 담는 State 클래스 선언을 정리했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/slam/openvins-state-cpp/"><span class="n-k">코드 해설</span><span class="n-t">OpenVINS: State.cpp</span><span class="n-d">State 생성자에서 공분산 행렬 대각선에 들어가는 초기값을 변수별로 표로 정리했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/slam/openvins-propagator/"><span class="n-k">코드 해설</span><span class="n-t">OpenVINS: Propagator.h</span><span class="n-d">IMU 측정으로 상태의 평균과 공분산을 전파하는 Propagator 클래스를 함수별로 정리했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+      </ol></div>
+  </div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

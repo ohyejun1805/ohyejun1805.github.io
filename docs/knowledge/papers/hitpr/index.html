@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HiTPR: Point Cloud Place Recognition - 오예준 기술 노트</title>
+<meta name="description" content="점군 장소 인식에 계층형 Transformer를 쓴 HiTPR(ICRA 2022) 논문 리뷰입니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/papers/hitpr/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HiTPR: Point Cloud Place Recognition - 오예준 기술 노트">
+<meta property="og:description" content="점군 장소 인식에 계층형 Transformer를 쓴 HiTPR(ICRA 2022) 논문 리뷰입니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/papers/hitpr/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/papers/">논문, 연구</a></li><li><span aria-current="page">HiTPR: Point Cloud Place Recognition</span></li></ol></nav>
+    <h1 id="nt-t">HiTPR: Point Cloud Place Recognition</h1>
+    <p class="intro">점군 장소 인식에 계층형 Transformer를 쓴 HiTPR(ICRA 2022) 논문 리뷰입니다.</p>
+    <p class="note-meta"><span><b>분류</b>논문</span><span><b>출처</b>학부연구생 활동</span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<p>저자 : 중국 난징대학교 연구원 분들</p>
+<ol>
+<li>Introduction</li>
+</ol>
+<ul>
+<li>SLAM &amp; LCD</li>
+</ul>
+<p>SLAM : Simultaneous Localization And Mapping</p>
+<p>내가 돌아다니면서 어디있는지도 알고 mapping도 해주는거.</p>
+<p>근데 내가 만약 쭉 돌아서 여기 봤던 데이네? 하는 곳에 왔어. 그러면,</p>
+<p>그거를 연결 시켜야겠지? 처음에 찍은거랑 마지막 찍은거랑</p>
+<p>그걸.</p>
+<p>LCD : Loop Closure Detection</p>
+<p>이걸 하기 위해서는 이미지 두개를 가져왔을 때 그거를 정합시키는 과정이 필요함.</p>
+<p>Place Recognition Need some Descriptors</p>
+<p>이 이미지 정합을 위해서는 이 이미지들의 Descriptors를 알아야함.</p>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="next" href="../../../knowledge/papers/lift-splat-shoot/"><small>다음 노트 →</small><span>Lift, Splat, Shoot: 논문 리뷰</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

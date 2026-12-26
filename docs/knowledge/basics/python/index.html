@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python: 기초, 자료형, 제어문 - 오예준 기술 노트</title>
+<meta name="description" content="Python 기본 자료형, 조건문, 반복문을 정리한 학습 노트입니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/basics/python/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Python: 기초, 자료형, 제어문 - 오예준 기술 노트">
+<meta property="og:description" content="Python 기본 자료형, 조건문, 반복문을 정리한 학습 노트입니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/basics/python/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/basics/">딥러닝, 프로그래밍</a></li><li><span aria-current="page">Python: 기초, 자료형, 제어문</span></li></ol></nav>
+    <h1 id="nt-t">Python: 기초, 자료형, 제어문</h1>
+    <p class="intro">Python 기본 자료형, 조건문, 반복문을 정리한 학습 노트입니다.</p>
+    <p class="note-meta"><span><b>분류</b>강의, 학습 묶음</span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<h2 id="python">python</h2>
+<p>1장. 파이썬?</p>
+<ul>
+<li>느리지만 간결함</li>
+<li>NumPy : C라이브러리를 python에서 쓸 수 있도록 래핑한 것. (수치 연산 프로그래밍)</li>
+</ul>
+<hr />
+<p>(1) 컴파일 언어 vs 인터프리터 언어</p>
+<p>컴파일 언어 : C언어에서 작성한 코드 컴파일 해서 0과 1 존재하는 걸로 바꾸고, 컴퓨터한테 바로 해서 실행속도가 빠름.</p>
+<p>인터프리터 언어 : python 코딩하면 인터프리터 언어로 한줄 한줄 바꿔서 실행해서 속도가 느린거임.</p>
+<p>(2) 단축키</p>
+<p>주석 다는 법 : ctrl + ?</p>
+<p>run : ctrl + F5</p>
+<h2 id="chapter-2---파이썬-프로그래밍-기초-자료형">chapter 2 - 파이썬 프로그래밍 기초, 자료형</h2>
+<h2 id="chapter-2-1">chapter 2-(1)</h2>
+<p>chapter 2. 프로그래밍 기초, 자료형 (1) - 숫자형, 문자열, 리스트</p>
+<h2 id="연산자-문자열">연산자, 문자열</h2>
+<ul>
+<li>숫자형</li>
+</ul>
+<p>c언어랑 다르게 타입 지정이 불필요함.</p>
+<p>a=1 ↔ int a = 1;</p>
+<p>그리고 print(a)하면 출력, print(type(a))하면 a의 타입이 출력되는거임.</p>
+<ul>
+<li>연산자</li>
+</ul>
+<p>x**y → x의 y 제곱</p>
+<p>x%3 → x를 3으로 나눴을 때 ‘나머지’</p>
+<p>x//3 → 3으로 나눴을 때 몫</p>
+<ul>
+<li>문자열에 따옴표 추가법</li>
+</ul>
+<p>a= ‘ I’m hungry ‘ 하면 안되고 ‘ I\’m hungry.’ 이런 식으로 역슬래시 사용함.</p>
+<ul>
+<li>줄바꿈 역시 \n 임.</li>
+</ul>
+<p>근데 ‘’’작은 따옴표 3개나 “””큰 따옴표 3개 연결해서 적으면,</p>
+<p>두 줄인데 \n 안적어도 하나의 문자열로 인식해줌.</p>
+<p>ex)</p>
+<pre><code class="language-python">multiline=&quot;&quot;&quot;
+... Life is too short
+... You need python
+... &quot;&quot;&quot;
+</code></pre>
+<pre><code class="language-python">multiline='''
+... Life is too short
+... You need python
+... '''
+</code></pre>
+<ul>
+<li>문자열 곱셈</li>
+</ul>
+<p>문자열 과 문자열은 곱할 수 없음</p>
+<p>문자열과 숫자를 곱할 수 있음.</p>
+<p>print(”=” * 50) → 하면 = 50개 출력</p>
+<ul>
+<li>문자열 길이</li>
+</ul>
+<p>len(a) c언어랑 똑같음.</p>
+<ul>
+<li>문자열 배열</li>
+</ul>
+<p>a= “Life is too short, you need Python”</p>
+<p>print(a[3])하면 배웠던 것처럼 0번부터 시작이라 a[3]은 e임. e가 출력됨.</p>
+<p>print(a[-1])하면 뒤에서부터. n이 출력됨.</p>
+<ul>
+<li>문자열 슬라이싱</li>
+</ul>
+<p>a= “Life is too short, you need Python”</p>
+<p>a[0:4] 0번째 ‘이상’부터 4번째 ‘미만’까지 → Life로 슬라이싱 되는건고</p>
+<p>안적으면 왼쪽은 처음부터 오른쪽은 끝까지라는 뜻임.</p>
+<p>a[ :4] 이면 처음부터 4번째까지</p>
+<p>a[4: ] 이면 4번째부터 마지막까지</p>
+<p>a[ : : 2 ] 간격 2칸씩 뛰어가면서 출력하는거</p>
+<p>→ Lf stoso 이런식~</p>
+<p>a[ : : -1 ] 뒤에서부터 차례대로 출력</p>
+<p>→ nohtyP ~~~~ 이런식</p>
+<ul>
+<li>문자열 포매팅</li>
+</ul>
+<p>문자열 틀은 그대로 가져가고,  정수나 일부 문자열만 바꿔치기 하고 싶을 때</p>
+<p>a= “I eat %d apples.” % 3 하면 3을 %d에다가 대입하는거임</p>
+<p>↔ c언어 : printf(”i eat %d apples.”,3); 이런식으로 했었는데 좀 다르네요</p>
+<p>a= “I eat %s apples.” % “five” 하면 five를 %s에다가 대입하는거임</p>
+<p>숫자 값을 나타내는 변수로 대입</p>
+<pre><code class="language-python">number = 3
+&quot;I eat %d apples.&quot; % number
+'I eat 3 apples.'
+</code></pre>
+<p>2개 이상의 변수도 대입 가능</p>
+<pre><code class="language-python">number = 10
+day = &quot;three&quot;
+&quot;I ate %d apples. so I was sick for %s days.&quot; % (number, day)
+'I ate 10 apples. so I was sick for three days.'
+</code></pre>
+<ul>
+<li>문자열 포맷 코드</li>
+</ul>
+<p>%s : 문자열</p>
+<p>%c : 문자 1개</p>
+<p>%d : 정수</p>
+<p>%f : 부동소수</p>
+<p>%o : 8진수</p>
+<p>%x : 16진수</p>
+<p>%% : 문자 % 자체</p>
+<ul>
+<li>format 함수를 통한 포맷팅</li>
+</ul>
+<p>문자열 바로 대입</p>
+<pre><code class="language-python">&quot;I eat {0} apples&quot;.format(&quot;five&quot;)
+'I eat five apples'
+</code></pre>
+<p>변수 2개 이상 값 넣기</p>
+<pre><code class="language-python">number = 10
+day = &quot;three&quot;
+&quot;I ate {0} apples. so I was sick for {1} days.&quot;.format(number, day)
+'I ate 10 apples. so I was sick for three days.'
+</code></pre>
+<p>이름으로 넣기</p>
+<pre><code class="language-python">&quot;I ate {number} apples. so I was sick for {day} days.&quot;.format(number=10, day=3)
+'I ate 10 apples. so I was sick for 3 days.'
+</code></pre>
+<ul>
+<li>정렬</li>
+</ul>
+<p>왼쪽 정렬　　　　　　　　　오른쪽 정렬　　　　　　　　　가운데 정렬</p>
+<pre><code class="language-python">&quot;{0:&lt;10}&quot;.format(&quot;hi&quot;)
+'hi        '
+</code></pre>
+<pre><code class="language-python">&quot;{0:&gt;10}&quot;.format(&quot;hi&quot;)
+'        hi'
+</code></pre>
+<pre><code class="language-python">&quot;{0:^10}&quot;.format(&quot;hi&quot;)
+'    hi
+</code></pre>
+<ul>
+<li>소수점 표현</li>
+</ul>
+<pre><code class="language-python">y = 3.42134234
+&quot;{0:0.4f}&quot;.format(y)
+'3.4213'
+</code></pre>
+<ul>
+<li>f 문자열 포맷팅 *********************</li>
+</ul>
+<p>그냥 문자열 앞에 f. 붙이고 문자열 적으면 알아서 변수가 들어감.</p>
+<pre><code class="language-python">name = '홍길동'
+age = 30
+f'나의 이름은 {name}입니다. 나이는 {age}입니다.'
+'나의 이름은 홍길동입니다. 나이는 30입니다.'
+</code></pre>
+<ul>
+<li>문자 개수 세기</li>
+</ul>
+<pre><code class="language-python">a = &quot;hobby&quot;
+a.count('b')
+2 → 2가 출력 나오는거임. b의 개수 세서
+</code></pre>
+<ul>
+<li>위치 알려주기 (find)</li>
+</ul>
+<pre><code class="language-python">a = &quot;Python is the best choice&quot;
+a.find('b')
+14
+a.find('k')
+-1 → 없는 문자 find 하면 -1 내뱉는거 c언어랑 툴 똑같음.
+</code></pre>
+<ul>
+<li>문자열 삽입하는건 - join</li>
+</ul>
+<pre><code class="language-python">&quot;,&quot;.join('abcd')
+'a,b,c,d'
+</code></pre>
+<pre><code class="language-python">&quot;,&quot;.join(['a', 'b', 'c', 'd'])
+'a,b,c,d'
+</code></pre>
+<ul>
+<li>대문자 소문자 바꾸는거</li>
+</ul>
+<pre><code class="language-python">a = &quot;hi&quot;
+a.upper()
+'HI'
+</code></pre>
+<pre><code class="language-python">a = &quot;HI&quot;
+a.lower()
+'hi'
+</code></pre>
+<ul>
+<li>공백 지우기</li>
+</ul>
+<p>a= “  hi  “</p>
+<p>a.rstrip() 하면 오른쪽 공백만 지워짐.</p>
+<p>a.lstrip() 하면 왼쪽 공백만 지워짐.</p>
+<p>a.strip() 하면 공백 다 지워짐.</p>
+<ul>
+<li>문자열 바꾸기</li>
+</ul>
+<pre><code class="language-python">a = &quot;Life is too short&quot;
+a.replace(&quot;Life&quot;, &quot;Your leg&quot;)
+'Your leg is too short'
+</code></pre>
+<ul>
+<li>문자열 나누기</li>
+</ul>
+<pre><code class="language-python">a = &quot;Life is too short&quot;
+a.split()
+['Life', 'is', 'too', 'short']
+b = &quot;a:b:c:d&quot;
+b.split(':') → split() 안에 괄호에 내가 나누고 싶은 문자 ‘ : ‘ 이렇게 집어넣어줘야됨.
+['a', 'b', 'c', 'd']
+</code></pre>
+<h2 id="리스트">리스트</h2>
+<ul>
+<li>리스트 (mutable : 값을 변형 가능한 자료형임)</li>
+</ul>
+<p>c언어 배열이랑 흡사한 개념이라고 보임.</p>
+<p>좀 다른 차이점이 있으면, 배열은 만약에 정수형 배열이면 정수밖에 못담는데</p>
+<p>list는 모든 타입 다 들어갈 수 있음.</p>
+<p>e = [ 1 , 2 , ‘Life’ , ‘is’ ] → 이런 식으로 근데 데이터 적으로 비효율적이긴 함.</p>
+<ul>
+<li>리스트 안에 리스트</li>
+</ul>
+<pre><code class="language-python">&gt;&gt;&gt; a = [1, 2, 3, ['a', 'b', 'c']]
+</code></pre>
+<p>인덱스가 총 0,1,2,3 총 4개임</p>
+<p>만약에 b만 뽑고 싶으면? → print(a[3][1]) → 3리스트에서 1번쨰 인덱스 불러옴.</p>
+<ul>
+<li>리스트의 슬라이싱</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3, 4, 5]
+a[0:2]
+[1, 2]
+</code></pre>
+<pre><code class="language-python">a = [1, 2, 3, 4, 5]
+b = a[:2]
+c = a[2:]
+b
+[1, 2]
+c
+[3, 4, 5]
+</code></pre>
+<pre><code class="language-python">a = [1, 2, 3, ['a', 'b', 'c'], 4, 5]
+a[2:5]
+[3, ['a', 'b', 'c'], 4]
+a[3][:2]
+['a', 'b']
+</code></pre>
+<ul>
+<li>리스트 더하기　　　　　　　　　　　　　　　　리스트 곱셈</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3]
+b = [4, 5, 6]
+a + b
+[1, 2, 3, 4, 5, 6]
+</code></pre>
+<pre><code class="language-python">a = [1, 2, 3]
+a * 3
+[1, 2, 3, 1, 2, 3, 1, 2, 3]
+</code></pre>
+<ul>
+<li>리스트 길이 - len</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3]
+len(a)
+3
+</code></pre>
+<ul>
+<li>오류를 범하기 쉬운 list 연산</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3]
+a[2] + &quot;hi&quot; →이러면 a[2] 는 3으로 정수 타입이고, hi 는 문자열이므로 연산 오류.
+</code></pre>
+<p>해결법</p>
+<pre><code class="language-python">str(a[2]) + &quot;hi&quot; → str(a[2])으로 정수 타입 변수를 str으로 변환
+'3hi'
+</code></pre>
+<ul>
+<li>리스트값 수정</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3]
+a[2] = 4
+a
+[1, 2, 4]
+</code></pre>
+<ul>
+<li>리스트값 삭제 - del</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3]
+del a[1]
+a
+[1, 3]
+</code></pre>
+<ul>
+<li>리스트 관련 함수 ********************************************</li>
+</ul>
+<p>(1)  append 함수 - c랑 유사</p>
+<pre><code class="language-python">a = [1, 2, 3]
+a.append(4)
+a
+[1, 2, 3, 4]
+</code></pre>
+<pre><code class="language-python">a.append([5, 6])
+a
+[1, 2, 3, 4, [5, 6]]
+</code></pre>
+<p>왼쪽처럼 단순 정수만 추가할 수도 있고, 오른쪽처럼 리스트 또 추가할 수도 있음.</p>
+<p>(2) sort 함수</p>
+<pre><code class="language-python">a = [1, 4, 3, 2]
+a.sort()
+a
+[1, 2, 3, 4]
+</code></pre>
+<pre><code class="language-python">a = ['a', 'c', 'b']
+a.sort()
+a
+['a', 'b', 'c']
+</code></pre>
+<p>정수도 되고, 문자도 되고, 문자는 아스키코드 낮은 순서대로인듯. 오름차순</p>
+<p>(3) reverse</p>
+<pre><code class="language-python">a = ['a', 'c', 'b']
+a.reverse()
+a
+['b', 'c', 'a']
+</code></pre>
+<p>만약에, 내림차순으로 하고 싶으면?  sort 하고 reverse 때리면 되지</p>
+<p>(4) index</p>
+<pre><code class="language-python">a = [1, 2, 3]
+a.index(3)
+2
+a.index(1)
+0
+</code></pre>
+<p>3이 있는 index 2번째를 출력하는거임</p>
+<p>근데 만약에 없는 정수 a.index(0) 이런거 하면 오류남.</p>
+<p>(5) insert - 삽입 함수.</p>
+<pre><code class="language-python">a = [1, 2, 3]
+a.insert(0, 4)
+a
+[4, 1, 2, 3]
+</code></pre>
+<pre><code class="language-python">a.insert(3, 5)
+a
+[4, 1, 2, 5, 3]
+</code></pre>
+<p>0번째 index에 4 insert　　　　　　　　　3번째 index에 5 insert</p>
+<p>(6) remove 함수</p>
+<pre><code class="language-python">a = [1, 2, 3, 1, 2, 3]
+a.remove(3)
+a
+[1, 2, 1, 2, 3]
+</code></pre>
+<p>가장 먼저 있는 3을 제거, 만약에 뒤에 있는 3만 제거하고 싶으면, reverse() 하고, remove(3) 하고, reverse() 하면 뒤에 있는 3만 제거되는거에요 :)</p>
+<p>(7) pop 끄집어내는거</p>
+<pre><code class="language-python">a = [1, 2, 3]
+a.pop()
+3
+a
+[1, 2]
+</code></pre>
+<pre><code class="language-python">a = [1, 2, 3]
+a.pop(1)
+2
+a
+[1, 3]
+</code></pre>
+<p>a.pop() 하면 뒤에 있는거 끄집어내는거고, 이거는 print(a.pop()) 해도 값이 3으로 출력됨.</p>
+<p>오른쪽 처럼 a.pop(1) 하면 1번째 인덱스 값을 pop 함.</p>
+<p>pop이라는게 무슨 값을 뱉어내는 구조니까, 뭐 예를 들어, 처음에 append 를 출력하면 append는 집어넣는 함수이기 때문에 print 해도 어떤 값이 출력이 안됨.</p>
+<p>(8)  변수 x 개수 세기 - count</p>
+<pre><code class="language-python">a = [1, 2, 3, 1]
+a.count(1)
+2
+</code></pre>
+<p>1이 list 안에 몇개 존재하는지 세는 함수입니다.</p>
+<p>(9) x 리스트 추가하는 거 - extend</p>
+<pre><code class="language-python">a = [1, 2, 3]
+a.extend([4, 5])
+a
+[1, 2, 3, 4, 5]
+b = [6, 7]
+a.extend(b)
+a
+[1, 2, 3, 4, 5, 6, 7]
+</code></pre>
+<p>extend 안에는 list 만이 올 수 있고, a리스트에다가 x 리스트 추가해주는 함수이다.</p>
+<p>a += [4,5] 랑 완벽히 동일한 구조.</p>
+<h2 id="chapter-2-2">chapter 2-(2)</h2>
+<p>파이썬 프로그래밍의 기초, 자료형(2) - 튜플, 딕셔너리, 집합, 불</p>
+<h2 id="튜플">튜플</h2>
+<p>튜플은 리스트랑 거의 같이 서랍장 같은 개념인데, 리스트는 각각 값을 변경하는데 자유로웠던 것에 비해</p>
+<p>튜플은 서랍장을 다 자물쇠로 잠근 듯한 느낌임. 값 변경이 불가능!!!</p>
+<p>b = (1,2,3) 소괄호로 나타냄. () ↔ 리스트는 대괄호</p>
+<p>괄호가 없어도 tuple로 취급되긴함.</p>
+<p>가장 큰 특징이 변경 불가능하다는 것!</p>
+<p>그러면 가능한게 뭐가 있지?</p>
+<ul>
+<li>인덱싱</li>
+</ul>
+<pre><code class="language-python">t1 = (1, 2, 'a', 'b')
+t1[0]
+1
+t1[3]
+'b'
+</code></pre>
+<ul>
+<li>슬라이싱</li>
+</ul>
+<pre><code class="language-python">t1 = (1, 2, 'a', 'b')
+t1[1:]
+(2, 'a', 'b')
+</code></pre>
+<ul>
+<li>튜플 더하기, 곱하기</li>
+</ul>
+<pre><code class="language-python">t1 = (1, 2, 'a', 'b')
+t2 = (3, 4)
+t3 = t1 + t2
+t3
+(1, 2, 'a', 'b', 3, 4)
+</code></pre>
+<pre><code class="language-python">t2 = (3, 4)
+t3 = t2 * 3
+t3
+(3, 4, 3, 4, 3, 4)
+</code></pre>
+<p>변형 안된다고 하지 않았어요? → 맞다, 변형하는게 아니고 더하고 곱하는거는</p>
+<p>그저 새로운 토플을 만드는 개념이기 때문에 덧셈과 곱셈은 성립함을 알 수 있다.</p>
+<ul>
+<li>튜플 길이 구하기</li>
+</ul>
+<pre><code class="language-python">t1 = (1, 2, 'a', 'b')
+len(t1)
+4
+</code></pre>
+<h2 id="딕셔너리">딕셔너리</h2>
+<p>사전이라는 뜻임. key가 되는 단어라는 값이 있고, value 라는 설명이 있는 느낌임.</p>
+<p>c언어 map 이랑 비슷한 거라네요.</p>
+<p>이름표가 있는 사물함 느낌이라고 생각하면 됨.</p>
+<p>= 연관 배열, = 해시(HASH)</p>
+<p>dictionary는 { } 이거 씀.</p>
+<pre><code class="language-python">{Key1: Value1, Key2: Value2, Key3: Value3, ...}
+</code></pre>
+<p>이런식의 형태를 지녔다. key와 value가 각각 하나씩 묶여있는 형태</p>
+<ul>
+<li>딕셔너리 예</li>
+</ul>
+<pre><code class="language-python">&gt;&gt;&gt; dic = {'name': 'pey', 'phone': '010-9999-1234', 'birth': '1118'}
+</code></pre>
+<ul>
+<li>딕셔너리 쌍 추가</li>
+</ul>
+<pre><code class="language-python">a = {1: 'a'}
+a[2] = 'b'
+a
+{1: 'a', 2: 'b'}
+</code></pre>
+<pre><code class="language-python">a['name'] = 'pey'
+a
+{1: 'a', 2: 'b', 'name': 'pey'}
+</code></pre>
+<pre><code class="language-python">a[3] = [1, 2, 3]
+a
+{1: 'a', 2: 'b', 'name': 'pey', 3: [1, 2, 3]}
+</code></pre>
+<p>이렇게 새로운 key와 value 쌍을 추가할 수 있음.</p>
+<ul>
+<li>딕셔너리 요소 삭제</li>
+</ul>
+<pre><code class="language-python">del a[1]
+a
+{1: 'a', 2: 'b', 'name': 'pey', 3: [1, 2, 3]}
+</code></pre>
+<ul>
+<li>딕셔너리 key를 통해서 value 값 얻기</li>
+</ul>
+<pre><code class="language-python">grade = {'pey': 10, 'julliet': 99}
+grade['pey']
+10
+grade['julliet']
+99
+</code></pre>
+<pre><code class="language-python">dic = {'name':'pey', 'phone':'010-9999-1234', 'birth': '1118'}
+dic['name']
+'pey'
+dic['phone']
+'010-9999-1234'
+dic['birth']
+'1118'
+</code></pre>
+<p>가장 잘 보여주는 예이다.</p>
+<ul>
+<li>딕셔너리 만들 때 주의사항</li>
+</ul>
+<pre><code class="language-python">a = {1:'a', 1:'b'}
+a
+{1: 'b'} → 같은 키 값을 가지게 되면 1개의 key를 제외하고는 무시하게 된다. 중복되지 않도록 한다.
+</code></pre>
+<ul>
+<li>주의사항 2 ****************************</li>
+</ul>
+<pre><code class="language-python">&gt;&gt;&gt; a = {[1,2] : 'hi'}
+Traceback (most recent call last):
+  File &quot;&lt;stdin&gt;&quot;, line 1,
+in &lt;module&gt;
+TypeError: unhashable type: 'list'
+</code></pre>
+<p>주의해야 할 점은 key 값이 mutable이냐, immutable이냐이다. 변하는 값이냐 변하지 않는 값이냐 인데,</p>
+<p>key 값은 immutable한 자료형 만이 들어갈 수 있다. 위의 예시처럼 mutable 한 list 자료형이 key 값으로 들어가면 오류가 발생한다. 튜플은 immutable하므로 key 값이 될 수 있다.</p>
+<ul>
+<li>딕셔너리 관련 함수</li>
+</ul>
+<p>(1) keys</p>
+<pre><code class="language-python">a = {'name': 'pey', 'phone': '010-9999-1234', 'birth': '1118'}
+a.keys()
+dict_keys(['name', 'phone', 'birth'])
+</code></pre>
+<p>a.keys 는 key들만 list로 묶이는 함수이다.</p>
+<pre><code class="language-python">list(a.keys())
+['name', 'phone', 'birth']
+</code></pre>
+<p>dict_keys를 list로 만들고 싶으면 list(a.keys())로 하면 된다.</p>
+<p>(2)  values 함수</p>
+<pre><code class="language-python">a.values()
+dict_values(['pey', '010-9999-1234', '1118'])
+</code></pre>
+<p>value 값들 리스트 만들어주는 함수</p>
+<p>(3) items 함수 : key랑 value 값 쌍으로 얻기</p>
+<pre><code class="language-python">a.items()
+dict_items([('name', 'pey'), ('phone', '010-9999-1234'), ('birth', '1118')])
+</code></pre>
+<p>(4) clear 함수 : 그냥 다 지우는 거</p>
+<pre><code class="language-python">a.clear()
+a
+{}
+</code></pre>
+<p>(5) get 함수 : key로 value 값 얻기</p>
+<pre><code class="language-python">a = {'name': 'pey', 'phone': '010-9999-1234', 'birth': '1118'}
+a.get('name')
+'pey'
+a.get('phone')
+'010-9999-1234'
+</code></pre>
+<p>사실 a[’pey’]랑 a.get(’pey’)랑 동일한 역할을 하지만, 차이점은 없는 key값을 불렀을 때 나타난다.</p>
+<p>a[’nokey’]는 없는 key nokey를 부르면 에러가 나지만</p>
+<p>a.get(’nokey’)를 부르면 none 이 나온다.</p>
+<pre><code class="language-python">a = {'name':'pey', 'phone':'010-9999-1234', 'birth': '1118'}
+a.get('nokey')
+None
+</code></pre>
+<pre><code class="language-python">a.get('nokey', '정보없음')
+'정보없음'
+</code></pre>
+<p>위와 같이 nokey 옆에 ‘정보없음’을 붙이면 존재하지 않는 key의 경우 디폴트값으로 ‘정보없음’을 설정할 수 있다.</p>
+<p>(6) in 함수 - key가 딕셔너리 안에 존재하는지 조사하는 함수</p>
+<pre><code class="language-python">&gt;&gt;&gt; a = {'name':'pey', 'phone':'010-9999-1234', 'birth': '1118'}
+&gt;&gt;&gt; 'name' in a
+True
+&gt;&gt;&gt; 'email' in a
+False
+</code></pre>
+<p>안에 있으면 true, 없으면 false</p>
+<p>(7) pop 함수</p>
+<pre><code class="language-python">a = {'name':'pey', 'phone':'010-9999-1234', 'birth': '1118'}
+phone = a.pop('phone')
+phone
+'010-9999-1234'
+a
+{'name': 'pey', 'birth': '1118'}
+</code></pre>
+<pre><code class="language-python">email = a.pop('email', '정보없음')
+email
+'정보없음'
+</code></pre>
+<p>pop함수도 email이라는 key가 없으면 ‘정보없음’을 출력하는 디폴트 값을 설정할 수 있음.</p>
+<h2 id="집합set">집합(set)</h2>
+<p>그냥 수학 시간에 배우는 집합이랑 똑같은 개념입니다.</p>
+<ul>
+<li>set 자료형은 어떻게 만들까?</li>
+</ul>
+<pre><code class="language-python">s1 = set([1, 2, 3])
+s1
+{1, 2, 3}
+</code></pre>
+<p>set 괄호 안에 list를 입력하여 만들거나</p>
+<pre><code class="language-python">s2 = set(&quot;Hello&quot;)
+s2
+{'e', 'H', 'l', 'o'}
+</code></pre>
+<p>문자열을 입력하여 만들 수 있는데, 보이는 것과 같이 l이 중복되니까 l이 하나만 들어갑니다.</p>
+<pre><code class="language-python">s3 = {1, 2, 3}
+s3
+{1, 2, 3}
+s4 = {'a', 'b', 'c'}
+s4
+{'a', 'c', 'b'}
+</code></pre>
+<p>이거 말고도, 중괄호 {}로 집합 자료형을 직접 만들 수도 있다.</p>
+<ul>
+<li>집합 자료형의 특징</li>
+</ul>
+<p>중복을 허용하지 않습니다.</p>
+<p>순서가 없다.</p>
+<p>순서가 없다는 뜻은 인덱싱의 개념이 존재하지 않는다는 뜻이다.</p>
+<p>list나 tuple은 순서가 존재하기 때문에 인덱싱을 통해 값을 얻을 수 있지만, 집합 자료형은 순서가 없기 때문에 인덱싱을 통해 자료값을 얻어낼 수 없다.</p>
+<pre><code class="language-python">s1 = set([1, 2, 3])
+l1 = list(s1)
+l1
+[1, 2, 3]
+l1[0]
+1
+t1 = tuple(s1)
+t1
+(1, 2, 3)
+t1[0]
+1
+</code></pre>
+<p>만약 집합 자료형을 인덱싱 하기 위해서는 set 집합 자료형은 list나 tuple로 바꾸면 인덱싱 할 수 있다.</p>
+<ul>
+<li>교집합, 합집합, 차집합 구하기</li>
+</ul>
+<pre><code class="language-python">s1 = set([1, 2, 3, 4, 5, 6])
+s2 = set([4, 5, 6, 7, 8, 9])
+</code></pre>
+<p>(1) 교집합</p>
+<pre><code class="language-python">s1 &amp; s2
+{4, 5, 6}
+</code></pre>
+<pre><code class="language-python">s1.intersection(s2)
+{4, 5, 6}
+</code></pre>
+<p>교집합은 &amp;를 써도 되고, s1.intersection(s2) 이런 식으로 사용해도 된다.</p>
+<p>(2) 합집합</p>
+<pre><code class="language-python">s1 | s2
+{1, 2, 3, 4, 5, 6, 7, 8, 9}
+</code></pre>
+<pre><code class="language-python">s1.union(s2)
+{1, 2, 3, 4, 5, 6, 7, 8, 9}
+</code></pre>
+<p>(3) 차집합</p>
+<pre><code class="language-python">s1 - s2
+{1, 2, 3}
+s2 - s1
+{8, 9, 7}
+</code></pre>
+<pre><code class="language-python">s1.difference(s2)
+{1, 2, 3}
+s2.difference(s1)
+{8, 9, 7}
+</code></pre>
+<ul>
+<li>집합 관련 함수</li>
+</ul>
+<p>(1)  add 함수 - 함수값 하나를 추가하고 싶을 때, ↔약간 list append랑 비슷한 느낌임.</p>
+<pre><code class="language-python">s1 = set([1, 2, 3])
+s1.add(4)
+s1
+{1, 2, 3, 4}
+</code></pre>
+<p>(2) update 함수 - 값 여러개 추가하고 싶을 때</p>
+<pre><code class="language-python">s1 = set([1, 2, 3])
+s1.update([4, 5, 6])
+s1
+{1, 2, 3, 4, 5, 6}
+</code></pre>
+<p>(3) remove 함수 - 특정값 제거하기</p>
+<pre><code class="language-python">s1 = set([1, 2, 3])
+s1.remove(2)
+s1
+{1, 3}
+</code></pre>
+<p>(4) discard 함수 - 특정값 제거하기</p>
+<pre><code class="language-python">s1 = set([1, 2, 3])
+s1.discard(2)
+s1
+{1, 3}
+s1.discard(4)  # 없는 값이어도 오류가 발생하지 않음
+s1
+{1, 3}
+</code></pre>
+<p>(5) clear 함수 - 모든 값 제거하기</p>
+<pre><code class="language-python">s1 = set([1, 2, 3])
+s1.clear()
+s1
+set()
+</code></pre>
+<h2 id="불">불</h2>
+<p>불 자료형은 알다시피 True, False로만 이루어져 있는 것임. Boolean에서 따온거고, 사람 이름이라네 대수 수학자인듯.</p>
+<ul>
+<li>불 자료형</li>
+</ul>
+<pre><code class="language-python">a = True
+b = False
+</code></pre>
+<p>무조건 True, False 앞에 대문자로 써야됨.</p>
+<ul>
+<li>자료형의 참과 거짓</li>
+</ul>
+<p>자료형마다 참과 거짓을 표현하는 기준이 존재합니다.</p>
+<p class="img-note">그림: 값 / 참 or 거짓 표 — <code>"python"</code> 참, <code>""</code> 거짓, <code>[1, 2, 3]</code> 참, <code>[]</code> 거짓, <code>(1, 2, 3)</code> 참, <code>()</code> 거짓 (노션 원본에만 있음)</p>
+<p><span class="img-note">그림: 자료형의 참과 거짓 표 — <code>{'a': 1}</code> 참, <code>{}</code> 거짓, <code>1</code> 참, <code>0</code> 거짓, <code>None</code> 거짓 (노션 원본에만 있음)</span>이런식으로 튜플이나 리스트나 딕셔너리 같은 것들은 안에 아무것도 없으면 거짓으로 나타난다.</p>
+<ul>
+<li>예시</li>
+</ul>
+<pre><code class="language-python">&gt;&gt;&gt; a = [1, 2, 3, 4]
+&gt;&gt;&gt; while a:
+...     print(a.pop())
+...
+4
+3
+2
+1
+</code></pre>
+<p>이런건 뭐냐면, a라는 list를 while a 즉 a가 [] 빈 리스트가 되어서 False가 될때까지 pop하라는 뜻이겠죠.</p>
+<ul>
+<li>불 연산</li>
+</ul>
+<pre><code class="language-python">bool('python')
+True
+</code></pre>
+<pre><code class="language-python">bool('')
+False
+</code></pre>
+<pre><code class="language-python">bool([1, 2, 3])
+True
+bool([])
+False
+bool(0)
+False
+bool(3)
+True
+</code></pre>
+<ul>
+<li>불 연산을 통해서 논리 연산자가 가능합니다 - 디논에서 배운듯.</li>
+</ul>
+<p>and 연산자　　　　　　　　　or 연산자　　　　　　　　　not 연산자</p>
+<pre><code class="language-python">True and True
+True
+True and False
+False
+False and True
+False
+False and False
+False
+</code></pre>
+<pre><code class="language-python">True or True
+True
+True or False
+True
+False or True
+True
+False or False
+False
+</code></pre>
+<pre><code class="language-python">not True
+False
+not False
+True
+not 1
+False
+not 0
+True
+</code></pre>
+<h2 id="자료형의-값을-저장하는-공간-변수">자료형의 값을 저장하는 공간, 변수</h2>
+<p>주소값과 변수에 대한 이야기입니다.</p>
+<ul>
+<li>변수?</li>
+</ul>
+<pre><code class="language-python">a = 1
+b = &quot;python&quot;
+c = [1, 2, 3]
+</code></pre>
+<p>a,b,c 이런 게 다 변수입니다.</p>
+<p>c언어나 java는 변수의 type을 정해줘야되는데, python은 type을 스스로 판단하여 지정하기 때문에 더 편리하다.</p>
+<ul>
+<li>변수 지정하는 규칙</li>
+</ul>
+<pre><code class="language-py"># 올바른 변수명 예시
+name = &quot;홍길동&quot;
+age = 25
+user_name = &quot;gildong&quot;
+userName = &quot;gildong&quot;  # 카멜 케이스
+_private = &quot;비공개&quot;
+count1 = 10
+
+# 잘못된 변수명 예시
+# 1name = &quot;홍길동&quot;    # 숫자로 시작 (오류)
+# user-name = &quot;홍길동&quot;  # 하이픈 사용 (오류)
+# if = 10             # 예약어 사용 (오류)
+</code></pre>
+<p>오류가 발생하는 경우는 변수명에 숫자가 처음 오던가, 아니면 - 하이픈이 들어가던가, 아니면 예약어를 사용한다던가 임.</p>
+<p>False, None, True, and, as, assert, break, class, continue, def,<br />
+del, elif, else, except, finally, for, from, global, if, import,<br />
+in, is, lambda, nonlocal, not, or, pass, raise, return, try,<br />
+while, with, yield</p>
+<p>예약어들임.</p>
+<ul>
+<li>변수란</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3]
+id(a)
+4303029896
+</code></pre>
+<p>뭔가 주소값이 저장되어 있는 구조입니다.</p>
+<p>포인터처럼 가리키고 있는거지</p>
+<p>그래서,</p>
+<pre><code class="language-python">a = [1, 2, 3]
+b = a
+</code></pre>
+<pre><code class="language-python">id(a)
+4303029896
+id(b)
+4303029896
+</code></pre>
+<p>이렇게 되어 있으면 둘이 같은 주소값을 가리키게 됨.</p>
+<pre><code class="language-python">a[1] = 4
+a
+[1, 4, 3]
+b
+[1, 4, 3]
+</code></pre>
+<p>그래서 이렇게 a[1] 값을 바꾸면, b도 같이 바뀜.</p>
+<p>→ 해결방법은??</p>
+<ul>
+<li>[:] 이용하기 슬라이싱</li>
+</ul>
+<pre><code class="language-python">a = [1, 2, 3]
+b = a[:]
+a[1] = 4
+a
+[1, 4, 3]
+b
+[1, 2, 3]
+</code></pre>
+<p>이것처럼 슬라이싱을 이용한다.</p>
+<p>b= a[:] 이거는 list 처음부터 끝까지 새로 만들어서 b에 넣는거임. 그래서 a[1] 바꿔도, b값을 못바꾸게 되어있습니다.</p>
+<ul>
+<li>변수를 만드는 방법</li>
+</ul>
+<pre><code class="language-python">&gt;&gt;&gt; a, b = ('python', 'life')
+&gt;&gt;&gt; (a, b) = 'python', 'life’
+</code></pre>
+<p>이렇게 튜플로 묶어서 만들어도 되고,</p>
+<pre><code class="language-python">&gt;&gt;&gt; [a, b] = ['python', 'life']
+</code></pre>
+<p>이렇게 리스트로 해서 만들어도 되고</p>
+<pre><code class="language-python">&gt;&gt;&gt; a = b = 'python’
+</code></pre>
+<p>여러 개의변수에 같은 value 를 넣어줄 수도 있다.</p>
+<ul>
+<li>두값을 바꾸는 거</li>
+</ul>
+<pre><code class="language-python">a = 3
+b = 5
+a, b = b, a
+a
+5
+b
+3
+</code></pre>
+<p>c언어에서는 두 값을 change 하려면 임시 변수 temp 같은 거 새로 지정해서 a값을 temp에 넣고 b를 a에 넣고, b에다 temp 넣어서 바꿨는데</p>
+<p>파이썬은 이렇게 간편하게 값 교체가 가능함!</p>
+<h2 id="chapter-3---프로그램-구조를-쌓는다">chapter 3 - 프로그램 구조를 쌓는다</h2>
+<h2 id="조건문-반복문">조건문, 반복문</h2>
+<p>파이썬은 들여쓰기 강제!</p>
+<ul>
+<li>
+<p>if 문 : 그냥 c언어에서 배운 틀 거의 일치함. 몇가지 빼고,</p>
+</li>
+<li>
+<p>if 문 기본구조</p>
+</li>
+</ul>
+<pre><code class="language-python">if 조건문:
+    수행할_문장1
+    수행할_문장2
+...
+else:
+    수행할_문장A
+    수행할_문장B
+...
+</code></pre>
+<p>들여쓰기가 굉장히 중요한데, 보통 tab이나, 스페이스바 4번으로 합니다. 근데 이거 둘 중 하나로 개발자들끼리 통일하는게 좋습니다.</p>
+<p>파이썬에서는 이 들여쓰기가 굉장히 중요해서 들여쓰기 안하면 그냥 조건문 블럭을 벗어나버림. 이거 주의해야될듯</p>
+<ul>
+<li>
+<p>조건문 다음에 콜론 : 이거 절대 잊지말자</p>
+</li>
+<li>
+<p>in, not in</p>
+</li>
+</ul>
+<p><span class="img-note">그림: in / not in 비교표 — x in 리스트, x not in 리스트, x in 튜플, x not in 튜플, x in 문자열, x not in 문자열 (노션 원본에만 있음)</span>무언가 value 값이 리스트나 튜플이나 문자열 안에 존재하냐? 이걸 하고 싶을 때 in이나 not in 사용</p>
+<p>리스트와 문자열 예가 아래와 같다.</p>
+<pre><code class="language-python">1 in [1, 2, 3]
+True
+1 not in [1, 2, 3]
+False
+</code></pre>
+<pre><code class="language-python">'a' in ('a', 'b', 'c')
+True
+'j' not in 'python'
+True
+</code></pre>
+<ul>
+<li>만약 조건문에 아무 일도 하지 않게 설정하고 싶으면?</li>
+</ul>
+<pre><code class="language-python">pocket = ['paper', 'money', 'cellphone']
+if 'money' in pocket:
+...     pass
+... else:
+...     print(&quot;카드를 꺼내라&quot;)
+...
+</code></pre>
+<p>pass 라는 걸 이용하면 되겠다!</p>
+<ul>
+<li>다양한 조건을 사용하고 싶을땐 - elif ↔ c언어 else if 를 줄인 느낌</li>
+</ul>
+<pre><code class="language-python">pocket = ['paper', 'cellphone']
+card = True
+if 'money' in pocket:
+...      print(&quot;택시를 타고가라&quot;)
+... elif card:
+...      print(&quot;택시를 타고가라&quot;)
+... else:
+...      print(&quot;걸어가라&quot;)
+...
+택시를 타고가라
+</code></pre>
+<ul>
+<li>비교 연산자 연쇄 사용</li>
+</ul>
+<pre><code class="language-python">x = 5
+1 &lt; x &lt; 10    # x가 1보다 크고 10보다 작은가?
+True
+10 &lt;= x &lt;= 20  # x가 10 이상 20 이하인가?
+False
+</code></pre>
+<p>이거 c언어에서는 안됐었는데 여기서는 되네?</p>
+<ul>
+<li>조건부 표현식</li>
+</ul>
+<pre><code class="language-python">score = 85
+if score &gt;= 60:
+...     result = &quot;합격&quot;
+... else:
+...     result = &quot;불합격&quot;
+...
+print(result)
+합격
+</code></pre>
+<pre><code class="language-python">score = 85
+result = &quot;합격&quot; if score &gt;= 60 else &quot;불합격&quot;
+print(result)
+합격
+</code></pre>
+<p>왼쪽 구조를 result = “합격” 이렇게 실행시키고 싶은 구문 먼저 표현하고 그다음에 점수 60점 이상일 때, 하고 그 다음에 else 아닐때 불합격으로 해라 해서 한줄로 만들수도 있다는거</p>
+    </article>
+    <aside class="note-toc" aria-label="이 노트의 목차"><h2>목차</h2><ol><li><a href="#python">python</a></li><li><a href="#chapter-2---파이썬-프로그래밍-기초-자료형">chapter 2 - 파이썬 프로그래밍 기초, 자료형</a></li><li><a href="#chapter-2-1">chapter 2-(1)</a></li><li><a href="#연산자-문자열">연산자, 문자열</a></li><li><a href="#리스트">리스트</a></li><li><a href="#chapter-2-2">chapter 2-(2)</a></li><li><a href="#튜플">튜플</a></li><li><a href="#딕셔너리">딕셔너리</a></li><li><a href="#집합set">집합(set)</a></li><li><a href="#불">불</a></li><li><a href="#자료형의-값을-저장하는-공간-변수">자료형의 값을 저장하는 공간, 변수</a></li><li><a href="#chapter-3---프로그램-구조를-쌓는다">chapter 3 - 프로그램 구조를 쌓는다</a></li><li><a href="#조건문-반복문">조건문, 반복문</a></li></ol></aside>
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/basics/deep-learning/"><small>← 이전 노트</small><span>딥러닝: 동아리 학습 노트</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

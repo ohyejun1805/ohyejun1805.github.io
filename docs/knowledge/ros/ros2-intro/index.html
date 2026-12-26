@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS 2 입문: 설정, 토픽, 서비스 - 오예준 기술 노트</title>
+<meta name="description" content="ROS 2 개발 환경 설정, bashrc, 기본 명령, Python 토픽과 서비스 실습을 따라 하며 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/ros/ros2-intro/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ROS 2 입문: 설정, 토픽, 서비스 - 오예준 기술 노트">
+<meta property="og:description" content="ROS 2 개발 환경 설정, bashrc, 기본 명령, Python 토픽과 서비스 실습을 따라 하며 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/ros/ros2-intro/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/ros/">ROS 2, PX4</a></li><li><span aria-current="page">ROS 2 입문: 설정, 토픽, 서비스</span></li></ol></nav>
+    <h1 id="nt-t">ROS 2 입문: 설정, 토픽, 서비스</h1>
+    <p class="intro">ROS 2 개발 환경 설정, bashrc, 기본 명령, Python 토픽과 서비스 실습을 따라 하며 정리했습니다.</p>
+    <p class="note-meta"><span><b>분류</b>강의, 학습 묶음</span><span><b>출처</b>학부연구생 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#lab">학부연구생 드론, VIO 연구</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<h2 id="무작정-따라하는-ros2-입문">무작정 따라하는 ROS2-입문</h2>
+<ol>
+<li>
+<p>설정</p>
+</li>
+<li>
+<p>bashrc</p>
+</li>
+<li>
+<p>ROS 기초 명령</p>
+</li>
+<li>
+<p>Python 토픽</p>
+</li>
+<li>
+<p>서비스 클라이언트 다루기</p>
+</li>
+</ol>
+<p>P. ROS 유저를 위한 Python</p>
+<h2 id="1-설정">1. 설정</h2>
+<ol>
+<li>Ubuntu 설치 및 설정</li>
+</ol>
+<p>완료</p>
+<ol start="2">
+<li>Terminal &amp; Terminator</li>
+</ol>
+<ul>
+<li>Terminal 종료는 exit</li>
+<li>ctrl + alt + T</li>
+</ul>
+<p>ohyejun@ohyejun-550XED : ~\$</p>
+<p>@ 뒤에가 pc 이름. 앞에가 사용자 이름</p>
+<p>~ 이 home 경로임.</p>
+<ol start="3">
+<li>Ubuntu 환경 Terminal 명령어 연습하기</li>
+</ol>
+<ul>
+<li>
+<p>ROS2를 위한 Ubuntu 환경 설정</p>
+</li>
+<li>
+<p>터미널 사용하기</p>
+</li>
+</ul>
+<p>터미널에 익숙해져야 되는데,</p>
+<p>ohyejun@ohyejun-550XED : ~\$ 이거니까</p>
+<p>지금 ohyejun이라는 id에 ohyejun-550XED pc이고, ~ 는 home에 있구나 이렇게 이해.</p>
+<p>ls : 현재 경로의 파일이나 폴더 목록을 보여줌.</p>
+<p>pwd : 현재 경로를 알고 싶으면</p>
+<p>clear : 화면 정리</p>
+<p>mkdir : 폴더를 만드는 것임.</p>
+<p>mkdir test → test라는 폴더가 만들어짐.</p>
+<p>rm : 삭제하는 명령</p>
+<p>sudo rm -r test : test 폴더를 지워라</p>
+<p>sudo : 관리자 권한으로</p>
+<p>-r : option값, 폴더를 지우라는 옵션값이 -r</p>
+<p>cd: 폴더간 이동 명령</p>
+<p>cd Documents : home에 있는 Documents라는 폴더로 이동해라</p>
+<p>다시 home으로 이동하려면? 그냥 cd 치고 enter</p>
+<p>cd .. 치면 그 전 폴더로 이동</p>
+<p>1-5 Jupyter Notebook 설치</p>
+<p>jupyter notebook 터미널에 치면 실행됨. 한줄한줄씩 실행 가능</p>
+<p>코드 적는 곳도 맞는데, 문서로도 만들 수 있음.</p>
+<p>Mark down 문법 이해</p>
+<p><span class="img-note">그림: Jupyter Notebook Markdown 문법 1 (노션 원본에만 있음)</span><span class="img-note">그림: Jupyter Notebook Markdown 문법 2 (노션 원본에만 있음)</span><span class="img-note">그림: Jupyter Notebook Markdown 문법 3 (노션 원본에만 있음)</span><span class="img-note">그림: Jupyter Notebook Markdown 문법 4 (노션 원본에만 있음)</span><span class="img-note">그림: Jupyter Notebook Markdown 문법 5 (노션 원본에만 있음)</span>jupyter notebook 그냥 노트처럼 쓰는거임</p>
+<p>근데 위에 code를 Markdown으로 바꾸고 이렇게 입력해야됨.</p>
+<p>1-6 VSCode 설치</p>
+<p>code 치면 실행됨.</p>
+<ul>
+<li>VS code에서 jupyter notebook</li>
+</ul>
+<h2 id="2-bashrc">2. bashrc</h2>
+<ol>
+<li>sublime text</li>
+</ol>
+<p>그 코딩할 때 변수 이름 같은 거 고칠 때 하나 쓱 긁어서 ctrl + D 하면 그 단어가 한꺼번에 선택되서 한꺼번에 고칠 수 있음 (VSCode에서 말하는거임.</p>
+<ol start="2">
+<li>ROS2 Humble 설치</li>
+</ol>
+<p><span class="img-note">그림: ROS2 Humble /talker와 /listener 노드 및 /chatter 토픽 (노션 원본에만 있음)</span>/talker라는 애가 /chatter라는 토픽을 보내고 /listener 노드가 구독하고 있다는 뜻</p>
+<ol start="3">
+<li>bashrc 설정</li>
+</ol>
+<p>code ~/.bashrc</p>
+<p>bashrc : 터미널을 실행하면 가장 먼저 실행하는 설정들을 보관하는 파일</p>
+<p>정확한 파일명은 .bashrc임. 이게 home에 있음.</p>
+<p>그래서 code ~/.bashrc 하면, home에 있는 .bashrc를 열어볼 수 있음</p>
+<p>여기 제일 마지막 줄에</p>
+<pre><code class="language-bash">echo &quot;ROS2 humble is activated!&quot;
+source /opt/ros/humble/setup.bash
+</code></pre>
+<p>ROS2 setup.bash를 읽던 source 명령 추가한거임</p>
+<p>그냥 터미널 열릴 때마다 이거 넣기 귀찮아서</p>
+<ol start="4">
+<li>bashrc에서 alias 설정</li>
+</ol>
+<p>약간 줄임말 느낌이네 bashrc에 alias 만 하면, 치면 자동으로 실행되게 함.</p>
+<p>터미널에 alias 치면 내가 무슨 alias 지정했는지 쭉 나옴.</p>
+<p>이제 humble만 터미널에 치면 실행됨</p>
+<ol start="5">
+<li>ROS_DOMAIN_ID 설정</li>
+</ol>
+<p>DDS(Data Distribution Service) 데이터 분산 서비스는 실시간 시스템의 실시간성(real-time), 규모가변성(scalable), 안전성 (dependable), 고성능 (high performance)를 가능하게 하는 Object Management Group(OMG) 표준 Publish/subscribe  네트워크 커뮤니케이션 미들웨어임</p>
+<h2 id="3-ros-기초-명령">3. ROS 기초 명령</h2>
+<p>3-1 Turtlesim 실행하기</p>
+<p>ros의 거북이 사랑은 엄청나다.</p>
+<p>node의 실행</p>
+<p>실행 가능한 최소한의 단위</p>
+<p>ros2 run \<PKG Name> \<Node Name> →노드 실행법</p>
+<p>ros2 run turtlesim turtlesim_node</p>
+<p>착하게 살았으면 파란색, 나쁘면 빨간색 배경에 가운데 거북이가 있다는 전설이~..</p>
+<p>3-2 다시 강조하는 setup.bash</p>
+<p>sudo apt install 명령으로 설치한 ros pkg들이 저장된 곳이 어디냐</p>
+<p>/opt/ros/humble 이라는 경로임.</p>
+<p>/opt/ros/humble/setup.bash를 source로 읽으면</p>
+<p>source /opt/ros/humble/setup.bash 하면, 이  경로에 설치되어 있는 ros 명령어들을 쓸 수 있음.</p>
+<p>3-3 ROS2 Node</p>
+<p>ros2 node info /turtlesim하면, turtlesim의 수신자 subscriber나 publisher들을 볼 수 있음.</p>
+<p>3-4 ROS2 Service</p>
+<p><span class="img-note">그림: ROS2 Service Server와 Service Client (노션 원본에만 있음)</span>쉽게 말해서 ROS2 Node가 두 개 있는데, Service 하는 Server가 위 Node에 있고, 아래 Node에 그 service를 이용하는 Service Client가 있다고 치자.</p>
+<p>이 client가 service server에 뭔가를 request요구하면, Service server 안에서 이걸 처리하고, response(응답)이 있으면 client 보내고, 안 보낼 수도 있음(Null)</p>
+<p>ROS Service type</p>
+<p>우리가 뭐 c언어 할 때나, python에서는 def로 함수 지정하는데 그 때마다 데이터 타입을 지정해 줬었죠.</p>
+<p>ROS도 Service마다 알아야 하는 type이 지정되어 있고, request type이랑 response type도 다를 수 있음.</p>
+<p>그 type 을 알려면 어떻게 해야돼? 터미널에</p>
+<p>ros2 service type /turtle1/teleport_absolute</p>
+<p>/turtle1/teleport_absolute는 그냥 아까 ros2 service list에 있는 service 이름 중 하나고,</p>
+<p>이 줄을 터미널에 입력하면 해당되는 service의 알아야되는 type을 알려줌.</p>
+<p>/turtle1/teleport_absolute service을 사용하기 위해 알아야 하는 type은</p>
+<p>turtlesim/srv/TeleportAbsolute임. 이게 뭔데??</p>
+<p>아는 방법은? 원본 소스 보면 됨.</p>
+<p><a href="https://github.com/ros/ros_tutorials/tree/humble/turtlesim">https://github.com/ros/ros_tutorials/tree/humble/turtlesim</a></p>
+<p>여기 들어가서 srv에 TeleportAbsolute 보면, 타입 있음.</p>
+<p><span class="img-note">그림: TeleportAbsolute 서비스 타입 (노션 원본에만 있음)</span>자 그러면, Node에 Service Client와 Service server가 request와 response를 주고받을텐데,</p>
+<p>이 사이에 srv(service라는 뜻) 에 request와 response의 타입을 알려주는 service definition이라는게 있음.</p>
+<p><span class="img-note">그림: Service definition의 request와 response 타입 (노션 원본에만 있음)</span>그래서 - - - 이걸 기준으로 위에는 request에 필요한 type들. 아래는 response 해주는 데이터 타입들을 알려주는 것임.</p>
+<p>그래서, 이 /turtle1/teleport_absolute 라는 service는 x,y,세타 float 데이터 타입을 request하고 그 응답으로는 아무것도 나오지 않는다 이런 뜻임.</p>
+<p>근데 매번, 그때마다 github가서 확인할 순 없잖아~</p>
+<p>서비스 definition을 터미널로 어떻게 확인하지?</p>
+<p>ros2 interface show tutlesim/srv/TeleportAbsolute</p>
+<p>이렇게 쳐보면 request response type 알려줌.</p>
+<p>ros2 단위</p>
+<p>kg, sec, m를 씀. mks</p>
+<p>각도는 rad 씀.</p>
+<p>3-5. ROS2 Service call 1</p>
+<p>service를 call 하는 명령 - tab을 적절히 사용하면서 가자.</p>
+<p>ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute “{x: 2, y: 2, theta: 1.57}” 이런식임.</p>
+<p>ros2 service call 하고, 그 다음에 \&lt;\<service 이름>&gt;, 그 다음에 \&lt;\&lt;타입&gt;&gt;, “{ }” 안에 request값 넣으면 되는데 x: y: theta: 이렇게 붙여 쓰고, 한 칸 뛰고 값 적고 이렇게 해야됨.</p>
+<p>reset 서비스 호출을 위해 서비스 정의 확인</p>
+<p>ros2 service type /reset 보면, std_srvs/srv/Empty 비어있음. 타입이 없음</p>
+<p>그러면, 걍 ros2 service call /reset std_srvs/srv/Empty {} 하면 제자리로 돌아옴.</p>
+<p>자, 순서를 쭉 하면,</p>
+<p>ros2 service list 부터 쭉 봐. 어? /reset 하고 싶네? 그러면</p>
+<p>ros2 service type /reset 해 . service type 함 보자. 하면 std_srvs/srv/Empty 나오네</p>
+<p>ros2 interface show std_srvs/srv/Empty 해서 뭐 넣고 뭐 나와? 를 보면 - - - 밖에 없음. 아무것도 안넣고 아무것도 안나오네?</p>
+<p>ros2 service call /reset std_srvs/srv/Empty {} 이렇게만 하면 service call 해서 거북이 제자리로 옴.</p>
+<p>3-6 Service call  2</p>
+<p><span class="img-note">그림: ROS2 service list (노션 원본에만 있음)</span>service list 를 보면, 그냥 있는 이름도 있고, 앞에 /있는 건 지금 실행중이라는 뜻.</p>
+<p>어떤 것들은 turtle1 이름 안에 있고</p>
+<p>어떤 것들은 turtlesim 이름 안에 있네</p>
+<p>turtle1 이라는 namespace로 거북이 하나 만들어짐.</p>
+<p>만약에 spawn으로 거북이 하나 더 만들면, turtle2 라는 namespace service list 추가됨.</p>
+<p>3-7 ROS topic</p>
+<p>데이터를 주고받는 방법.</p>
+<p>topic이랑 message 타입만 알면 어떤 node든지 다 토픽을 받을 수 있음.</p>
+<p>ros2 topic list : 토픽 리스트 쭉 나옴</p>
+<p>ros2 topic list -t : (t옵션) Data type 과 함께 보고 싶으면</p>
+<p>ros2 topic list -v : (v옵션) 발행과 구독 토픽을 나눠서 보고 싶으면</p>
+<p>3-8 ROS2 Topic 2</p>
+<p>주행 명령을 찾아봅시다 topic list -t</p>
+<p>ROS에서는 cmd_vel [geometry_msgs/msg/Twist]</p>
+<p>interface show 하면, 데이터 타입에 3차원 벡터 2개 linear, angular 가 있음.</p>
+<p>linear는 속도값 x,y,z</p>
+<p>angular는 x,y,z 기준에서의  회전 roll, pitch, yaw</p>
+<p>ros2 topic pub - -once /turtle1/cmd_vel geometry_msgs/msg/Twist “{linear: {x: 2, y: 0, z: 0}, angular: {x: 0, y: 0, z: 3.6}}”</p>
+<p>3-9 ROS2 Action</p>
+<p>실시간으로 데이터를 주고받을 수 있는 방법은 service, topic, action 이렇게 3개임.</p>
+<p><span class="img-note">그림: ROS2 Action 구조 (노션 원본에만 있음)</span>action은 그냥 service랑 topic이 합쳐진 그림.</p>
+<p>action client가 있고, action server node가 있는데, client가 goal을 server에 전달하고, result를 server가 client한테 주는건데, 중간에 토픽으로 server가 client한테 feedback을 알려준다.</p>
+<p><span class="img-note">그림: Action client와 server의 goal, result, feedback (노션 원본에만 있음)</span>쉽게 말하면 뭐 10,10 으로 가! 하면 client가 server한테 goal을 전달하고, server는 result를 주는데, 그 과정에 feedback으로 뭐 지금 1,1이야 2,2야 이렇게 쭈우욱 알려준대.</p>
+<p><span class="img-note">그림: ROS2 Action interface show (노션 원본에만 있음)</span>interface show에서 action 타입을 보면, - - -이게 두개가 있는데, 제일 위에거는 goal type</p>
+<p>goal로 theta를 줘라, 가운데 거는 result delta 값으로 결과 알려줌. 마지막꺼는 feedback임.</p>
+<h2 id="4-python-토픽">4. Python 토픽</h2>
+<p>4-1. python으로 topic 구독 해보기</p>
+<p>humble 부르고, jupyter notebook 실행하고,</p>
+<p>밑에 터미널은 터틀심 실행.</p>
+<p>우리는 turtle1이 publish 하고 있는 pose를 sub 할거다.</p>
+<p>그러면 토픽 이름이랑 토픽 데이터 타입 알아야됨.</p>
+<p><span class="img-note">그림: Python으로 turtle1의 pose 토픽 구독 (노션 원본에만 있음)</span>import rclpy as rp</p>
+<p>import rclpy : ROS2의 파이썬 기능을 쓰겠다 rclpy(Ros Client Library for Python)의 약자로,  파이썬에서 로봇 코드를 짤 때 가장 기본이 되는 핵심 도구 상자(노드 생성, 통신 등 모든 기능이 여기 들어있음.)</p>
+<p>as rp: 쓰기 귀찮으니까 앞으로 rp 라고 할게 alias 별명 짓는거임.</p>
+<p>from turtlesim.msg import Pose</p>
+<p>from turtlesim.msg : turtlesim의 msg들 중</p>
+<p>import pose: pose 데이터만 가지고 들어오겠다.</p>
+<p>rp.init()은 초기화</p>
+<p>sub_test라는 노드 이름으로 create_node 노드를 만들어라. 그 다음에 test_node라는 변수명으로 저장해라.</p>
+<p>무조건 구독은 callback 함수 지정해야됨.</p>
+<p>callback(data) 해서 다 출력해줌.</p>
+<p>그 다음에 test_node는 구독자가 되어라. 넌 Pose 데이터만 받고, /turtle1/pose turtle1의 pose 위치를 알려주는 토픽을 구독해. 받으면 callback 함수 실행하고, 최신 10개 데이터만 저장해</p>
+<p>rp.spin_once(test_node) 하면 한번 돌리는거고,</p>
+<p>rp.spin(test_node)하면 계속 돌음.</p>
+<p>4-2 토픽을 받는 횟수 제한하기</p>
+<p><span class="img-note">그림: count를 이용한 토픽 구독 횟수 제한 (노션 원본에만 있음)</span>아까처럼 spin하면 계속 돌잖아.</p>
+<p>topic 횟수 제한하기 제일 좋은 방법이 count 도입하는 거지. 0으로 설정하고</p>
+<p>callback 함수 안에 global로 cnt 가져와서</p>
+<p>하나 더하고 정보 출력하고, 3넘으면 알아서 나오게.</p>
+<p>c++은 cnt 전역 변수로 설정했으니까 함수에 바로 가져오고, 수정하기가 가능한데</p>
+<p>파이썬은 cnt 전역 변수 설정해도 함수 내에서는 가져오는건 되는데, 수정이 안됨.</p>
+<p>그래서 global로 꼭 가져와야됨.</p>
+<p>raise Exception : error 를 던져라</p>
+<p>4-3 ROS2 topic 발행해보기</p>
+<p><span class="img-note">그림: Python으로 ROS2 Twist 토픽 발행 (노션 원본에만 있음)</span>이번엔 geometry_msgs.msg의 Twist 데이터만 가져옴.</p>
+<p>msg = Twist() 하면, Twist 빈 객체 만들어서 msg에 넣음. 그래서 msg 출력하면 다 0으로 나와잇는거야.</p>
+<p>거기에 이제 msg.linear 정보 바꾸고, angular 정보 바꾸고 msg 다시 출력하면 바뀌어서 출력되는거지.</p>
+<p>pub=test_node.create_publisher(Twist, ‘/turtle1/cmd_vel’, 10)</p>
+<p>pub이라는 변수에 이 publisher를 저장해!</p>
+<p>나 이제부터 publish할거다. 거북이한테 명령 내릴거다. twist 데이터(직선/회전 속도 데이터)가 데이터 규격이고, turtle1/cmd_vel이라는 토픽한테 보낸다. 이렇게 데이터 쏘면, 거북이가 움직이는거지.</p>
+<p>이것도 count 지정해서 함수 4번 돌게 함.</p>
+<p>그다음에 spin하면 끝.</p>
+<h2 id="5-서비스-클라이언트-다루기">5. 서비스 클라이언트 다루기</h2>
+<p>5-1. ROS2 service client 다루기 1</p>
+<p><span class="img-note">그림: ROS2 service client Python 실습 (노션 원본에만 있음)</span>rclpy : ros client library for python rp 이름으로 받겠다.</p>
+<p>turtlesim.srv에 TeleportAbsolute 데이터 타입을 사용하겠다.</p>
+<p>우리는 공식 문서로 공부하려고 노력해야돼.</p>
+<p>rp 클래스의 create_node라는 함수로 ‘client_test’라는 node를 만들어서 test_node라는 변수명에 저장하였다.</p>
+<p><span class="img-note">그림: create_node와 서비스 클라이언트 생성 (노션 원본에만 있음)</span>공식문서 create_client</p>
+<p><span class="img-note">그림: create_client 공식문서 (노션 원본에만 있음)</span>create_client는 node라는 클래스에서 사용하는 def,</p>
+<p>TeleportAbsolute라는 데이터 타입을 쓰는 service 를 쓰겠다.</p>
+<p><span class="img-note">그림: TeleportAbsolute 서비스 (노션 원본에만 있음)</span>이 service 가 뭐였지? request에 3개 있었고, response는 없고,</p>
+<p><span class="img-note">그림: TeleportAbsolute request와 call_async (노션 원본에만 있음)</span>TeleportAbsolute 데이터 타입의 request 3개 변수는 req에 저장하는거고,</p>
+<p>cli.call_async(req) req를 client에서 실행해라!</p>
+<p>5-2. ROS2 service client 다루기 2</p>
+<p>실습 내용</p>
+<h2 id="p-ros-유저를-위한-python">P. ROS 유저를 위한 Python</h2>
+<p>P-1. ROS 유저를 위한 Python Class</p>
+<p>P-2. 삼각함수 그려보기</p>
+<p><span class="img-note">그림: 삼각함수 그래프 (노션 원본에만 있음)</span>얘를 그려보자</p>
+<p><span class="img-note">그림: 삼각함수 그래프를 위한 library (노션 원본에만 있음)</span>library는 이런거 쓰고,</p>
+<p><span class="img-note">그림: numpy arange를 이용한 정의역 설정 (노션 원본에만 있음)</span>정의역부터 정합니다.</p>
+<p>np.arange(0, 6, 0.01) : numpy arange 는 0부터 6까지 0.01 간격으로 쭉 array 하는거임. 6은 포함 안함.</p>
+<p><span class="img-note">그림: 사인함수 그래프 그리기 (노션 원본에만 있음)</span>함수 그리려면, 이제 t1=np.arange 해서 0부터 3까지 0.01간격이면, 300개 있고.</p>
+<p>y1을 sin(파이<em>주파수(5)</em>t1) 해서</p>
+<p>plt으로 sin 그리는건데</p>
+<p>plt.figure(figsize=(12,6)) : 그림을 그릴 도화지의 크기를 설정합니다. 가로로 12인치, 세로로 6인치</p>
+<p>plt.plot(t1, y1) : 실제로 선은 긋는 핵심 함수임. t1을 x축 위치에, y1을 y축 위치에 매칭해서 선을 그리는거임.</p>
+<p>plt.grid() : 배경에 격자를 그립니다.</p>
+<p>plt.show() : 화면에 출력하는것임.</p>
+<p><span class="img-note">그림: 사인함수 그리기 함수 (노션 원본에만 있음)</span>이거를 이제 함수로 만든거임.</p>
+<p>A가 크기, f는 주파수 b는 이제 bias</p>
+<p>P-4. 클래스 만들어보기!</p>
+<p>클래스를 이용해서 사인함수를 그려보자</p>
+<p><span class="img-note">그림: DrawSin 클래스와 초기값 지정 (노션 원본에만 있음)</span>class DrawSin 만들고 처음 함수 def _ _ init _ _ 로 초기값 지정하는거임.</p>
+<p>self가 약간 c++ 생성자 느낌이고, 거기다 이제 amp, freq, bias, ent_time 지정하는거야</p>
+<p><span class="img-note">그림: DrawSin 객체 생성과 초기화 (노션 원본에만 있음)</span>tmp = DrawSin(1,1,0,3)하면 self가 tmp인거지</p>
+<p>그 다음에 이제 tmp. _ _ dict _ _ 하면 뭐로 초기화됐는지 쭉 알려줌.</p>
+<p><span class="img-note">그림: 클래스의 값 대입 구조 (노션 원본에만 있음)</span>대충 이런 구조로 값이 대입된다 이런 그림이고,</p>
+<p><span class="img-note">그림: calc_sin 함수 (노션 원본에만 있음)</span>그 밑에 이제 calc_sin 함수 만들어서 self 넣으면, 처음에 사인함수 그릴때 처럼</p>
+<p>t 지점에서 처음부터 ent_time까지 0.01 단위로 하고,</p>
+<p>return 으로 함수 계산한 거 나오는거지</p>
+<p><span class="img-note">그림: DrawSin 클래스 사용 예시 (노션 원본에만 있음)</span>이런식으로 class 사용하는거임.</p>
+<p>P-6. class 상속</p>
+<p><span class="img-note">그림: DrawSin을 상속받은 DrawSinusoidal 클래스 (노션 원본에만 있음)</span>아니 아까 DrawSin class 지정할 때는 class DrawSin : 이렇게 였는데,</p>
+<p>cos을 그리는 클래스를 만들고 싶다면, class DrawSinusoidal (DrawSin) : 해서</p>
+<p>( ) 안에다가 기본 클래스 넣으면 DrawSinusoidal은 상속 클래스가 되는거임. 그래서 DrawSin 꺼 다 쓸 수 있는거지</p>
+<p>P-8. 매서드 오버라이딩</p>
+<p><span class="img-note">그림: DrawSinusoidal2 클래스의 draw_sin 오버라이딩 (노션 원본에만 있음)</span>그러니까 오버라이딩은 내가 지금 draw_sin이라는 함수를 DrawSin 클래스에다가 정의를 했어요.</p>
+<p>근데 내가 뭔가 내용을 더 추가해서 만들고 싶어. 그러면 DrawSinusoidal2라는 클래스를 만들고 DrawSinusoidal 클래스를 상속받아서 여기에 똑같은 이름으로 draw_sin 함수를 만들어서 원래 DrawSin 클래스에 있던 함수를 덮어 씌우는거지. 이걸 오버라이딩이라고 함.</p>
+<p>사진에서는 그냥 제목이랑 라벨링하는거 추가한 거임.</p>
+<p>P-9. Super의 사용</p>
+<p><span class="img-note">그림: init 오버라이딩과 ts 변수 (노션 원본에만 있음)</span>이제 init 에다가 ts 라는 변수도 추가해서 설정하고 싶은데,</p>
+<p>def _ _ init _ _ 해서 self.ts = ts 만 추가한 순간 dict 했을 때 ts만 나오죠</p>
+<p>이게 나는 추가하고 싶은데, 함수가 오버라이딩 되면서 ts만 남은거에요. 다른 변수들 없어지고,</p>
+<p><span class="img-note">그림: super()를 이용한 기본 클래스 초기화 (노션 원본에만 있음)</span>그래서 super()._ _ init_ _ 해서 기본 클래스 DrawSinusoidal2에 있는 init 변수들을 super로 가져오고</p>
+<p>거기다가 ts 를 추가해서 dict 하면 잘 나옵니다.</p>
+<p><span class="img-note">그림: self.ts 설정에 따른 사인함수 그래프 (노션 원본에만 있음)</span>그래서 이제, calc_sin에 원래 self.t = np.arange(0, self.end_time, 0.01) 이었는데 우리가 self.ts로 변수 지정했으니까 0.01 대신 self.ts를 넣음</p>
+<p>self.ts를 0.01로 선언하면 , t 가 완전 조금조금씩 짤라지기 때문에 sin 함수가 되게 매끄럽게 나오는데</p>
+<p>self.ts를 0.1같은 걸로 선언하면, t가 투박하게 끊겨서 sin 함수가 뚝뚝 각져서 나옴.</p>
+    </article>
+    <aside class="note-toc" aria-label="이 노트의 목차"><h2>목차</h2><ol><li><a href="#무작정-따라하는-ros2-입문">무작정 따라하는 ROS2-입문</a></li><li><a href="#1-설정">1. 설정</a></li><li><a href="#2-bashrc">2. bashrc</a></li><li><a href="#3-ros-기초-명령">3. ROS 기초 명령</a></li><li><a href="#4-python-토픽">4. Python 토픽</a></li><li><a href="#5-서비스-클라이언트-다루기">5. 서비스 클라이언트 다루기</a></li><li><a href="#p-ros-유저를-위한-python">P. ROS 유저를 위한 Python</a></li></ol></aside>
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="next" href="../../../knowledge/ros/ros2-master/"><small>다음 노트 →</small><span>ROS 2 속성 강의: 토픽, 파라미터, 첫 노드</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

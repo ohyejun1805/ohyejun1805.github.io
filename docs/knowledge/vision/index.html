@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비전, 센서 보정 기술 노트 - 오예준</title>
+<meta name="description" content="비전, 센서 보정: 특징점 추적, 이상치 제거, 카메라와 LiDAR 보정">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/vision/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="비전, 센서 보정 기술 노트 - 오예준">
+<meta property="og:description" content="특징점 추적, 이상치 제거, 카메라와 LiDAR 보정">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/vision/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../">홈</a></li>
+        <li><a href="../../projects/">프로젝트</a></li>
+        <li><a href="../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero" aria-labelledby="kf-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../">홈</a></li><li><a href="../../knowledge/">기술 지식</a></li><li><span aria-current="page">비전, 센서 보정</span></li></ol></nav>
+    <h1 id="kf-t">비전, 센서 보정</h1>
+    <p class="intro">특징점 추적, 이상치 제거, 카메라와 LiDAR 보정. 노트 3개.</p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap">
+      <div class="notes-g"><ol class="notes">
+        <li><a href="../../knowledge/vision/klt/"><span class="n-k">알고리즘</span><span class="n-t">KLT: 특징점 추적</span><span class="n-d">코너 점을 골라 주변 픽셀 밝기 패턴으로 다음 프레임의 위치를 찾는 KLT 특징점 추적 원리입니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/vision/reject-with-f/"><span class="n-k">코드 해설</span><span class="n-t">FeatureTracker: rejectWithF 함수</span><span class="n-d">VINS-Mono FeatureTracker에서 기본 행렬 RANSAC으로 엉뚱하게 튄 특징점을 지우는 함수를 주석으로 해설했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+        <li><a href="../../knowledge/vision/camera-lidar-calibration/"><span class="n-k">조사, 사용법</span><span class="n-t">카메라, LiDAR 보정 조사</span><span class="n-d">센서 고정, MATLAB 보정 앱, 분할 결과를 점군 비용지도로 옮기는 방법까지 카메라와 LiDAR 보정 절차를 조사했습니다.</span><span class="go" aria-hidden="true">→</span></a></li>
+      </ol></div>
+  </div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

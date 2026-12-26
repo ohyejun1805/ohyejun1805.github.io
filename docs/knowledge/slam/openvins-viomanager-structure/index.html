@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenVINS: VioManager 코드 구조 - 오예준 기술 노트</title>
+<meta name="description" content="VioManager.h와 VioManager.cpp를 열어 OpenVINS 추정기가 IMU와 영상을 받아 처리하는 흐름을 따라간 코드 노트입니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/slam/openvins-viomanager-structure/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenVINS: VioManager 코드 구조 - 오예준 기술 노트">
+<meta property="og:description" content="VioManager.h와 VioManager.cpp를 열어 OpenVINS 추정기가 IMU와 영상을 받아 처리하는 흐름을 따라간 코드 노트입니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/slam/openvins-viomanager-structure/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/slam/">SLAM, 측위</a></li><li><span aria-current="page">OpenVINS: VioManager 코드 구조</span></li></ol></nav>
+    <h1 id="nt-t">OpenVINS: VioManager 코드 구조</h1>
+    <p class="intro">VioManager.h와 VioManager.cpp를 열어 OpenVINS 추정기가 IMU와 영상을 받아 처리하는 흐름을 따라간 코드 노트입니다.</p>
+    <p class="note-meta"><span><b>분류</b>강의, 학습 묶음</span><span><b>출처</b>학부연구생 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#lab">학부연구생 드론, VIO 연구</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<h2 id="open-vins">open_vins</h2>
+<ol>
+<li>VioManager.h</li>
+</ol>
+<p>ov_msckf/src/core/VioManager.h</p>
+<ol start="2">
+<li>VioManager.cpp</li>
+</ol>
+<p>ov_msckf/src/core/Viomanager.cpp</p>
+<h2 id="ov-msckfsrccoreviomanagerh">ov_msckf/src/core/VioManager.h</h2>
+<pre><code class="language-cpp">/*
+ * OpenVINS: An Open Platform for Visual-Inertial Research
+ * (저작권 및 라이선스 정보 생략)
+ */
+
+#ifndef OV_MSCKF_VIOMANAGER_H
+#define OV_MSCKF_VIOMANAGER_H
+
+#include &lt;Eigen/StdVector&gt;
+#include &lt;algorithm&gt;
+#include &lt;atomic&gt;
+#include &lt;boost/filesystem.hpp&gt;
+#include &lt;fstream&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;string&gt;
+
+#include &quot;VioManagerOptions.h&quot;
+
+namespace ov_core {
+struct ImuData;
+struct CameraData;
+class TrackBase;
+class FeatureInitializer;
+} // namespace ov_core
+namespace ov_init {
+class InertialInitializer;
+} // namespace ov_init
+
+namespace ov_msckf {
+
+class State;
+class StateHelper;
+class UpdaterMSCKF;
+class UpdaterSLAM;
+class UpdaterZeroVelocity;
+class Propagator;
+
+/**
+ * @brief 전체 시스템을 관리하는 핵심(Core) 클래스입니다.
+ *
+ * 이 클래스는 MSCKF 알고리즘이 동작하는 데 필요한 State(상태)와 기타 알고리즘 객체들을 포함합니다.
+ * 센서 측정값(IMU, 카메라 데이터)을 이 클래스에 입력(feed)하면, 각 데이터 처리를 담당하는 알고리즘으로 전달됩니다.
+ * 만약 예측(propagate)하거나 보정(update)해야 할 측정값이 들어오면, 이 클래스가 State 객체를 호출하여 해당 작업을 수행하게 합니다.
+ */
+class VioManager {
+
+public:
+  /**
+   * @brief 기본 생성자. 모든 설정 변수(configuration variables)를 불러옵니다.
+   * @param params_ ROS 파라미터 서버나 명령줄(CMDLINE)에서 불러온 파라미터들
+   */
+  VioManager(VioManagerOptions &amp;params_);
+
+  /**
+   * @brief 관성(Inertial, IMU) 데이터를 입력받는 함수
+   * @param message 타임스탬프(시간 정보)와 IMU 정보(가속도, 각속도)가 포함된 구조체
+   */
+  void feed_measurement_imu(const ov_core::ImuData &amp;message);
+
+  /**
+   * @brief 카메라 측정값(이미지)을 입력받는 함수
+   * @param message 타임스탬프, 이미지들, 그리고 카메라 ID 정보가 포함된 구조체
+   */
+  void feed_measurement_camera(const ov_core::CameraData &amp;message) { track_image_and_update(message); }
+
+  /**
+   * @brief 동기화된 가상(simulated) 카메라 데이터를 입력받는 함수 (시뮬레이션 환경용)
+   * @param timestamp 이미지가 수집된 시간
+   * @param camids 가상 측정값이 있는 카메라 ID 목록
+   * @param feats 가상의 u, v(이미지 픽셀 좌표) 측정값 원본 데이터
+   */
+  void feed_measurement_simulation(double timestamp, const std::vector&lt;int&gt; &amp;camids,
+                                   const std::vector&lt;std::vector&lt;std::pair&lt;size_t, Eigen::VectorXf&gt;&gt;&gt; &amp;feats);
+
+  /**
+   * @brief (주어진 Ground Truth 상태를 이용하여) IMU State를 초기화하는 함수.
+   * @param imustate MSCKF 순서로 정렬된 State 벡터: [시간(sec), 회전 쿼터니언(q_GtoI), 위치(p_IinG), 속도(v_IinG), 자이로 바이어스(b_gyro), 가속도계 바이어스(b_accel)]
+   */
+  void initialize_with_gt(Eigen::Matrix&lt;double, 17, 1&gt; imustate);
+
+  /// 시스템(VIO)이 초기화되었는지 여부를 반환합니다.
+  bool initialized() { return is_initialized_vio &amp;&amp; timelastupdate != -1; }
+
+  /// 시스템이 초기화된 시점의 타임스탬프를 반환합니다.
+  double initialized_time() { return startup_time; }
+
+  /// 현재 시스템의 설정 파라미터(Options)에 접근하는 함수
+  VioManagerOptions get_params() { return params; }
+
+  /// 현재 상태(State) 객체에 접근하는 함수
+  std::shared_ptr&lt;State&gt; get_state() { return state; }
+
+  /// 현재 예측기(Propagator) 객체에 접근하는 함수
+  std::shared_ptr&lt;Propagator&gt; get_propagator() { return propagator; }
+
+  /// 현재 추적 중인 특징점들을 시각화하기 좋은 이미지(cv::Mat) 형태로 반환합니다.
+  cv::Mat get_historical_viz_image();
+
+  /// 글로벌 좌표계(Global frame) 기준 3D SLAM 특징점들을 반환합니다.
+  std::vector&lt;Eigen::Vector3d&gt; get_features_SLAM();
+
+  /// 글로벌 좌표계(Global frame) 기준 3D ARUCO 마커 특징점들을 반환합니다.
+  std::vector&lt;Eigen::Vector3d&gt; get_features_ARUCO();
+
+  /// 마지막 보정(Update) 단계에서 사용된 '좋은(유효한) 3D 특징점'들을 글로벌 좌표계 기준으로 반환합니다.
+  std::vector&lt;Eigen::Vector3d&gt; get_good_features_MSCKF() { return good_features_MSCKF; }
+
+  /// 현재 활성화된(추적 중인) 특징점들을 이미지 위에 투영(Projection)할 때 사용할 이미지를 반환합니다.
+  void get_active_image(double &amp;timestamp, cv::Mat &amp;image) {
+    timestamp = active_tracks_time;
+    image = active_image;
+  }
+
+  /// 현재 프레임에서 활발하게 추적 중인 특징점 정보(글로벌 위치 및 이미지 좌표)를 반환합니다.
+  void get_active_tracks(double &amp;timestamp, std::unordered_map&lt;size_t, Eigen::Vector3d&gt; &amp;feat_posinG,
+                         std::unordered_map&lt;size_t, Eigen::Vector3d&gt; &amp;feat_tracks_uvd) {
+    timestamp = active_tracks_time;
+    feat_posinG = active_tracks_posinG;
+    feat_tracks_uvd = active_tracks_uvd;
+// … (원문 코드 232줄 중 생략)
+</code></pre>
+<p>VioManager 클래스 지정.</p>
+<p>MSCKF Algorithm이 동작하는데 필요한 state와 기타 알고리즘 객체를 포함함.</p>
+<p>IMU, 카메라 데이터를 클래스에 feed, 데이터를 처리하는 알고리즘에 전달함.</p>
+<p>propagate(예측)하거나 update 할 측정값이 들어오면 class에서 state 객체를 호출 후 수행</p>
+<h2 id="ov-msckfsrccoreviomanagercpp">ov_msckf/src/core/Viomanager.cpp</h2>
+<p>학습 흐름과 추가 해설: OpenVINS VioManager.cpp — 학습 해설</p>
+<pre><code class="language-cpp">/*
+ * OpenVINS: An Open Platform for Visual-Inertial Research
+ * Copyright (C) 2018-2023 Patrick Geneva
+ * Copyright (C) 2018-2023 Guoquan Huang
+ * Copyright (C) 2018-2023 OpenVINS Contributors
+ * Copyright (C) 2018-2019 Kevin Eckenhoff
+ *
+ * 이 프로그램은 자유 소프트웨어입니다: 자유 소프트웨어 재단에서 발행한
+ * GNU 일반 공중 사용 허가서(GPL) 버전 3 또는 그 이후 버전의 조항에 따라
+ * 재배포하거나 수정할 수 있습니다.
+ */
+
+#include &quot;VioManager.h&quot;
+
+#include &quot;feat/Feature.h&quot;
+#include &quot;feat/FeatureDatabase.h&quot;
+#include &quot;feat/FeatureInitializer.h&quot;
+#include &quot;track/TrackAruco.h&quot;
+#include &quot;track/TrackDescriptor.h&quot;
+#include &quot;track/TrackKLT.h&quot;
+#include &quot;track/TrackSIM.h&quot;
+#include &quot;types/Landmark.h&quot;
+#include &quot;types/LandmarkRepresentation.h&quot;
+#include &quot;utils/opencv_lambda_body.h&quot;
+#include &quot;utils/print.h&quot;
+#include &quot;utils/sensor_data.h&quot;
+
+#include &quot;init/InertialInitializer.h&quot;
+
+#include &quot;state/Propagator.h&quot;
+#include &quot;state/State.h&quot;
+#include &quot;state/StateHelper.h&quot;
+#include &quot;update/UpdaterMSCKF.h&quot;
+#include &quot;update/UpdaterSLAM.h&quot;
+#include &quot;update/UpdaterZeroVelocity.h&quot;
+
+using namespace ov_core;
+using namespace ov_type;
+using namespace ov_msckf;
+
+VioManager::VioManager(VioManagerOptions &amp;params_) : thread_init_running(false), thread_init_success(false) {
+
+  // 시작 메시지 출력
+  PRINT_DEBUG(&quot;=======================================\n&quot;);
+  PRINT_DEBUG(&quot;OPENVINS ON-MANIFOLD EKF IS STARTING\n&quot;);
+  PRINT_DEBUG(&quot;=======================================\n&quot;);
+
+  // 설정 파라미터 로드 및 디버그 메시지 출력
+  this-&gt;params = params_;
+  params.print_and_load_estimator();
+  params.print_and_load_noise();
+  params.print_and_load_state();
+  params.print_and_load_trackers();
+
+  // 우리가 사용할 OpenCV 스레드 개수를 전역적으로 설정합니다.
+  // -1로 설정하면 시스템 기본 스레딩(보통 CPU 코어 수)으로 초기화됩니다.
+  cv::setNumThreads(params.num_opencv_threads);
+  cv::setRNGSeed(0); // 난수 생성기 시드 고정 (결과의 재현성을 위해)
+
+  // 상태(State) 객체를 생성합니다!!
+  // [추가 설명]: 로봇의 현재 위치, 쿼터니언 자세, 속도, 센서 바이어스 등을 담는 VIO의 핵심 데이터 구조입니다.
+  state = std::make_shared&lt;State&gt;(params.state_options);
+
+  // IMU 내부 파라미터(Intrinsics)를 설정합니다.
+  // 가속도계/자이로스코프의 축 틀어짐(misalignment)이나 스케일 팩터 등을 상태 벡터에 넣고 최적화하기 위한 초기 설정입니다.
+  // 'fej(First-Estimate Jacobian)'는 필터의 일관성을 유지하기 위해 처음 추정된 값을 고정해두는 MSCKF의 중요한 기법입니다.
+  state-&gt;_calib_imu_dw-&gt;set_value(params.vec_dw);
+  state-&gt;_calib_imu_dw-&gt;set_fej(params.vec_dw);
+  state-&gt;_calib_imu_da-&gt;set_value(params.vec_da);
+  state-&gt;_calib_imu_da-&gt;set_fej(params.vec_da);
+  state-&gt;_calib_imu_tg-&gt;set_value(params.vec_tg);
+  state-&gt;_calib_imu_tg-&gt;set_fej(params.vec_tg);
+  state-&gt;_calib_imu_GYROtoIMU-&gt;set_value(params.q_GYROtoIMU);
+  state-&gt;_calib_imu_GYROtoIMU-&gt;set_fej(params.q_GYROtoIMU);
+  state-&gt;_calib_imu_ACCtoIMU-&gt;set_value(params.q_ACCtoIMU);
+  state-&gt;_calib_imu_ACCtoIMU-&gt;set_fej(params.q_ACCtoIMU);
+
+  // 카메라와 IMU 사이의 시간 지연(Time offset) 설정
+  // 하드웨어적으로 카메라 셔터가 터진 시간과 IMU 데이터가 들어온 시간이 미세하게 다를 수 있어 이 시간차(dt)도 추정합니다.
+  Eigen::VectorXd temp_camimu_dt;
+  temp_camimu_dt.resize(1);
+  temp_camimu_dt(0) = params.calib_camimu_dt;
+  state-&gt;_calib_dt_CAMtoIMU-&gt;set_value(temp_camimu_dt);
+  state-&gt;_calib_dt_CAMtoIMU-&gt;set_fej(temp_camimu_dt);
+
+  // 루프를 돌며 각각의 카메라 파라미터를 로드합니다. (다중/스테레오 카메라 지원을 위함)
+  state-&gt;_cam_intrinsics_cameras = params.camera_intrinsics;
+  for (int i = 0; i &lt; state-&gt;_options.num_cameras; i++) {
+    state-&gt;_cam_intrinsics.at(i)-&gt;set_value(params.camera_intrinsics.at(i)-&gt;get_value());
+    state-&gt;_cam_intrinsics.at(i)-&gt;set_fej(params.camera_intrinsics.at(i)-&gt;get_value());
+    state-&gt;_calib_IMUtoCAM.at(i)-&gt;set_value(params.camera_extrinsics.at(i)); // IMU와 카메라 간의 외형 파라미터 (Pose)
+    state-&gt;_calib_IMUtoCAM.at(i)-&gt;set_fej(params.camera_extrinsics.at(i));
+  }
+
+  // 타이밍 등 통계 정보를 기록하기로 설정했다면, 파일을 엽니다.
+  if (params.record_timing_information) {
+    // 파일이 이미 존재하면 삭제합니다.
+    if (boost::filesystem::exists(params.record_timing_filepath)) {
+      boost::filesystem::remove(params.record_timing_filepath);
+      PRINT_INFO(YELLOW &quot;[STATS]: found old file found, deleted...\n&quot; RESET);
+    }
+    // 파일을 생성할 디렉토리를 만듭니다.
+    boost::filesystem::path p(params.record_timing_filepath);
+    boost::filesystem::create_directories(p.parent_path());
+    // 통계 파일을 엽니다!
+    of_statistics.open(params.record_timing_filepath, std::ofstream::out | std::ofstream::app);
+    // 헤더(컬럼명) 정보를 파일에 작성합니다.
+    of_statistics &lt;&lt; &quot;# timestamp (sec),tracking,propagation,msckf update,&quot;;
+    if (state-&gt;_options.max_slam_features &gt; 0) {
+      of_statistics &lt;&lt; &quot;slam update,slam delayed,&quot;;
+    }
+    of_statistics &lt;&lt; &quot;re-tri &amp; marg,total&quot; &lt;&lt; std::endl;
+  }
+
+  // 특징점 추출기(Feature extractor)를 만듭니다.
+  // 참고(NOTE): 시스템이 초기화된 후에는 추적할 전체 특징점 수를 늘릴 것입니다.
+  // 참고(NOTE): 전체 특징점 개수를 모든 카메라에 균일하게 분배합니다.
+  int init_max_features = std::floor((double)params.init_options.init_max_features / (double)params.state_options.num_cameras);
+  if (params.use_klt) {
+    // KLT(Optical Flow) 방식의 추적기 생성
+// … (원문 코드 712줄 중 생략)
+</code></pre>
+<p>함수 선언되어 있는 cpp</p>
+<ul>
+<li>feed_measurement_imu 함수</li>
+</ul>
+<p>imu 데이터 중 제일 최근 데이터인지 확인,</p>
+<p>propagator에 전달,</p>
+<p>initializer에 초기화 안되어 있으면 전달.</p>
+<p>ZUPT라고 내가 정지해 있는지 보정해주는 보정기에 전달.</p>
+<ul>
+<li>feed_measurement_simulation 함수</li>
+</ul>
+<p>시간측정 시작,</p>
+<p>내가 받은 이미지를 가상 환경으로 점들만 빼서 보내주는것임.</p>
+<p>시스템 에러가 나지 않도록 빈 이미지 파일을 만들어 EKF에 넘겨줌.</p>
+<p>rT1, rT2는 real-time 계산하는 역할</p>
+<ul>
+<li>track_image_and_update</li>
+</ul>
+<p>cv::Mat으로 downsampling 표시되어있으면 하는거임. 너무 고화질 이미지 있으면 연산량 터지니까 downsample</p>
+<p>특징점 찾아서 추적함.</p>
+<p>영속도 보정 성공하면 이전 imu 다 삭제하고 return시킴.</p>
+<p>초기화 안됐으면 초기화 시도,</p>
+<ul>
+<li>do_feature_propagate_update</li>
+</ul>
+    </article>
+    <aside class="note-toc" aria-label="이 노트의 목차"><h2>목차</h2><ol><li><a href="#open-vins">open_vins</a></li><li><a href="#ov-msckfsrccoreviomanagerh">ov_msckf/src/core/VioManager.h</a></li><li><a href="#ov-msckfsrccoreviomanagercpp">ov_msckf/src/core/Viomanager.cpp</a></li></ol></aside>
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/slam/scan-context/"><small>← 이전 노트</small><span>Scan Context: 원리와 튜닝 기록</span></a><a class="next" href="../../../knowledge/slam/openvins-viomanager/"><small>다음 노트 →</small><span>OpenVINS: VioManager 학습 해설</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

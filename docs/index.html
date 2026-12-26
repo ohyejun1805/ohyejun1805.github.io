@@ -25,13 +25,11 @@
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="./"><b>오예준</b><span>기술 포트폴리오</span></a>
-    <nav aria-label="분야">
+    <nav aria-label="사이트">
       <ul class="nav">
         <li><a href="./" aria-current="page">홈</a></li>
-        <li><a href="vision/">Vision</a></li>
-        <li><a href="robotics/"><span class="nl-l">로보틱스/자율주행</span><span class="nl-s">로봇/주행</span></a></li>
-        <li><a href="ai/">ML/AI</a></li>
-        <li><a href="process/"><span class="nl-l">공정 자동화</span><span class="nl-s">공정</span></a></li>
+        <li><a href="projects/">프로젝트</a></li>
+        <li><a href="knowledge/">기술 지식</a></li>
       </ul>
     </nav>
   </div>
@@ -43,12 +41,23 @@
     <div class="o-text">
       <h1 id="thesis">로봇 인지와 자율주행,<br>머신비전 기반 공정 제어</h1>
       <p class="intro">인하대학교 전기전자공학과 오예준입니다. 카메라 영상으로 주행 가능 영역을 분할하고, LiDAR로 구축한 지도에서 로봇의 위치를 추정합니다. 접착제 도포 시뮬레이터에서는 영상으로 측정한 도포 폭을 펌프 제어에 활용했습니다.</p>
-      <div class="jump"><a href="#fields-t">분야별 프로젝트 보기 ↓</a><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></div>
+      <div class="jump"><a href="#folders-t">폴더로 둘러보기 ↓</a><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></div>
     </div>
     <figure class="o-photo">
       <div class="ph" style="--ar: 708 / 944;"><img src="photos/r1-couv-robot.jpg" alt="Co-UV 화재 순찰 로봇 실차. TurtleBot3 구동부 위에 카메라와 센서를 얹은 노란 외피의 소형 로봇." width="708" height="944" loading="eager" decoding="async"></div>
       <figcaption>Co-UV 화재 순찰 로봇, 2026 Advantech AIoT Innoworks 대상</figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="folders-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="folders-t">폴더로 둘러보기</h2>
+    <p class="sec-d">직접 한 프로젝트와 공부하며 정리한 기술 노트를 폴더로 나눴습니다.</p>
+    <ul class="folders big">
+      <li><a class="folder" href="projects/"><span class="f-top"><b class="f-n">프로젝트</b><span class="f-c">10개</span></span><p class="f-d">분야별로 나눈 프로젝트와 실험 결과</p><ul class="f-items"><li>Vision (7)</li><li>로보틱스/자율주행 (7)</li><li>ML/AI (7)</li><li>공정 자동화 (1)</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+      <li><a class="folder" href="knowledge/"><span class="f-top"><b class="f-n">기술 지식</b><span class="f-c">노트 32개</span></span><p class="f-d">SLAM, 자율주행 인지, 제어, 경로 계획 공부 기록</p><ul class="f-items"><li>SLAM, 측위 (8)</li><li>자율주행 LiDAR 인지, 추적 (4)</li><li>비전, 센서 보정 (3)</li><li>제어, 상태 추정 (4)</li><li>경로 계획 (4)</li><li class="more">외 3개</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
+    </ul>
   </div>
 </section>
 
@@ -112,24 +121,6 @@
       <li><a href="robotics/#roverx"><div class="ph" style="--ar: 4 / 5; --pos: 50% 65%;"><img src="photos/r2-rover-day.jpg" alt="ROVER-X 모래 지형 로버" width="700" height="871" loading="eager" decoding="async"></div><b>ROVER-X 모래 지형 로버</b><span>Leo Rover, RGB-D, ESKF</span></a></li>
       <li><a href="robotics/#gigacha"><div class="ph" style="--ar: 4 / 5; --pos: 50% 80%;"><img src="photos/p5-hlmando-car.jpg" alt="HL만도 1/5 스케일카" width="1100" height="1467" loading="eager" decoding="async"></div><b>HL만도 1/5 스케일카</b><span>기가차 자율주행 동아리</span></a></li>
     </ul>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="list-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="list-t">프로젝트 10개</h2>
-    <ol class="plist">
-        <li><div class="p-name"><h3>Co-UV 화재 순찰 로봇</h3><p>인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</p></div><div class="p-links"><a href="vision/#couv"><b>Vision</b>RGB–열화상 정합과 화재 판별</a><a href="robotics/#couv"><b>로보틱스/자율주행</b>Co-UV 화재 순찰 로봇</a><a href="ai/#couv"><b>ML/AI</b>멀티모달 화재 위험도 모델</a></div></li>
-        <li><div class="p-name"><h3>ROVER-X 모래 지형 로버</h3><p>캡스톤디자인, 6인 팀, 2026-2</p></div><div class="p-links"><a href="vision/#roverx"><b>Vision</b>모래 위 RGB-D 시각 오도메트리</a><a href="robotics/#roverx"><b>로보틱스/자율주행</b>ROVER-X 모래 지형 측위</a><a href="ai/#roverx"><b>ML/AI</b>시각 오도메트리 기반 휠 슬립 예측</a></div></li>
-        <li><div class="p-name"><h3>캠퍼스 자율 배송 로봇</h3><p>한이음 드림업, 기가차, 5인 팀, 2026.04–10</p></div><div class="p-links"><a href="vision/#campus"><b>Vision</b>캠퍼스 노면 주행 가능 영역 분할</a><a href="robotics/#campus"><b>로보틱스/자율주행</b>배송 로봇 Costmap 융합</a><a href="ai/#campus"><b>ML/AI</b>분할 모델 미세조정과 엣지 가속</a></div></li>
-        <li><div class="p-name"><h3>ALM 4륜 독립조향</h3><p>자율주행 팀장, 2026.06–08</p></div><div class="p-links"><a href="robotics/#alm"><b>로보틱스/자율주행</b>ALM 4륜 독립조향 실내 자율주행</a></div></li>
-        <li><div class="p-name"><h3>접착제 도포 시뮬레이터</h3><p>가상 설비, 합성 영상 기반 검증</p></div><div class="p-links"><a href="ai/#dispensing"><b>ML/AI</b>접착제 도포 폭 측정 모델 비교</a><a href="process/#dispensing"><b>공정 자동화</b>이송 지연 보상과 적응형 펌프 제어</a></div></li>
-        <li><div class="p-name"><h3>UAV–UGV 3D 지도 정합</h3><p>알파프로젝트(VIP), 4인 팀, 2026-2</p></div><div class="p-links"><a href="vision/#uavugv"><b>Vision</b>시점이 다른 3D 점군 정합</a><a href="robotics/#uavugv"><b>로보틱스/자율주행</b>드론–지상 로봇 지도 통합</a></div></li>
-        <li><div class="p-name"><h3>기가차 자율주행 동아리</h3><p>HL만도 1/5 스케일카, KATRI 경진대회, 2026</p></div><div class="p-links"><a href="vision/#gigacha"><b>Vision</b>MORAI 근거리 정적 장애물 검출</a><a href="robotics/#gigacha"><b>로보틱스/자율주행</b>HL만도 1/5 스케일카 실차 디버깅</a><a href="ai/#gigacha"><b>ML/AI</b>검출 모델 데이터 보강과 평가 설계</a></div></li>
-        <li><div class="p-name"><h3>학부연구생</h3><p>지형 분할, PX4, ROS2, OpenVINS</p></div><div class="p-links"><a href="vision/#lab"><b>Vision</b>지형 분할 오분류 분석</a><a href="robotics/#lab"><b>로보틱스/자율주행</b>PX4 드론 Offboard 제어</a><a href="ai/#lab"><b>ML/AI</b>지형 분할 학습과 라벨 정의 수정</a></div></li>
-        <li><div class="p-name"><h3>BDD100K 도로 장면 분할</h3><p>차량비전 시스템, 수업 프로젝트</p></div><div class="p-links"><a href="vision/#bdd"><b>Vision</b>BDD100K 도로 장면 분할</a></div></li>
-        <li><div class="p-name"><h3>VLA 로봇 연구동향 분석</h3><p>연구동향분석 포스터, 단독, 2026-2</p></div><div class="p-links"><a href="ai/#vla"><b>ML/AI</b>VLA 로봇 연구동향 분석</a></div></li>
-    </ol>
   </div>
 </section>
 

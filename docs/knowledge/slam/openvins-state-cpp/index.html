@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenVINS: State.cpp - 오예준 기술 노트</title>
+<meta name="description" content="State 생성자에서 공분산 행렬 대각선에 들어가는 초기값을 변수별로 표로 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/slam/openvins-state-cpp/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenVINS: State.cpp - 오예준 기술 노트">
+<meta property="og:description" content="State 생성자에서 공분산 행렬 대각선에 들어가는 초기값을 변수별로 표로 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/slam/openvins-state-cpp/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/slam/">SLAM, 측위</a></li><li><span aria-current="page">OpenVINS: State.cpp</span></li></ol></nav>
+    <h1 id="nt-t">OpenVINS: State.cpp</h1>
+    <p class="intro">State 생성자에서 공분산 행렬 대각선에 들어가는 초기값을 변수별로 표로 정리했습니다.</p>
+    <p class="note-meta"><span><b>분류</b>코드 해설</span><span><b>출처</b>학부연구생 활동</span><span><b>연결 프로젝트</b><a href="../../../robotics/#lab">학부연구생 드론, VIO 연구</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<pre><code class="language-cpp">/*
+ * (라이선스 생략)
+ */
+
+#include &quot;State.h&quot;
+
+using namespace ov_core;
+using namespace ov_type;
+using namespace ov_msckf;
+
+State::State(StateOptions &amp;options) {
+
+  // 1. 외부에서 전달받은 옵션(설정값)들을 내부 변수에 저장합니다.
+  _options = options;
+
+  // 2. 필수 뼈대: IMU 상태를 상태 벡터와 공분산 행렬에 가장 먼저 추가합니다.
+  // current_id는 행렬 내에서 변수가 위치할 '인덱스(시작 번호)'를 추적합니다.
+  int current_id = 0;
+  _imu = std::make_shared&lt;IMU&gt;();
+  _imu-&gt;set_local_id(current_id); // IMU는 무조건 0번 자리부터 시작!
+  _variables.push_back(_imu);     // 추적할 변수 리스트에 등록
+  current_id += _imu-&gt;size();     // IMU 크기(보통 15칸)만큼 인덱스를 뒤로 밀어줍니다.
+
+  // 3. IMU 내부 오차(Intrinsics) 변수들의 메모리를 할당합니다.
+  // 💡 참고(NOTE): 이 변수들은 공분산 행렬 내에서 반드시 기본 IMU 상태 바로 &quot;옆&quot;에 위치해야 합니다.
+  // 💡 참고(NOTE): 왜냐하면 상태를 예측(Propagation)할 때, 이 변수들이 IMU 상태와 강하게 얽혀서(correlated) 같이 진화하기 때문입니다.
+  _calib_imu_dw = std::make_shared&lt;Vec&gt;(6);
+  _calib_imu_da = std::make_shared&lt;Vec&gt;(6);
+
+  // 💡 여기서 아까 이야기했던 Kalibr / RPNG 파벌의 차이가 등장합니다!
+  if (options.imu_model == StateOptions::ImuModel::KALIBR) {
+    // Kalibr 모델: 행렬의 하삼각(lower triangular) 부분을 열(column) 기준으로 채웁니다.
+    Eigen::Matrix&lt;double, 6, 1&gt; _imu_default = Eigen::Matrix&lt;double, 6, 1&gt;::Zero();
+    _imu_default &lt;&lt; 1.0, 0.0, 0.0, 1.0, 0.0, 1.0; // 스케일은 1.0, 축 틀어짐은 0.0으로 초기화
+    _calib_imu_dw-&gt;set_value(_imu_default);
+    _calib_imu_dw-&gt;set_fej(_imu_default); // FEJ (First-Estimate Jacobian)용 초기값 저장
+    _calib_imu_da-&gt;set_value(_imu_default);
+    _calib_imu_da-&gt;set_fej(_imu_default);
+  } else {
+    // RPNG 모델: 행렬의 상삼각(upper triangular) 부분을 열 기준으로 채웁니다.
+    Eigen::Matrix&lt;double, 6, 1&gt; _imu_default = Eigen::Matrix&lt;double, 6, 1&gt;::Zero();
+    _imu_default &lt;&lt; 1.0, 0.0, 0.0, 1.0, 0.0, 1.0;
+    _calib_imu_dw-&gt;set_value(_imu_default);
+    _calib_imu_dw-&gt;set_fej(_imu_default);
+    _calib_imu_da-&gt;set_value(_imu_default);
+    _calib_imu_da-&gt;set_fej(_imu_default);
+  }
+
+  _calib_imu_tg = std::make_shared&lt;Vec&gt;(9);
+  _calib_imu_GYROtoIMU = std::make_shared&lt;JPLQuat&gt;();
+  _calib_imu_ACCtoIMU = std::make_shared&lt;JPLQuat&gt;();
+
+  // 만약 옵션에서 &quot;IMU 내부 오차 캘리브레이션 켜기&quot;가 되어 있다면, 상태 리스트에 추가하고 자리를 배정합니다.
+  if (options.do_calib_imu_intrinsics) {
+    // 자이로스코프 오차 추가
+    _calib_imu_dw-&gt;set_local_id(current_id);
+    _variables.push_back(_calib_imu_dw);
+    current_id += _calib_imu_dw-&gt;size();
+
+    // 가속도계 오차 추가
+    _calib_imu_da-&gt;set_local_id(current_id);
+    _variables.push_back(_calib_imu_da);
+    current_id += _calib_imu_da-&gt;size();
+
+    // 중력 민감도 옵션이 켜져 있으면 추가
+    if (options.do_calib_imu_g_sensitivity) {
+      _calib_imu_tg-&gt;set_local_id(current_id);
+      _variables.push_back(_calib_imu_tg);
+      current_id += _calib_imu_tg-&gt;size();
+    }
+
+    // 모델에 따라 회전 틀어짐 보정 변수 추가
+    if (options.imu_model == StateOptions::ImuModel::KALIBR) {
+      _calib_imu_GYROtoIMU-&gt;set_local_id(current_id);
+      _variables.push_back(_calib_imu_GYROtoIMU);
+      current_id += _calib_imu_GYROtoIMU-&gt;size();
+    } else {
+      _calib_imu_ACCtoIMU-&gt;set_local_id(current_id);
+      _variables.push_back(_calib_imu_ACCtoIMU);
+      current_id += _calib_imu_ACCtoIMU-&gt;size();
+    }
+  }
+
+  // 4. 카메라-IMU 간 시간 오차(Time offset) 변수 처리
+  _calib_dt_CAMtoIMU = std::make_shared&lt;Vec&gt;(1);
+  if (_options.do_calib_camera_timeoffset) {
+    _calib_dt_CAMtoIMU-&gt;set_local_id(current_id);
+    _variables.push_back(_calib_dt_CAMtoIMU);
+    current_id += _calib_dt_CAMtoIMU-&gt;size();
+  }
+
+  // 5. 사용 중인 모든 카메라(스테레오면 2개, 다중이면 그 이상)를 돌면서 변수 할당
+  for (int i = 0; i &lt; _options.num_cameras; i++) {
+
+    // 카메라 위치/자세(Extrinsics) 공간 할당
+    auto pose = std::make_shared&lt;PoseJPL&gt;();
+    // 카메라 내부 파라미터(Intrinsics - 초점거리, 왜곡 등 8칸) 공간 할당
+    auto intrin = std::make_shared&lt;Vec&gt;(8);
+
+    // 카메라 ID(i)와 묶어서 맵에 저장
+    _calib_IMUtoCAM.insert({i, pose});
+    _cam_intrinsics.insert({i, intrin});
+
+    // 캘리브레이션 옵션이 켜져 있으면 상태 행렬 좌석(current_id) 배정
+    if (_options.do_calib_camera_pose) {
+      pose-&gt;set_local_id(current_id);
+      _variables.push_back(pose);
+      current_id += pose-&gt;size();
+    }
+    if (_options.do_calib_camera_intrinsics) {
+      intrin-&gt;set_local_id(current_id);
+      _variables.push_back(intrin);
+      current_id += intrin-&gt;size();
+    }
+  }
+
+  // ==============================================================================
+  // 💡 공분산 행렬 (Covariance Matrix) 초기화 및 사전 지식(Prior) 주입
+  // ==============================================================================
+
+// … (원문 코드 164줄 중 생략)
+</code></pre>
+<p>상태 행렬 정리</p>
+<p><span class="img-note">그림: 상태 행렬 정리 1 (노션 원본에만 있음)</span><span class="img-note">그림: 상태 행렬 정리 2 (노션 원본에만 있음)</span>_COV 값 대입하면</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th><strong>행렬 좌표 (대각선)</strong></th>
+<th><strong>할당된 변수명</strong></th>
+<th><strong>대각선에 들어가는 실제 값</strong></th>
+<th><strong>물리적 의미</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(1,1) ~ (15,15)</strong></td>
+<td><code>_imu</code></td>
+<td><strong>0.000001</strong></td>
+<td>로봇의 초기 위치, 속도, 자세에 대한 강한 확신</td>
+</tr>
+<tr>
+<td><strong>(16,16) ~ (21,21)</strong></td>
+<td><code>_calib_imu_dw</code></td>
+<td><strong>0.000025</strong></td>
+<td>자이로스코프 스케일 및 축 틀어짐 오차 허용치</td>
+</tr>
+<tr>
+<td><strong>(22,22) ~ (27,27)</strong></td>
+<td><code>_calib_imu_da</code></td>
+<td><strong>0.000064</strong></td>
+<td>가속도계 스케일 및 축 틀어짐 오차 허용치 (더 큼)</td>
+</tr>
+<tr>
+<td><strong>(28,28) ~ (36,36)</strong></td>
+<td><code>_calib_imu_tg</code></td>
+<td><strong>0.000025</strong></td>
+<td>자이로스코프의 중력 민감도 오차 허용치</td>
+</tr>
+<tr>
+<td><strong>(37,37) ~ (39,39)</strong></td>
+<td><code>_calib_imu_GYROtoIMU</code></td>
+<td><strong>0.000025</strong></td>
+<td>IMU 칩 내부의 미세한 회전 틀어짐 오차</td>
+</tr>
+<tr>
+<td><strong>(40,40)</strong></td>
+<td><code>_calib_dt_CAMtoIMU</code></td>
+<td><strong>0.0001</strong></td>
+<td>카메라와 IMU 사이의 통신 지연시간 오차 (초 단위)</td>
+</tr>
+<tr>
+<td><strong>(41,41) ~ (43,43)</strong></td>
+<td><code>_calib_IMUtoCAM</code> (회전)</td>
+<td><strong>0.000025</strong></td>
+<td>카메라를 드론에 달 때 발생한 장착 각도 오차</td>
+</tr>
+<tr>
+<td><strong>(44,44) ~ (46,46)</strong></td>
+<td><code>_calib_IMUtoCAM</code> (이동)</td>
+<td><strong>0.000225</strong></td>
+<td>카메라를 드론에 달 때 발생한 장착 거리 오차 (미터 단위)</td>
+</tr>
+<tr>
+<td><strong>(47,47) ~ (50,50)</strong></td>
+<td><code>_cam_intrinsics</code> (초점)</td>
+<td><strong>1.0</strong></td>
+<td>렌즈 중심점 및 초점거리 오차 (픽셀 단위)</td>
+</tr>
+<tr>
+<td><strong>(51,51) ~ (54,54)</strong></td>
+<td><code>_cam_intrinsics</code> (왜곡)</td>
+<td><strong>0.000025</strong></td>
+<td>렌즈의 오목/볼록 왜곡 계수 오차</td>
+</tr>
+</tbody>
+</table></div>
+    </article>
+    
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/slam/openvins-state-h/"><small>← 이전 노트</small><span>OpenVINS: State.h</span></a><a class="next" href="../../../knowledge/slam/openvins-propagator/"><small>다음 노트 →</small><span>OpenVINS: Propagator.h</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>

@@ -6,6 +6,8 @@ src/content.py(분야별 원고) + src/diagrams/*.svg + src/site.css → docs/ (
   docs/robotics/index.html   로보틱스/자율주행
   docs/ai/index.html         ML/AI
   docs/process/index.html    공정 자동화
+  docs/projects/index.html     프로젝트 폴더(분야 4개)
+  docs/knowledge/...         기술 지식 폴더, 분류, 노트 (knowledge.py)
   docs/driving/index.html    예전 주소 → robotics/ 로 이동
 
 실행:  python build.py
@@ -29,6 +31,7 @@ FONTS = PROFILE / "assets" / "fonts"
 sys.path.insert(0, str(SRC))
 from content import ENTRIES, PROJECTS, SECTORS  # noqa: E402
 from gallery import GALLERIES  # noqa: E402
+import knowledge as K  # noqa: E402
 
 SITE_URL = "https://ohyejun1805.github.io/"
 EMAIL = "yjun1805@naver.com"
@@ -67,17 +70,35 @@ def href(target: str | None, depth: int) -> str:
 
 
 def nav(current: str | None, depth: int) -> str:
-    items = [(None, "홈", "홈")] + [(k, SECTORS[k]["nav"], SECTORS[k]["nav_s"]) for k in SECTOR_ORDER]
+    """current: None=홈, 'projects'(분야 페이지 포함), 'knowledge'."""
+    items = [(None, "홈"), ("projects", "프로젝트"), ("knowledge", "기술 지식")]
     out = []
-    for key, full, short in items:
+    for key, label in items:
         cur = ' aria-current="page"' if key == current else ""
-        label = full if full == short else f'<span class="nl-l">{full}</span><span class="nl-s">{short}</span>'
         out.append(f'<li><a href="{href(key, depth)}"{cur}>{label}</a></li>')
     return "\n        ".join(out)
 
 
-def head(title: str, desc: str, og_desc: str, path: str, depth: int) -> str:
+def crumbs(trail, depth: int) -> str:
+    """trail: [(target 또는 None(현재), label), ...] 홈은 자동으로 앞에 붙는다."""
+    parts = [f'<a href="{href(None, depth)}">홈</a>']
+    for target, label in trail:
+        parts.append(f'<a href="{href(target, depth)}">{label}</a>' if target is not None else f'<span aria-current="page">{label}</span>')
+    return '<nav class="crumbs" aria-label="현재 위치"><ol>' + "".join(f"<li>{x}</li>" for x in parts) + "</ol></nav>"
+
+
+def folder_card(link: str, name: str, count: str, items: list[str], desc: str = "") -> str:
+    lis = "".join(f"<li>{x}</li>" for x in items[:5])
+    more = f'<li class="more">외 {len(items) - 5}개</li>' if len(items) > 5 else ""
+    d = f'<p class="f-d">{desc}</p>' if desc else ""
+    return (f'<li><a class="folder" href="{link}"><span class="f-top"><b class="f-n">{name}</b>'
+            f'<span class="f-c">{count}</span></span>{d}<ul class="f-items">{lis}{more}</ul>'
+            f'<span class="f-go" aria-hidden="true">열기 →</span></a></li>')
+
+
+def head(title: str, desc: str, og_desc: str, path: str, depth: int, katex: bool = False) -> str:
     root = "../" * depth
+    kx = f'\n<link rel="stylesheet" href="{root}assets/katex/katex.min.css">' if katex else ""
     url = SITE_URL + path
     return f"""<!doctype html>
 <html lang="ko">
@@ -96,7 +117,7 @@ def head(title: str, desc: str, og_desc: str, path: str, depth: int) -> str:
 <meta property="og:image" content="{SITE_URL}photos/r1-couv-robot.jpg">
 <link rel="icon" href="{root}assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="{root}assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{root}assets/site.css">
+<link rel="stylesheet" href="{root}assets/site.css">{kx}
 </head>
 <body>
 <a class="skip" href="#main">본문 바로가기</a>
@@ -108,7 +129,7 @@ def bar(current: str | None, depth: int) -> str:
     return f"""<header class="bar">
   <div class="wrap">
     <a class="brand" href="{href(None, depth)}"><b>오예준</b><span>기술 포트폴리오</span></a>
-    <nav aria-label="분야">
+    <nav aria-label="사이트">
       <ul class="nav">
         {nav(current, depth)}
       </ul>
@@ -250,10 +271,11 @@ def sector_page(key: str) -> str:
     stack = "\n            ".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in s["stack"])
     others = ", ".join(f'<a href="{href(k, depth)}">{SECTORS[k]["name"]}</a>' for k in SECTOR_ORDER if k != key)
     thesis_plain = s["thesis"].replace("<br>", " ")
-    return (head(s["title"], s["desc"], thesis_plain, s["dir"] + "/", depth) + bar(key, depth) + f"""
+    return (head(s["title"], s["desc"], thesis_plain, s["dir"] + "/", depth) + bar("projects", depth) + f"""
 <main id="main">
 <section class="hero" aria-labelledby="thesis">
   <div class="wrap">
+    {crumbs([("projects", "프로젝트"), (None, s["name"])], depth)}
     <div class="hero-h">
       <div class="cl" aria-hidden="true">0</div>
       <div>
@@ -294,6 +316,183 @@ def sector_page(key: str) -> str:
 """ + end(s["thesis"], depth, len(entries) + 1))
 
 
+# ── 프로젝트 폴더 ────────────────────────────────────────
+def project_list(depth: int) -> str:
+    by = {k: {e["id"]: e["title"] for e in ENTRIES[k]} for k in SECTOR_ORDER}
+    rows = []
+    for pid in PROJECT_ORDER:
+        name, meta = PROJECTS[pid]
+        links = "".join(f'<a href="{href(k, depth)}#{pid}"><b>{SECTORS[k]["name"]}</b>{by[k][pid]}</a>'
+                        for k in SECTOR_ORDER if pid in by[k])
+        rows.append(f'<li><div class="p-name"><h3>{name}</h3><p>{meta}</p></div><div class="p-links">{links}</div></li>')
+    return "\n        ".join(rows)
+
+
+def sector_folders(depth: int) -> str:
+    return "\n      ".join(
+        folder_card(href(k, depth), SECTORS[k]["name"], f"프로젝트 {len(ENTRIES[k])}개",
+                    [PROJECTS[e["id"]][0] for e in ENTRIES[k]], SECTORS[k]["keywords"])
+        for k in SECTOR_ORDER)
+
+
+def projects_page() -> str:
+    depth = 1
+    return (head("프로젝트 - 오예준", "오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야별 폴더로 정리했습니다.",
+                 "분야별 프로젝트 폴더", "projects/", depth) + bar("projects", depth) + f"""
+<main id="main">
+<section class="hero folder-hero" aria-labelledby="pj-t">
+  <div class="wrap">
+    {crumbs([(None, "프로젝트")], depth)}
+    <h1 id="pj-t">프로젝트</h1>
+    <p class="intro">같은 프로젝트라도 분야마다 그 분야에서 한 일만 따로 정리했습니다. 지원 분야의 폴더를 열어 보세요.</p>
+    <ul class="folders">
+      {sector_folders(depth)}
+    </ul>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="list-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="list-t">프로젝트 {len(PROJECT_ORDER)}개 전체</h2>
+    <ol class="plist">
+        {project_list(depth)}
+    </ol>
+  </div>
+</section>
+
+""" + end(HOME_THESIS, depth, None))
+
+
+# ── 기술 지식 ────────────────────────────────────────────
+FOLDER_NAME = {slug: name for slug, name, _ in K.FOLDERS}
+FOLDER_DESC = {slug: d for slug, _, d in K.FOLDERS}
+KNOW_INTRO = ("학부연구, 자율주행 동아리, 수업에서 공부하며 노션에 남긴 기록입니다. "
+              "개념 정리, 알고리즘, 직접 주석을 단 코드, 논문 리뷰를 분야별 폴더로 묶었습니다.")
+
+
+def light_end(depth: int) -> str:
+    return f"""<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{GITHUB}">GitHub</a><a href="{href("projects", depth)}">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>
+"""
+
+
+def knowledge_folders(notes: dict, depth: int, big: bool = False) -> str:
+    return "\n      ".join(
+        folder_card(href(f"knowledge/{k}", depth), FOLDER_NAME[k], f"노트 {len(v)}개",
+                    [n["title"] for n in v], FOLDER_DESC[k])
+        for k, v in notes.items())
+
+
+def knowledge_index(notes: dict) -> str:
+    depth = 1
+    total = sum(len(v) for v in notes.values())
+    return (head("기술 지식 - 오예준", "오예준이 공부한 SLAM, 자율주행 인지, 제어, 경로 계획, ROS 2 기술 노트를 폴더별로 정리했습니다.",
+                 "분야별 기술 노트 폴더", "knowledge/", depth) + bar("knowledge", depth) + f"""
+<main id="main">
+<section class="hero folder-hero" aria-labelledby="kn-t">
+  <div class="wrap">
+    {crumbs([(None, "기술 지식")], depth)}
+    <h1 id="kn-t">기술 지식</h1>
+    <p class="intro">{KNOW_INTRO} 폴더 {len(notes)}개, 노트 {total}개입니다.</p>
+    <ul class="folders">
+      {knowledge_folders(notes, depth)}
+    </ul>
+  </div>
+</section>
+""" + light_end(depth))
+
+
+def note_row(n: dict, depth: int) -> str:
+    d = f'<span class="n-d">{n["summary"]}</span>' if n.get("summary") else ""
+    link = href("knowledge/" + n["folder"] + "/" + n["slug"], depth)
+    return (f'<li><a href="{link}"><span class="n-k">{n["kind"]}</span>'
+            f'<span class="n-t">{n["title"]}</span>{d}<span class="go" aria-hidden="true">→</span></a></li>')
+
+
+def knowledge_folder_page(key: str, notes: list) -> str:
+    depth = 2
+    groups: dict[str, list] = {}
+    for n in notes:
+        groups.setdefault(n["group"], []).append(n)
+    blocks = []
+    for g, ns in groups.items():
+        h = f'<h2>{g}</h2>' if g else ""
+        rows = "\n        ".join(note_row(n, depth) for n in ns)
+        blocks.append(f'<div class="notes-g">{h}<ol class="notes">\n        {rows}\n      </ol></div>')
+    name = FOLDER_NAME[key]
+    return (head(f"{name} 기술 노트 - 오예준", f"{name}: {FOLDER_DESC[key]}", FOLDER_DESC[key], f"knowledge/{key}/", depth)
+            + bar("knowledge", depth) + f"""
+<main id="main">
+<section class="hero folder-hero" aria-labelledby="kf-t">
+  <div class="wrap">
+    {crumbs([("knowledge", "기술 지식"), (None, name)], depth)}
+    <h1 id="kf-t">{name}</h1>
+    <p class="intro">{FOLDER_DESC[key]}. 노트 {len(notes)}개.</p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap">
+      {"".join(blocks)}
+  </div>
+</section>
+""" + light_end(depth))
+
+
+def note_page(n: dict, prev: dict | None, nxt: dict | None) -> str:
+    depth = 3
+    key = n["folder"]
+    meta = [("분류", n["kind"])]
+    if n.get("source"):
+        meta.append(("출처", n["source"] + " 활동"))
+    if n.get("project"):
+        pid = n.get("project_id", "")
+        sec = next((k for k in ["robotics", "vision", "ai", "process"] if any(e["id"] == pid for e in ENTRIES[k])), None) if pid else None
+        label = f'<a href="{href(sec, depth)}#{pid}">{n["project"]}</a>' if sec else n["project"]
+        meta.append(("연결 프로젝트", label))
+    meta_html = "".join(f"<span><b>{k}</b>{v}</span>" for k, v in meta)
+    toc = ""
+    flat = n["toc"]
+    if len(flat) >= 3:
+        toc = ('<aside class="note-toc" aria-label="이 노트의 목차"><h2>목차</h2><ol>'
+               + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in flat) + "</ol></aside>")
+    nav = ""
+    if prev:
+        nav += f'<a class="prev" href="{href("knowledge/" + key + "/" + prev["slug"], depth)}"><small>← 이전 노트</small><span>{prev["title"]}</span></a>'
+    if nxt:
+        nav += f'<a class="next" href="{href("knowledge/" + key + "/" + nxt["slug"], depth)}"><small>다음 노트 →</small><span>{nxt["title"]}</span></a>'
+    summary = f'<p class="intro">{n["summary"]}</p>' if n.get("summary") else ""
+    return (head(f'{n["title"]} - 오예준 기술 노트', n.get("summary") or n["title"], n.get("summary") or n["title"],
+                 f"knowledge/{key}/{n['slug']}/", depth, katex=True) + bar("knowledge", depth) + f"""
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    {crumbs([("knowledge", "기술 지식"), (f"knowledge/{key}", FOLDER_NAME[key]), (None, n["title"])], depth)}
+    <h1 id="nt-t">{n["title"]}</h1>
+    {summary}
+    <p class="note-meta">{meta_html}</p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+{n["html"]}
+    </article>
+    {toc}
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트">{nav}</nav></div>
+</section>
+""" + light_end(depth))
+
+
 # ── 홈 ───────────────────────────────────────────────────
 FEATURE_FIGS = [("9/9", "", "웨이포인트 순찰 후<br>출발점 복귀"), ("0.0277", "", "학습에 쓰지 않은 1,370구간<br>위험도 평균 절대오차"),
                 ("33", "ms", "Jetson 위험도 추론<br>중앙값")]
@@ -316,7 +515,7 @@ TOOLS = [
 ]
 
 
-def home_page() -> str:
+def home_page(notes: dict) -> str:
     depth = 0
     robots = "\n      ".join(
         f'<li><a href="{p.replace("#", "/#")}"><div class="ph" style="--ar: 4 / 5; --pos: {pos};">'
@@ -334,13 +533,6 @@ def home_page() -> str:
           </a></li>""")
     fields = "\n          ".join(rows)
     by = {k: {e["id"]: e["title"] for e in ENTRIES[k]} for k in SECTOR_ORDER}
-    prows = []
-    for pid in PROJECT_ORDER:
-        name, meta = PROJECTS[pid]
-        links = "".join(f'<a href="{href(k, depth)}#{pid}"><b>{SECTORS[k]["name"]}</b>{by[k][pid]}</a>'
-                        for k in SECTOR_ORDER if pid in by[k])
-        prows.append(f'<li><div class="p-name"><h3>{name}</h3><p>{meta}</p></div><div class="p-links">{links}</div></li>')
-    plist = "\n        ".join(prows)
     figs = "".join(f'<div><b>{v}{f"<small>{u}</small>" if u else ""}</b><span>{t}</span></div>' for v, u, t in FEATURE_FIGS)
     feat_links = "".join(f'<a href="{href(k, depth)}#couv"><b>{SECTORS[k]["name"]}</b>{by[k]["couv"]} →</a>'
                          for k in SECTOR_ORDER if "couv" in by[k])
@@ -354,12 +546,23 @@ def home_page() -> str:
     <div class="o-text">
       <h1 id="thesis">{HOME_THESIS}</h1>
       <p class="intro">{HOME_INTRO}</p>
-      <div class="jump"><a href="#fields-t">분야별 프로젝트 보기 ↓</a><a href="mailto:{EMAIL}">{EMAIL}</a></div>
+      <div class="jump"><a href="#folders-t">폴더로 둘러보기 ↓</a><a href="mailto:{EMAIL}">{EMAIL}</a></div>
     </div>
     <figure class="o-photo">
       <div class="ph" style="--ar: 708 / 944;"><img src="photos/r1-couv-robot.jpg" alt="Co-UV 화재 순찰 로봇 실차. TurtleBot3 구동부 위에 카메라와 센서를 얹은 노란 외피의 소형 로봇."></div>
       <figcaption>Co-UV 화재 순찰 로봇, 2026 Advantech AIoT Innoworks 대상</figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="folders-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="folders-t">폴더로 둘러보기</h2>
+    <p class="sec-d">직접 한 프로젝트와 공부하며 정리한 기술 노트를 폴더로 나눴습니다.</p>
+    <ul class="folders big">
+      {folder_card(href("projects", depth), "프로젝트", f"{len(PROJECT_ORDER)}개", [SECTORS[k]["name"] + f" ({len(ENTRIES[k])})" for k in SECTOR_ORDER], "분야별로 나눈 프로젝트와 실험 결과")}
+      {folder_card(href("knowledge", depth), "기술 지식", f"노트 {sum(len(v) for v in notes.values())}개", [FOLDER_NAME[k] + f" ({len(v)})" for k, v in notes.items()], "SLAM, 자율주행 인지, 제어, 경로 계획 공부 기록")}
+    </ul>
   </div>
 </section>
 
@@ -397,15 +600,6 @@ def home_page() -> str:
     <ul class="robots">
       {robots}
     </ul>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="list-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="list-t">프로젝트 {len(PROJECT_ORDER)}개</h2>
-    <ol class="plist">
-        {plist}
-    </ol>
   </div>
 </section>
 
@@ -486,9 +680,17 @@ def main() -> None:
     shutil.copy(SRC / "gallery.js", OUT / "assets" / "gallery.js")
     (OUT / "assets" / "favicon.svg").write_text(FAVICON, encoding="utf-8")
 
-    pages = {OUT: home_page()}
+    notes = K.load()
+    K.render_all(notes)
+    K.copy_katex(OUT / "assets")
+    pages = {OUT: home_page(notes), OUT / "projects": projects_page()}
     for key in SECTOR_ORDER:
         pages[OUT / SECTORS[key]["dir"]] = sector_page(key)
+    kpages = {OUT / "knowledge": knowledge_index(notes)}
+    for key, ns in notes.items():
+        kpages[OUT / "knowledge" / key] = knowledge_folder_page(key, ns)
+        for i, n in enumerate(ns):
+            kpages[OUT / "knowledge" / key / n["slug"]] = note_page(n, ns[i - 1] if i else None, ns[i + 1] if i + 1 < len(ns) else None)
 
     used = set()
     for html in pages.values():
@@ -508,6 +710,10 @@ def main() -> None:
             raise SystemExit(f"unfilled tokens in {out_dir}: {set(leftover)}")
         (out_dir / "index.html").write_text(html, encoding="utf-8")
         all_text += html
+    for out_dir, html in kpages.items():  # 노트 본문의 코드에는 중괄호가 있어 토큰 검사를 하지 않는다
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "index.html").write_text(html, encoding="utf-8")
+        all_text += html
     (OUT / "driving").mkdir(exist_ok=True)
     (OUT / "driving" / "index.html").write_text(redirect_page("robotics"), encoding="utf-8")
 
@@ -515,7 +721,7 @@ def main() -> None:
     for lic in FONTS.glob("LICENSE-*"):
         shutil.copy(lic, OUT / "assets" / "fonts" / lic.name)
     total = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
-    print(f"built {len(pages)} pages, {len(used)} photos, {total / 1024 / 1024:.1f} MB → {OUT}")
+    print(f"built {len(pages) + len(kpages)} pages ({len(kpages)} knowledge), {len(used)} photos, {total / 1024 / 1024:.1f} MB → {OUT}")
 
 
 if __name__ == "__main__":

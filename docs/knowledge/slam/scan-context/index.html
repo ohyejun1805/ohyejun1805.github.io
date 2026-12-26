@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan Context: 원리와 튜닝 기록 - 오예준 기술 노트</title>
+<meta name="description" content="LiDAR 스캔을 원형 격자 기술자로 바꿔 지도 안에서 현재 위치를 찾는 Scan Context의 원리와, 로봇에서 DB와 ICP를 튜닝하는 5단계 확인 순서입니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#1B2F55">
+<link rel="canonical" href="https://ohyejun1805.github.io/knowledge/slam/scan-context/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scan Context: 원리와 튜닝 기록 - 오예준 기술 노트">
+<meta property="og:description" content="LiDAR 스캔을 원형 격자 기술자로 바꿔 지도 안에서 현재 위치를 찾는 Scan Context의 원리와, 로봇에서 DB와 ICP를 튜닝하는 5단계 확인 순서입니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/knowledge/slam/scan-context/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+</svg>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="../../../"><b>오예준</b><span>기술 포트폴리오</span></a>
+    <nav aria-label="사이트">
+      <ul class="nav">
+        <li><a href="../../../">홈</a></li>
+        <li><a href="../../../projects/">프로젝트</a></li>
+        <li><a href="../../../knowledge/" aria-current="page">기술 지식</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero folder-hero note-head" aria-labelledby="nt-t">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../../../">홈</a></li><li><a href="../../../knowledge/">기술 지식</a></li><li><a href="../../../knowledge/slam/">SLAM, 측위</a></li><li><span aria-current="page">Scan Context: 원리와 튜닝 기록</span></li></ol></nav>
+    <h1 id="nt-t">Scan Context: 원리와 튜닝 기록</h1>
+    <p class="intro">LiDAR 스캔을 원형 격자 기술자로 바꿔 지도 안에서 현재 위치를 찾는 Scan Context의 원리와, 로봇에서 DB와 ICP를 튜닝하는 5단계 확인 순서입니다.</p>
+    <p class="note-meta"><span><b>분류</b>적용 기록</span><span><b>연결 프로젝트</b><a href="../../../robotics/#alm">ALM 4륜 독립조향</a></span></p>
+  </div>
+</section>
+<section class="note-body">
+  <div class="wrap note-layout">
+    <article class="prose">
+<p>이제 3d map이 있는 상태에서 로봇이나 자율주행 차가 내가 어디에 있는지 localization하는 방법 중 하나로 소개되는것이 scan context야.</p>
+<ul>
+<li>scan_context.py</li>
+</ul>
+<p>[ 질문 : 맵 규모가 집/ 공장 실내 수준 (키프레임 수천개 이하)이라 KD-tree 없이 numpy 브루트포스로 충분하다고 하는데, 이걸 그냥 KD-tree 가 훨씬 빠를텐데 이거 사용하면 초기위치 더 잘 잡을 수 있는거 아닌지?]</p>
+<p>라이다는 점을 엄청 많이 뿌리니까, 이 점 무더기를 통째로 저장해서 지금 내 위치랑 비교하기에는 너무 많은 시간이 걸린다.</p>
+<p>그래서 scan을 떠가지고 지문처럼, 숫자 20x60짜리로 점 5만개를 숫자 1200개로 줄여서 비교하면서 내가 아는 위치인지 판단하는 것이 이제 scan_context다</p>
+<p>지문이 어떻게 생겼는가?</p>
+<p>거리를 20단계로 나눠가지고 한 10m (0.5m 단위)까지 부채꼴 60개로 이제 방향을 60단계로 6도씩 전체를 다 보는거지</p>
+<p>해서 20x60 해서 1200개 인거죠.</p>
+<p>이거를 이제 높이로 본다. 각 부위마다 최고 높이의 점들을 다 숫자로 기억하고, 이거를 회전시키면서 위치 찾는거지</p>
+<ol>
+<li>SCParams 클래스 지정</li>
+</ol>
+<p>여기에 이제 거리를 몇개로 나눌건지, 각도를 몇개로 나눌건지, 몇 m 반경까지 볼건지, z축 min, max 설정도 있음.</p>
+<ol start="2">
+<li>make_descriptor 함수</li>
+</ol>
+<p>그냥 점들 높이 최대값을 저장하는 함수 인것 같아요.</p>
+<p>이제 근데 빈칸은 0으로 하구 나머지는 z-zmin 빼서 값을 저장하는 느낌</p>
+<p>아 회전이면 칸 밀린다는 말이 완전이해가 됐다.</p>
+<pre><code class="language-text">          앞(전방)
+             │
+      ╱──────┼──────╲
+     ╱  ╱─── │ ───╲  ╲        ← 동심원 20개 (0.5m 간격, 최대 10m)
+    │  │  ╱─ │ ─╲  │  │
+ 왼 │  │ │  (로봇) │  │ │ 오    ← 부채꼴 60개 (6도씩, 360도)
+    │  │  ╲─ │ ─╱  │  │
+     ╲  ╲─── │ ───╱  ╱
+      ╲──────┼──────╱
+             │
+
+</code></pre>
+<p>이렇게 되어 있어서, 하나의 동심원 거리가 같은 지점에서 각도마다 60개의 숫자가 기록되는거지.</p>
+<p>그래서 회전해도 같은 동심원 안에 있으면 최댓값 평균이 똑같을 수밖에 없는거야. 그래서 회전에 강건하다는 말이 나왔던 거군.</p>
+<ol start="3">
+<li>sc_distance_all_shifts</li>
+</ol>
+<p>그냥 열이 어느정도 비슷한지 계산해보고, 그거 각도 기울이면서 회전 방향어딘지도 기록해두는것임</p>
+<ol start="4">
+<li>match 함수</li>
+</ol>
+<p>이제 matching을 하는거지. 먼저 간단하게 25개의 후보를 선택한다음에, 얘네를 이제 딥하게 일일히 체크해서 점수가 설정한 값보다 낮으면 채택</p>
+<h1 id="확인-순서-정리">확인 순서 정리</h1>
+<p>전체는 <strong>4단계 10스텝</strong>입니다. 앞에서 정한 값을 뒤에서 고정으로 쓰고, 한 번에 한 변수만 바꿉니다.</p>
+<hr />
+<h2 id="1단계-전제-확인-로봇-불필요-반드시-먼저">1단계 — 전제 확인 (로봇 불필요, 반드시 먼저)</h2>
+<p><strong>스텝 0. 선행 실측 4가지</strong></p>
+<p>이건 실험이 아니라 전제 조건 확인입니다. 이 넷을 모르면 뒤의 결과를 해석할 수 없습니다.</p>
+<ol>
+<li><strong>라이다 마운트 높이를 줄자로 실측</strong> — 지금 <code>lidar_z=0.5</code>는 <code>##TODO## 실측</code> 상태입니다. Scan Context의 <code>z_min</code>/<code>z_max</code>가 지면이 아니라 <strong>라이다 기준</strong>이라, 이 값을 모르면 실제로 어느 높이대를 보고 있는지 알 수 없습니다.</li>
+<li><strong>천장 높이 실측</strong> — <code>마운트높이 + z_max &lt; 천장 − 0.3m</code>를 지켜야 합니다. 천장이 들어오면 모든 칸이 천장 높이로 균일해져 장소 구분이 완전히 무너집니다.</li>
+<li><strong>맵과 DB가 같은 <code>.pcd</code>인지 확인</strong> — <code>sc_build_db</code>에 넣은 파일과 <code>icp_node</code>가 읽는 <code>map_pcd</code>가 같아야 합니다. 이 브랜치는 <code>GlobalMap.pcd</code>, 예전 브랜치는 <code>alm_3d_map.pcd</code>라 섞이면 좌표계 원점부터 다릅니다.</li>
+<li><strong>맵 촬영 이후 환경이 얼마나 바뀌었나</strong> — 크게 바뀌었으면 SC는 원리적으로 불가능합니다. 튜닝 대상이 아니라 재매핑 대상이에요.</li>
+</ol>
+<hr />
+<h2 id="2단계-기준-데이터-확보-로봇-필요-딱-1회">2단계 — 기준 데이터 확보 (로봇 필요, 딱 1회)</h2>
+<p><strong>스텝 1. 기준 스캔 저장 + ground truth 측정</strong></p>
+<p>기준 위치에 로봇을 세우고 <strong>누적 스캔을 파일로 저장</strong>하고, <strong>줄자로 실제 위치(x, y, yaw)를 측정</strong>합니다.</p>
+<p>이 한 번이 중요한 이유는, <strong>이후 스텝 2~5를 전부 오프라인으로 돌릴 수 있게 되기 때문</strong>입니다. 초판 계획대로면 로봇을 54번 돌려야 했는데, 이러면 1번으로 끝납니다. 게다가 매번 사람, 의자 위치가 달라지는 문제도 사라져서 변수 통제가 더 정확해집니다.</p>
+<p>이때 나오는 <strong>실제 스캔의 링별 점유율 20개 숫자</strong>가 이후 모든 DB 실험의 <strong>정답지</strong>입니다. DB의 링 프로파일이 이 숫자와 비슷할수록 좋은 DB예요.</p>
+<hr />
+<h2 id="3단계-db-튜닝-전부-오프라인-반나절">3단계 — DB 튜닝 (전부 오프라인, 반나절)</h2>
+<p>여기서부터는 로봇이 필요 없습니다. 파라미터 바꿔서 DB 재생성 → 저장된 스캔으로 매칭 → 수 초.</p>
+<p><strong>스텝 2. 가시성 필터 ON/OFF</strong> ⭐ 최우선</p>
+<p>맵은 돌아다니며 본 것의 <strong>합집합</strong>이라 벽 뒤 옆방까지 들어있는데, 실제 라이다는 그 자리에서 벽 너머를 못 봅니다. 이 비대칭이 바깥 링만 부풀리는데, <strong>위치 정보가 사실상 바깥 링에만 있어서</strong> 위치 추정을 직격합니다. 방향은 벽의 방위만 맞으면 되니 살아남고요 — "yaw는 맞는데 위치만 5m 밀림"과 정확히 일치합니다.</p>
+<p>합성 맵 측정으로 ring_key 거리 0.333 → 0.041. 다른 어떤 변수보다 한 자릿수 큽니다.</p>
+<p><strong>스텝 3. <code>max_radius</code></strong></p>
+<p>링 20개를 어느 거리 범위에 배분할지 정하는 값입니다. 8m 공간에 반경 10m면 링 8개가 벽 밖이라 낭비돼요. 공간 크기에 맞추면 같은 20개를 유효 범위에 몰아 써서 위치 분해능이 올라갑니다.</p>
+<p><strong>스텝 4. 높이 범위 — 올리는 방향으로</strong></p>
+<p>초판은 천장을 빼려고 <code>z_max</code>를 낮추려 했는데, 마운트 0.5m 기준 <code>z_max=1.0</code>은 이미 <strong>지면 위 1.5m</strong>라 천장은 밴드 밖입니다. 더 낮추면 벽, 선반 같은 유효 정보만 깎여요. <strong>1.0 → 1.5 → 2.0으로 올려서</strong> 선반 상단, 배관 같은 변별력 있는 구조를 넣어봅니다. 스텝 0-2의 천장 실측값이 상한 조건입니다.</p>
+<p><strong>스텝 5. DB 격자 간격 <code>step</code></strong></p>
+<p>0.75m면 후보 위치 오차가 최대 ±0.53m입니다. 이게 그대로 ICP의 초기 오차가 되니 줄이면 유리한데, DB 생성 시간과 트레이드오프예요.</p>
+<p><strong>스텝 6. 후보 개수 <code>topk</code> / <code>max_candidates</code></strong></p>
+<p><strong>이건 조건부입니다.</strong> 스텝 2~5 결과에서 <strong>정답이 자주 6위 이하로 나올 때만</strong> 하세요. 이미 Top-5 안에 있는데 ICP가 실패하는 거라면 후보를 늘려봐야 소용없습니다.</p>
+<hr />
+<h2 id="4단계-icp-튜닝-로봇-필요">4단계 — ICP 튜닝 (로봇 필요)</h2>
+<p>여기서부터 다시 로봇이 필요합니다. 단, <strong>SC와 분리해서</strong> 평가합니다 — 고정된 initial guess(ground truth에 일부러 +0.5m, +6° 오차를 준 값)를 써서 ICP만 순수하게 측정합니다.</p>
+<p><strong>스텝 7. Coarse-to-Fine ICP</strong> ⭐ 로봇 실험 1순위</p>
+<p>지금 <code>max_correspondence_distance = 0.1m</code>는 "초기 추정에서 10cm 안에 있는 점끼리만 짝지어라"인데, SC 후보의 오차는 격자에서만 ±0.53m입니다. <strong>거의 확실히 이게 고장입니다.</strong> 0.5 → 1.5 → Coarse 1.0/Fine 0.3 순으로 시험합니다.</p>
+<p><strong>스텝 8. ICP 입력 누적 프레임</strong></p>
+<p><code>sc_localizer</code>는 10프레임을 누적하는데 <code>icp_node</code>는 1프레임만 씁니다. MID-360 단일 프레임은 희소해서 불안정할 수 있어요. 다만 <code>icp_node</code>가 C++이라 재빌드가 필요하니, <strong>파이썬 릴레이 노드로 누적해서 재발행하고 remap</strong>하는 게 훨씬 쌉니다 (30줄).</p>
+<p><strong>스텝 9. 성공 판정과 timeout</strong></p>
+<p><code>fitness &lt; 0.2</code>가 <strong>연속 40프레임</strong> 유지돼야 성공 처리되고 후보당 12초 대기입니다. 정답 후보라도 판정이 늦어 timeout으로 넘어갈 수 있어요.</p>
+<hr />
+<h2 id="5단계-최종-검증">5단계 — 최종 검증</h2>
+<p><strong>스텝 10. 통합 실험</strong></p>
+<p>앞에서 고른 값들을 다 조합해서 같은 위치에서 <strong>10회 반복</strong>. 그다음 <strong>서로 다른 3곳</strong>(트인 곳, 벽 근처, 특징 적은 곳)에서 각 3회씩. 한 곳만으로는 일반화가 안 되니까요.</p>
+<hr />
+<h1 id="두-가지-주의점">두 가지 주의점</h1>
+<p><strong>① 성공/실패로 재지 마세요</strong></p>
+<p>3회 반복으로 이진 성공률을 재면 결과가 0/3, 1/3, 2/3, 3/3 네 단계뿐이라 60%와 80%를 구별할 수 없습니다. <strong>정답 후보 순위</strong>와 <code>sc_dist</code>는 연속값이라 1~3회로도 판단됩니다. 순위가 40위 → 3위로 갔으면 한 번만 봐도 개선이 명확하죠. 성공률은 스텝 10에서만 쓰세요.</p>
+<p><strong>② <code>--selftest</code>를 믿지 마세요</strong></p>
+<p>selftest는 가상 스캔을 DB와 <strong>똑같은 방식</strong>으로 만듭니다. 양쪽이 같은 왜곡을 공유해서 <strong>20/20 통과해도 실전은 0/20일 수 있어요.</strong> 검증하는 건 "격자 양자화와 회전 복원"뿐이고, 실제 라이다의 가려짐, 시야각은 전혀 안 봅니다. 진짜 검증은 스텝 1에서 저장한 기준 스캔으로만 가능합니다.</p>
+<hr />
+<h1 id="한눈에">한눈에</h1>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>스텝</th>
+<th>확인 대상</th>
+<th>로봇</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>마운트, 천장 높이, 맵-DB 일치, 환경 변화</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>기준 스캔 저장 + ground truth</td>
+<td>✅ 1회</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>가시성 필터 (벽 투과)</strong> ⭐</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>max_radius</code></td>
+<td>❌</td>
+</tr>
+<tr>
+<td>4</td>
+<td>높이 범위 (올리는 방향)</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>5</td>
+<td>DB <code>step</code></td>
+<td>❌</td>
+</tr>
+<tr>
+<td>6</td>
+<td>후보 개수 (조건부)</td>
+<td>❌</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Coarse-to-Fine ICP</strong> ⭐</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ICP 누적 프레임</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>9</td>
+<td>성공 판정, timeout</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>10</td>
+<td>통합 10회 + 3곳 검증</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>스텝 2~6이 전부 오프라인이라 반나절이면 끝납니다.</strong> 로봇이 실제로 필요한 건 1번과 7~10번뿐이에요.</p>
+<hr />
+<p><strong>다만 지금 상태로는 스텝 2~6을 시작할 수 없습니다.</strong> 결과표의 핵심 지표인 <strong>정답 후보 순위</strong>를 얻을 수단이 없거든요 — <code>sc_localizer</code>는 상위 5개만 로그로 찍어서, 정답이 12위인지 300위인지 알 수 없습니다. 스텝 6의 실행 조건("정답이 6위 이하일 때")조차 판정이 안 됩니다.</p>
+<p>체크리스트 §16에 필요한 기능을 정리해뒀습니다. 그거 만들면 스텝 2~6이 명령 한 줄로 채워집니다.</p>
+    </article>
+    <aside class="note-toc" aria-label="이 노트의 목차"><h2>목차</h2><ol><li><a href="#1단계-전제-확인-로봇-불필요-반드시-먼저">1단계 — 전제 확인 (로봇 불필요, 반드시 먼저)</a></li><li><a href="#2단계-기준-데이터-확보-로봇-필요-딱-1회">2단계 — 기준 데이터 확보 (로봇 필요, 딱 1회)</a></li><li><a href="#3단계-db-튜닝-전부-오프라인-반나절">3단계 — DB 튜닝 (전부 오프라인, 반나절)</a></li><li><a href="#4단계-icp-튜닝-로봇-필요">4단계 — ICP 튜닝 (로봇 필요)</a></li><li><a href="#5단계-최종-검증">5단계 — 최종 검증</a></li></ol></aside>
+  </div>
+  <div class="wrap"><nav class="note-nav" aria-label="같은 폴더의 노트"><a class="prev" href="../../../knowledge/slam/vio/"><small>← 이전 노트</small><span>VIO: 카메라와 IMU로 이동량 추정</span></a><a class="next" href="../../../knowledge/slam/openvins-viomanager-structure/"><small>다음 노트 →</small><span>OpenVINS: VioManager 코드 구조</span></a></nav></div>
+</section>
+<section class="lite-end" aria-label="연락처">
+  <div class="wrap">
+    <p><b>오예준</b>, 인하대학교 전기전자공학과</p>
+    <p><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a><a href="../../../projects/">프로젝트 보기</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
+</body>
+</html>
