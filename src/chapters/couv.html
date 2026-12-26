@@ -1,0 +1,87 @@
+<article class="ch" id="couv" aria-labelledby="couv-t">
+  <div class="wrap">
+    <header class="ch-h">
+      <div class="cl" aria-hidden="true">{n}</div>
+      <div class="ttl">
+        <h2 id="couv-t"><span class="sr">{n} </span>Co-UV 화재 순찰 로봇</h2>
+        <p class="meta">인하이브 기업수요형 → 2026 Advantech AIoT Innoworks · 2026.06–12</p>
+      </div>
+      <p class="award">Advantech AIoT 대상 · 에어로텍 트랙 금상 <span>· 팀 성과</span></p>
+    </header>
+    <p class="lead">RGB·열화상·CO를 하나의 위험도로 판단하는 엣지 AI 순찰 로봇</p>
+
+    <div class="ch-body">
+      <div class="ch-tx">
+        <section class="blk">
+          <h3><span class="no">{n}.1</span>담당 역할</h3>
+          <p>인하이브 단계에서는 팀장으로 Jetson·ROS 2 환경, 센서 캘리브레이션, SLAM·Nav2 순찰, RGB–열화상 정합을 맡았고, AIoT 단계에서는 위험도 모델 학습, TensorRT 배포, IoT 연동을 맡았습니다.</p>
+        </section>
+        <section class="blk">
+          <h3><span class="no">{n}.2</span>핵심 구현</h3>
+          <ol class="keys">
+            <li><span>Depth로 RGB 격자를 3D로 복원해 열화상에 투영, 주행 중에도 정합</span></li>
+            <li><span>실제 순찰 rosbag에 가상 화원·오탐 장면을 합성해 단계형 R로 학습</span></li>
+            <li><span>Gazebo에서 화재 감지 → 관제 알림과 오탐 사례를 검증한 뒤 실차 시험</span></li>
+          </ol>
+        </section>
+        <figure class="blk">
+          <div class="pair">
+            <div>
+              <div class="ph dark" style="--ar: 640 / 382;"><img src="{root}photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995로 판단."></div>
+              <span class="tag"><b>R 0.995</b>실제 라이터 불꽃</span>
+            </div>
+            <div>
+              <div class="ph dark" style="--ar: 640 / 382;"><img src="{root}photos/r1-fire-screen.jpg" alt="태블릿 화면에 띄운 불꽃 영상을 비춘 카메라 화면. 위험도 0.000으로 판단."></div>
+              <span class="tag"><b>R 0.000</b>태블릿 화면 속 불꽃</span>
+            </div>
+          </div>
+          <figcaption><span class="no">그림 {n}.3</span>같은 불꽃 외형, 다른 판단<span class="src">녹화 센서 데이터를 Jetson에서 재생해 추론 · 출처: Co-UV 판넬</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="ch-md">
+        <figure>
+          <div class="ph" style="--ar: 4 / 5; --pos: 50% 50%;"><img src="{root}photos/r1-couv-robot.jpg" alt="Co-UV 순찰 로봇 실차. TurtleBot3 구동부 위에 카메라와 센서를 얹은 흰 외피의 소형 로봇."></div>
+          <figcaption><span class="no">그림 {n}.1</span>Co-UV 순찰 로봇 실차<span class="src">TurtleBot3 Burger 구동부 · MIC-711ON(<span class="nw">Jetson Orin Nano</span>) · 자체 설계 외피</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <figure class="full">
+      <div class="scroll" tabindex="0" role="region" aria-label="그림 {n}.2 도식" style="--dg-min: 40rem;">
+        <svg class="dg" viewBox="0 0 187 37" role="img" aria-labelledby="couv-f2">
+          <title id="couv-f2">위험도 추정 네트워크 구조. RGB는 MobileNetV3-Small, 열화상은 열화상 인코더를 거쳐 Depth와 TF로 만든 14×14 정합 격자에서 만난다. 공간 융합 단계에서 CO 특징이 더해지고, GRU가 최근 10프레임을 묶어 0에서 1 사이의 위험도 R을 낸다. R이 0.90 이상으로 3프레임 이어지면 순찰을 멈춘다.</title>
+          <path class="line" d="M4,7 H64 L76,19"/>
+          <path class="line" d="M4,19 H76"/>
+          <path class="line" d="M4,31 H110 L122,19"/>
+          <path class="line main" d="M76,19 H184"/>
+          <path class="term" d="M4,4.8 v4.4"/><path class="term" d="M4,16.8 v4.4"/><path class="term" d="M4,28.8 v4.4"/>
+          <use href="#st-n" x="44" y="7"/><use href="#st-n" x="44" y="19"/><use href="#st-n" x="44" y="31"/>
+          <use href="#st-n" x="84" y="19"/><use href="#st-n" x="122" y="19"/><use href="#st-n" x="146" y="19"/><use href="#st-n" x="168" y="19"/>
+          <path class="term" d="M184,16.8 v4.4"/>
+          <text class="t-name" x="6.6" y="5.6">RGB</text><text class="t-sub" x="6.6" y="11.6">320×240 · 10프레임</text>
+          <text class="t-name" x="6.6" y="17.6">열화상</text><text class="t-sub" x="6.6" y="23.6">32×24 원시 온도</text>
+          <text class="t-name" x="6.6" y="29.6">CO</text><text class="t-sub" x="6.6" y="35.6">최근 10초 이력</text>
+          <text class="t-code" x="44" y="4.4" text-anchor="middle">MobileNetV3-Small</text>
+          <text class="t-sub" x="44" y="16.4" text-anchor="middle">열화상 인코더</text>
+          <text class="t-sub" x="44" y="28.4" text-anchor="middle">1D conv</text>
+          <text class="t-name" x="79" y="11.6">정합 격자</text><text class="t-sub" x="79" y="15.6">14×14 · Depth·TF</text>
+          <text class="t-name" x="122" y="11.6" text-anchor="middle">공간 융합</text><text class="t-sub" x="122" y="15.6" text-anchor="middle">attention · + CO</text>
+          <text class="t-name" x="146" y="11.6" text-anchor="middle">GRU</text><text class="t-sub" x="146" y="15.6" text-anchor="middle">10프레임 ≈ 2초</text>
+          <text class="t-name" x="168" y="11.6" text-anchor="middle">위험도 R</text><text class="t-sub" x="168" y="15.6" text-anchor="middle">0–1 연속 점수</text>
+          <text class="t-name" x="186" y="25.4" text-anchor="end">순찰 정지</text><text class="t-sub" x="186" y="29.2" text-anchor="end">R ≥ 0.90 · 3프레임</text>
+        </svg>
+      </div>
+      <p class="swipe">옆으로 밀어 전체 보기</p>
+      <figcaption><span class="no">그림 {n}.2</span>멀티모달 위험도 추정 구조<span class="src">출처: Co-UV 판넬·최종 발표자료를 재구성</span></figcaption>
+    </figure>
+
+    <div class="figs full" style="--n: 3;">
+      <div><b>1.03<small>M</small></b><span>모델 파라미터</span></div>
+      <div><b>33<small>ms</small></b><span>Jetson 추론 중앙값</span></div>
+      <div><b>9/9</b><span>waypoint 순찰 후 출발점 복귀</span></div>
+    </div>
+
+    <aside class="link"><h3>정리</h3><p>{link}</p></aside>
+  </div>
+</article>

@@ -1,0 +1,73 @@
+<article class="ch" id="roverx" aria-labelledby="roverx-t">
+  <div class="wrap">
+    <header class="ch-h">
+      <div class="cl" aria-hidden="true">{n}</div>
+      <div class="ttl">
+        <h2 id="roverx-t"><span class="sr">{n} </span>ROVER-X 슬립 예측</h2>
+        <p class="meta">캡스톤디자인 · 6인 팀 · 2026-2 · Leo Rover</p>
+      </div>
+    </header>
+    <p class="lead">바퀴가 닿기 전에 앞 지형을 보고 슬립을 예측해, 센서 신뢰도를 조정하는 구조</p>
+
+    <div class="ch-body">
+      <div class="ch-tx">
+        <section class="blk">
+          <h3><span class="no">{n}.1</span>문제와 역할</h3>
+          <p>모래처럼 변형되는 지형에서는 바퀴가 돈 만큼 차체가 움직이지 않아, 바퀴 오도메트리가 이동 거리를 부풀립니다.</p>
+          <p>필드 주행과 데이터 수집, 시간 동기화와 VO 기반 슬립 라벨 생성, ResNet18 학습·평가, Gazebo 시뮬레이션과 적응형 ESKF 설계를 맡았습니다.</p>
+        </section>
+        <section class="blk">
+          <h3><span class="no">{n}.2</span>평가 설계</h3>
+          <ol class="keys">
+            <li><span>인접 프레임이 섞이지 않게 주행 단위로 나눠 평가하고, 3개 시드 평균을 상수 예측 기준선과 비교</span></li>
+            <li><span>파일럿 예측기는 아직 기준선을 넘지 못해, 독립 변위 기준과 라벨 개선을 다음 실험으로 설정</span></li>
+          </ol>
+        </section>
+      </div>
+
+      <div class="ch-md">
+        <figure>
+          <div class="tri">
+            <div><div class="ph" style="--pos: 50% 70%;"><img src="{root}photos/r2-rover-day.jpg" alt="주간 모래 지형을 달리는 Leo Rover."></div><span class="tag">주간</span></div>
+            <div><div class="ph" style="--pos: 50% 60%;"><img src="{root}photos/r2-rover-dusk.jpg" alt="해 질 무렵 저조도 조건의 모래 지형 주행."></div><span class="tag">저조도</span></div>
+            <div><div class="ph" style="--pos: 50% 55%;"><img src="{root}photos/r2-rover-sand.jpg" alt="바퀴 자국이 남은 모래 위의 로버."></div><span class="tag">바퀴 자국이 남은 모래</span></div>
+          </div>
+          <figcaption><span class="no">그림 {n}.1</span>모래 지형 필드 주행<span class="src">출처: ROVER-X 포스터</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <figure class="full">
+      <div class="scroll" tabindex="0" role="region" aria-label="그림 {n}.2 도식" style="--dg-min: 52rem;">
+        <svg class="dg" viewBox="0 0 251 27" role="img" aria-labelledby="roverx-f2">
+          <title id="roverx-f2">ROVER-X 처리 구조. 수행한 단계: RGB-D와 바퀴 로그를 시간 정렬하고, RGB-D 시각 오도메트리로 이동량을 구해 바퀴 이동량과 비교한 프록시 슬립 라벨을 만들고, 앞 지형 영상을 나중의 바퀴 접촉 시점과 연결해 ResNet18 회귀로 슬립을 예측한다. 설계 단계: 예측 슬립으로 바퀴 속도를 보정하고, 적응형 ESKF가 IMU, VO, 바퀴 측정의 신뢰도를 조정한다.</title>
+          <path class="zone" d="M4,6.4 V4.8 H186 V6.4"/><text class="t-zone" x="4" y="3.3">파일럿 수행</text>
+          <path class="zone" d="M196,6.4 V4.8 H247 V6.4"/><text class="t-zone" x="247" y="3.3" text-anchor="end">설계</text>
+          <path class="line main" d="M6,14 H186"/>
+          <path class="line" d="M186,14 H245"/>
+          <path class="term" d="M6,11.8 v4.4"/>
+          <use href="#st-n" x="42" y="14"/><use href="#st-n" x="78" y="14"/><use href="#st-n" x="114" y="14"/><use href="#st-n" x="150" y="14"/><use href="#st-n" x="186" y="14"/><use href="#st-n" x="216" y="14"/><use href="#st-n" x="245" y="14"/>
+          <text class="t-name" x="3.5" y="11.4">RGB-D · 바퀴 로그</text><text class="t-sub" x="3.5" y="19.6">8회 주행</text>
+          <text class="t-name" x="42" y="11.4" text-anchor="middle">시간 정렬</text><text class="t-sub" x="42" y="19.6" text-anchor="middle">바퀴–카메라 −40~−60 ms</text><text class="t-sub" x="42" y="23.2" text-anchor="middle">주행별 상관 0.84–0.97</text>
+          <text class="t-name" x="78" y="11.4" text-anchor="middle">RGB-D VO</text><text class="t-sub" x="78" y="19.6" text-anchor="middle">ORB · PnP RANSAC</text><text class="t-sub" x="78" y="23.2" text-anchor="middle">품질 게이트</text>
+          <text class="t-name" x="114" y="11.4" text-anchor="middle">프록시 슬립 라벨</text><text class="t-sub" x="114" y="19.6" text-anchor="middle">s ≈ 1 − Δd(VO) / Δd(바퀴)</text>
+          <text class="t-name" x="150" y="11.4" text-anchor="middle">앞 지형 연결</text><text class="t-sub" x="150" y="19.6" text-anchor="middle">D = 0.5–2.0 m 앞</text><text class="t-sub" x="150" y="23.2" text-anchor="middle">1 m에서 3.7초 선행</text>
+          <text class="t-name" x="186" y="11.4" text-anchor="middle">ResNet18 회귀</text><text class="t-sub" x="186" y="19.6" text-anchor="middle">슬립 예측 ŝ</text>
+          <text class="t-name" x="216" y="11.4" text-anchor="middle">바퀴 속도 보정</text><text class="t-sub" x="216" y="19.6" text-anchor="middle">v · (1 − ŝ)</text>
+          <text class="t-name" x="249" y="11.4" text-anchor="end">적응형 ESKF</text><text class="t-sub" x="249" y="19.6" text-anchor="end">IMU · VO · 바퀴</text><text class="t-sub" x="249" y="23.2" text-anchor="end">신뢰도 조정</text>
+        </svg>
+      </div>
+      <p class="swipe">옆으로 밀어 전체 보기</p>
+      <figcaption><span class="no">그림 {n}.2</span>데이터 수집부터 슬립 예측까지의 처리 구조</figcaption>
+    </figure>
+
+    <div class="figs full">
+      <div><b>13,226</b><span>RGB-D 프레임<br>8회 필드 주행</span></div>
+      <div><b>99.4<small>%</small></b><span>시각 추적 성공<br>품질 통과 97.3%</span></div>
+      <div><b>7,342</b><span>수작업 없이 만든<br>슬립 라벨</span></div>
+      <div><b>59.0<small>%</small></b><span>고슬립 주행의 바퀴 거리 과대<br>바퀴 9.2 m · VO 5.8 m</span></div>
+    </div>
+
+    <aside class="link"><h3>정리</h3><p>{link}</p></aside>
+  </div>
+</article>

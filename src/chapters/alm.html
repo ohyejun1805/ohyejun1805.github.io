@@ -1,0 +1,72 @@
+<article class="ch" id="alm" aria-labelledby="alm-t">
+  <div class="wrap">
+    <header class="ch-h">
+      <div class="cl" aria-hidden="true">{n}</div>
+      <div class="ttl">
+        <h2 id="alm-t"><span class="sr">{n} </span>ALM 4륜 독립조향</h2>
+        <p class="meta">자율주행 팀장 · 2026.06–08</p>
+      </div>
+    </header>
+    <p class="lead">센서·연산장치·제어기를 잇는 실내 자율주행 시스템</p>
+
+    <div class="ch-body rev">
+      <div class="ch-tx">
+        <section class="blk">
+          <h3><span class="no">{n}.1</span>개요와 역할</h3>
+          <p>GPS를 쓰기 어려운 실내에서 주행하는 4륜 독립조향 플랫폼 개발 프로젝트입니다.</p>
+          <p>자율주행 팀장으로 소프트웨어를 맡아, 회로·기구설계·제어팀과 센서 배치, 제어기 연결, 시험 조건을 협의했습니다.</p>
+        </section>
+        <section class="blk">
+          <h3><span class="no">{n}.2</span>핵심 구현</h3>
+          <ol class="keys">
+            <li><span>2D 지도의 한계로 <span class="nw">FAST-LIO2</span> 3D 지도(약 162만 점)를 만들고, 높이 조건으로 투영한 0.05 m 격자지도를 Nav2에 연결</span></li>
+            <li><span>점검 단계를 센서 입력 → 좌표계 → 주행 명령으로 나눠 차례로 확인</span></li>
+            <li><span>상위 명령 형식을 MCU 펌웨어 규격과 대조해 UART 규격을 수정하고 송신 체인 확인</span></li>
+          </ol>
+        </section>
+      </div>
+
+      <div class="ch-md">
+        <figure>
+          <div class="ph" style="--ar: 4 / 3; --pos: 50% 32%;"><img src="{root}photos/p2-alm-robot.jpg" alt="ALM 4륜 독립조향 로봇. 네 바퀴가 각각 조향되는 실내 주행 플랫폼."></div>
+          <figcaption><span class="no">그림 {n}.1</span>ALM 4륜 독립조향 로봇</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <figure class="full">
+      <div class="scroll" tabindex="0" role="region" aria-label="그림 {n}.2 도식" style="--dg-min: 50rem;">
+        <svg class="dg" viewBox="0 0 243 43" role="img" aria-labelledby="alm-f2">
+          <title id="alm-f2">ALM 자율주행 토픽 흐름. Livox MID-360의 점군과 IMU가 UDP로 Jetson에 들어와 FAST-LIO2, 측위, Nav2를 거치고, /cmd_vel이 cmd_arbiter, command_manager, mcu_bridge를 지나 UART로 STM32에 전달된다.</title>
+          <path class="zone" d="M2,7.4 V5.8 H24 V7.4"/><text class="t-zone" x="2" y="4.3">센서</text>
+          <path class="zone" d="M38,7.4 V5.8 H213 V7.4"/><text class="t-zone" x="38" y="4.3">Jetson Orin Nano · ROS2 Humble</text>
+          <path class="zone" d="M223,7.4 V5.8 H241 V7.4"/><text class="t-zone" x="241" y="4.3" text-anchor="end">협업팀 하위 제어</text>
+          <path class="line" d="M60,19 L66,25 V31 L70,35 H96 L100,31 V25 L106,19"/>
+          <use href="#st-n" x="83" y="35"/>
+          <text class="t-sub" x="83" y="40.4" text-anchor="middle">3D 지도 → 높이 조건 투영 → 2D 점유격자</text>
+          <path class="line" d="M130,36.2 V25 L136,19"/>
+          <path class="term ink" d="M128.4,36.2 h3.2"/>
+          <text class="t-sub" x="130" y="40.4" text-anchor="middle">수동 명령</text>
+          <path class="line main" d="M10,19 H234"/>
+          <text class="t-edge" x="31" y="17.2" text-anchor="middle">UDP</text>
+          <text class="t-edge" x="125" y="17.2" text-anchor="middle">/cmd_vel</text>
+          <text class="t-edge" x="219" y="17.2" text-anchor="middle">UART</text>
+          <use href="#st-n" x="10" y="19"/><use href="#st-n" x="50" y="19"/><use href="#st-n" x="82" y="19"/><use href="#st-n" x="114" y="19"/>
+          <use href="#st-n" x="146" y="19"/><use href="#st-n" x="176" y="19"/><use href="#st-n" x="204" y="19"/><use href="#st-n" x="234" y="19"/>
+          <text class="t-name" x="6" y="25.6">Livox MID-360</text><text class="t-sub" x="6" y="28.9">3D LiDAR · 내장 IMU</text>
+          <text class="t-name" x="50" y="25.6" text-anchor="middle">FAST-LIO2</text><text class="t-sub" x="50" y="28.9" text-anchor="middle">3D 지도 생성</text>
+          <text class="t-name" x="82" y="25.6" text-anchor="middle">측위</text><text class="t-sub" x="82" y="28.9" text-anchor="middle">재측위·추적</text>
+          <text class="t-name" x="114" y="25.6" text-anchor="middle">Nav2</text><text class="t-sub" x="114" y="28.9" text-anchor="middle">Hybrid-A* · MPPI</text>
+          <text class="t-code" x="146" y="25.6" text-anchor="middle">cmd_arbiter</text><text class="t-sub" x="146" y="28.9" text-anchor="middle">자율·수동 명령 중재</text>
+          <text class="t-code" x="176" y="25.6" text-anchor="middle">command_manager</text><text class="t-sub" x="176" y="28.9" text-anchor="middle">안전 조건 적용</text>
+          <text class="t-code" x="204" y="25.6" text-anchor="middle">mcu_bridge</text><text class="t-sub" x="204" y="28.9" text-anchor="middle">MCU 통신 노드</text>
+          <text class="t-name" x="241" y="25.6" text-anchor="end">STM32</text><text class="t-sub" x="241" y="28.9" text-anchor="end">역기구학 · 모터 제어</text>
+        </svg>
+      </div>
+      <p class="swipe">옆으로 밀어 전체 보기</p>
+      <figcaption><span class="no">그림 {n}.2</span>ALM 자율주행 토픽 흐름<span class="src">출처: ALM 최종보고서 시스템 설계를 재구성</span></figcaption>
+    </figure>
+
+    <aside class="link"><h3>정리</h3><p>{link}</p></aside>
+  </div>
+</article>

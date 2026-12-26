@@ -1,0 +1,82 @@
+<article class="ch" id="campus" aria-labelledby="campus-t">
+  <div class="wrap">
+    <header class="ch-h">
+      <div class="cl" aria-hidden="true">{n}</div>
+      <div class="ttl">
+        <h2 id="campus-t"><span class="sr">{n} </span>캠퍼스 자율 배송 로봇</h2>
+        <p class="meta">기가차 자율주행 동아리 · 한이음 드림업 · 5인 팀 · 2026.04–10</p>
+      </div>
+    </header>
+    <p class="lead">RGB-D 카메라 하나로 캠퍼스 보행로의 주행 가능 영역을 판단하는 1/5 스케일 배송 로봇</p>
+
+    <div class="ch-body">
+      <div class="ch-tx">
+        <section class="blk">
+          <h3><span class="no">{n}.1</span>문제와 역할</h3>
+          <p>고가 3D LiDAR 없이 카메라 하나로 보도블록·연석·잔디가 섞인 캠퍼스 노면을 판단해야 했습니다.</p>
+          <p>Free Path 데이터셋 구축, YOLOv8n-seg 분할 모델 미세조정·검증, 분할 결과의 Costmap 융합을 맡았습니다.</p>
+        </section>
+        <section class="blk">
+          <h3><span class="no">{n}.2</span>핵심 구현</h3>
+          <ol class="keys">
+            <li><span>주행 rosbag 300장에서 유사 프레임 110여 장을 빼고 반전·밝기·노출·블러로 증강해 476장 구성</span></li>
+            <li><span>캠퍼스 노면의 주행 가능 영역을 픽셀 단위로 나누도록 <span class="nw">YOLOv8n-seg</span> 미세조정</span></li>
+            <li><span>20 cm SRE 격자에 분할 결과를 합쳐 Free Path 셀은 비용 ×0.6, 장애물 셀은 max로 상향</span></li>
+          </ol>
+        </section>
+      </div>
+
+      <div class="ch-md">
+        <div class="pair" style="grid-template-columns: 228fr 529fr; align-items: end;">
+          <figure>
+            <div class="ph" style="--ar: 228 / 305;"><img src="{root}photos/r4-delivery-car.jpg" alt="RealSense 카메라와 적재함을 단 1/5 스케일 배송 로봇."></div>
+            <figcaption><span class="no">그림 {n}.1</span>1/5 스케일 배송 로봇<span class="src">RealSense D455 · 스마트 적재함</span></figcaption>
+          </figure>
+          <figure>
+            <div class="ph dark" style="--ar: 529 / 305;"><img src="{root}photos/r4-freepath.jpg" alt="캠퍼스 보행로 영상 위에 주행 가능 영역을 분홍색으로 칠한 분할 결과."></div>
+            <figcaption><span class="no">그림 {n}.2</span>Free Path 분할 결과<span class="src">분홍: 주행 가능 영역 · 출처: 결과보고서</span></figcaption>
+          </figure>
+        </div>
+        <figure>
+          <div class="ph dark" style="--ar: 1196 / 560;"><img src="{root}photos/r4-costmap-path.jpg" alt="왼쪽은 전방 카메라 영상, 오른쪽은 0에서 100 사이 값의 Costmap 위에 파란 선으로 그린 지역 경로."></div>
+          <figcaption><span class="no">그림 {n}.3</span>융합 Costmap과 지역 경로<span class="src">왼쪽: 전방 영상 · 오른쪽: 0–100 Costmap 위 지역 경로(파란 선) · 출처: 결과보고서</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <figure class="full">
+      <div class="scroll" tabindex="0" role="region" aria-label="그림 {n}.4 도식" style="--dg-min: 40rem;">
+        <svg class="dg" viewBox="0 0 187 37" role="img" aria-labelledby="campus-f4">
+          <title id="campus-f4">주행 가능도 산출 구조. 캠퍼스 주행 rosbag에서 만든 Free Path 데이터셋으로 YOLOv8n-seg를 미세조정하고, 분할 결과를 Depth 기반 SRE 격자 비용과 융합해 25×20 셀, 0에서 100 사이의 주행 가능도 Costmap을 만든다. 이 Costmap이 지역 경로계획의 입력이 된다.</title>
+          <path class="line" d="M4,7 H100 L112,19"/>
+          <path class="line" d="M4,31 H100 L112,19"/>
+          <path class="line main" d="M112,19 H184"/>
+          <path class="term" d="M4,4.8 v4.4"/><path class="term" d="M4,28.8 v4.4"/>
+          <use href="#st-n" x="44" y="7"/><use href="#st-n" x="80" y="7"/><use href="#st-n" x="62" y="31"/>
+          <use href="#st-n" x="124" y="19"/><use href="#st-n" x="154" y="19"/>
+          <path class="term" d="M184,16.8 v4.4"/>
+          <text class="t-name" x="6.6" y="5.6">rosbag</text><text class="t-sub" x="6.6" y="11.6">캠퍼스 실주행</text>
+          <text class="t-name" x="44" y="4.4" text-anchor="middle">정제 · 증강</text><text class="t-sub" x="44" y="11.6" text-anchor="middle">300 → 190 → 476장</text>
+          <text class="t-code" x="80" y="4.4" text-anchor="middle">YOLOv8n-seg</text><text class="t-sub" x="80" y="11.6" text-anchor="middle">Free Path 미세조정</text>
+          <text class="t-name" x="6.6" y="29.6">Depth</text><text class="t-sub" x="6.6" y="35.6">D455 점군</text>
+          <text class="t-name" x="62" y="28.4" text-anchor="middle">SRE 격자 비용</text><text class="t-sub" x="62" y="35.6" text-anchor="middle">20 cm · 팀원 설계</text>
+          <text class="t-name" x="124" y="11.6" text-anchor="middle">Costmap 융합</text><text class="t-sub" x="124" y="15.6" text-anchor="middle">Free Path ×0.6</text>
+          <text class="t-name" x="154" y="11.6" text-anchor="middle">주행 가능도</text><text class="t-sub" x="154" y="15.6" text-anchor="middle">25×20 셀 · 0–100</text>
+          <text class="t-name" x="186" y="25.4" text-anchor="end">지역 경로계획</text><text class="t-sub" x="186" y="29.2" text-anchor="end">A* · 팀원 담당</text>
+        </svg>
+      </div>
+      <p class="swipe">옆으로 밀어 전체 보기</p>
+      <figcaption><span class="no">그림 {n}.4</span>주행 가능도 산출 구조<span class="src">출처: 한이음 드림업 결과보고서 인지 파이프라인을 재구성</span></figcaption>
+    </figure>
+
+    <div class="figs full">
+      <div><b>476<small>장</small></b><span>Free Path 데이터<br>Train 429 · Val 29</span></div>
+      <div><b>0.612</b><span>Mask mAP@0.5<br>분할 모델 검증</span></div>
+      <div><b>25×20</b><span>Costmap 셀<br>5 m × 4 m</span></div>
+      <div><b>3.4<small>배</small></b><span>TensorRT FP16 추론 가속<br>38.5 → 11.2 ms</span></div>
+    </div>
+    <p class="note-s full" style="margin-top: 0.6rem;">TensorRT FP16 추론 시간은 Jetson AGX Orin급 환경 기준이며, 정확도 손실은 0.5% 이내입니다.</p>
+
+    <aside class="link"><h3>정리</h3><p>{link}</p></aside>
+  </div>
+</article>
