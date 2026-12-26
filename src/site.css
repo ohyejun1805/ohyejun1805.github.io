@@ -357,7 +357,9 @@ html:has(.viewer[open]) { overflow: hidden; }
 .viewer button { border: 0; background: var(--navy); color: white; min-width: 3rem; padding: 0.8rem; font: inherit; cursor: pointer; }
 .viewer button:hover { background: var(--navy-2); }
 .viewer :focus-visible { outline: 2px solid white; outline-offset: -3px; }
-.viewer p { text-align: center; padding: 0.6rem; }
+.viewer p { flex: 1; text-align: center; padding: 0.6rem; }
+.shots figure:only-child { max-width: 44rem; justify-self: center; width: 100%; }
+.shots figure:only-child img { aspect-ratio: auto; }
 .slide img { width: 100%; height: 100%; object-fit: contain; }
 .sec { padding: clamp(3rem, 7vw, 5rem) 0; border-top: var(--w-strong) solid var(--navy); }
 .sec-t { font-size: var(--fs-h2); line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; color: var(--navy); }

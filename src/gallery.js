@@ -10,7 +10,8 @@ if (viewer && viewer.showModal) {
     image.src = link.href
     image.alt = link.querySelector('img').alt
     viewer.querySelector('a').href = link.href
-    viewer.querySelector('p').textContent = (index + 1) + ' / ' + group.length + ', ' + image.alt
+    const count = group.length > 1 ? (index + 1) + ' / ' + group.length + ', ' : ''
+    viewer.querySelector('p').textContent = count + image.alt
   }
   for (const grid of document.querySelectorAll('.shots')) {
     const links = [...grid.querySelectorAll('a')]
@@ -18,6 +19,7 @@ if (viewer && viewer.showModal) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
       group = links
+      prev.hidden = next.hidden = group.length === 1
       display(i)
       viewer.showModal()
     }))
@@ -26,6 +28,7 @@ if (viewer && viewer.showModal) {
   prev.onclick = () => display(index - 1)
   next.onclick = () => display(index + 1)
   viewer.addEventListener('keydown', event => {
+    if (group.length === 1) return
     if (event.key === 'ArrowLeft') prev.click()
     if (event.key === 'ArrowRight') next.click()
   })
