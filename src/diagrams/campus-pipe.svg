@@ -8,11 +8,11 @@
           <use href="#st-n" x="124" y="19"/><use href="#st-n" x="154" y="19"/>
           <path class="term" d="M184,16.8 v4.4"/>
           <text class="t-name" x="6.6" y="5.6">rosbag</text><text class="t-sub" x="6.6" y="11.6">캠퍼스 실주행</text>
-          <text class="t-name" x="44" y="4.4" text-anchor="middle">정제 · 증강</text><text class="t-sub" x="44" y="11.6" text-anchor="middle">300 → 190 → 476장</text>
+          <text class="t-name" x="44" y="4.4" text-anchor="middle">정제, 증강</text><text class="t-sub" x="44" y="11.6" text-anchor="middle">300 → 190 → 476장</text>
           <text class="t-code" x="80" y="4.4" text-anchor="middle">YOLOv8n-seg</text><text class="t-sub" x="80" y="11.6" text-anchor="middle">Free Path 미세조정</text>
           <text class="t-name" x="6.6" y="29.6">Depth</text><text class="t-sub" x="6.6" y="35.6">D455 점군</text>
-          <text class="t-name" x="62" y="28.4" text-anchor="middle">SRE 격자 비용</text><text class="t-sub" x="62" y="35.6" text-anchor="middle">20 cm · 팀원 설계</text>
+          <text class="t-name" x="62" y="28.4" text-anchor="middle">SRE 격자 비용</text><text class="t-sub" x="62" y="35.6" text-anchor="middle">20 cm, 팀원 설계</text>
           <text class="t-name" x="124" y="11.6" text-anchor="middle">Costmap 융합</text><text class="t-sub" x="124" y="15.6" text-anchor="middle">Free Path ×0.6</text>
-          <text class="t-name" x="154" y="11.6" text-anchor="middle">주행 가능도</text><text class="t-sub" x="154" y="15.6" text-anchor="middle">25×20 셀 · 0–100</text>
-          <text class="t-name" x="186" y="25.4" text-anchor="end">지역 경로계획</text><text class="t-sub" x="186" y="29.2" text-anchor="end">A* · 팀원 담당</text>
+          <text class="t-name" x="154" y="11.6" text-anchor="middle">주행 가능도</text><text class="t-sub" x="154" y="15.6" text-anchor="middle">25×20 셀, 0–100</text>
+          <text class="t-name" x="186" y="25.4" text-anchor="end">지역 경로계획</text><text class="t-sub" x="186" y="29.2" text-anchor="end">A*, 팀원 담당</text>
         </svg>

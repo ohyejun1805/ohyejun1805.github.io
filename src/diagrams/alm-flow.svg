@@ -1,7 +1,7 @@
 <svg class="dg" viewBox="0 0 243 43" role="img" aria-labelledby="{id}">
           <title id="{id}">ALM 자율주행 토픽 흐름. Livox MID-360의 점군과 IMU가 UDP로 Jetson에 들어와 FAST-LIO2, 측위, Nav2를 거치고, /cmd_vel이 cmd_arbiter, command_manager, mcu_bridge를 지나 UART로 STM32에 전달된다.</title>
           <path class="zone" d="M2,7.4 V5.8 H24 V7.4"/><text class="t-zone" x="2" y="4.3">센서</text>
-          <path class="zone" d="M38,7.4 V5.8 H213 V7.4"/><text class="t-zone" x="38" y="4.3">Jetson Orin Nano · ROS2 Humble</text>
+          <path class="zone" d="M38,7.4 V5.8 H213 V7.4"/><text class="t-zone" x="38" y="4.3">Jetson Orin Nano, ROS2 Humble</text>
           <path class="zone" d="M223,7.4 V5.8 H241 V7.4"/><text class="t-zone" x="241" y="4.3" text-anchor="end">협업팀 하위 제어</text>
           <path class="line" d="M60,19 L66,25 V31 L70,35 H96 L100,31 V25 L106,19"/>
           <use href="#st-n" x="83" y="35"/>
@@ -15,12 +15,12 @@
           <text class="t-edge" x="219" y="17.2" text-anchor="middle">UART</text>
           <use href="#st-n" x="10" y="19"/><use href="#st-n" x="50" y="19"/><use href="#st-n" x="82" y="19"/><use href="#st-n" x="114" y="19"/>
           <use href="#st-n" x="146" y="19"/><use href="#st-n" x="176" y="19"/><use href="#st-n" x="204" y="19"/><use href="#st-n" x="234" y="19"/>
-          <text class="t-name" x="6" y="25.6">Livox MID-360</text><text class="t-sub" x="6" y="28.9">3D LiDAR · 내장 IMU</text>
+          <text class="t-name" x="6" y="25.6">Livox MID-360</text><text class="t-sub" x="6" y="28.9">3D LiDAR, 내장 IMU</text>
           <text class="t-name" x="50" y="25.6" text-anchor="middle">FAST-LIO2</text><text class="t-sub" x="50" y="28.9" text-anchor="middle">3D 지도 생성</text>
-          <text class="t-name" x="82" y="25.6" text-anchor="middle">측위</text><text class="t-sub" x="82" y="28.9" text-anchor="middle">재측위·추적</text>
-          <text class="t-name" x="114" y="25.6" text-anchor="middle">Nav2</text><text class="t-sub" x="114" y="28.9" text-anchor="middle">Hybrid-A* · MPPI</text>
-          <text class="t-code" x="146" y="25.6" text-anchor="middle">cmd_arbiter</text><text class="t-sub" x="146" y="28.9" text-anchor="middle">자율·수동 명령 중재</text>
+          <text class="t-name" x="82" y="25.6" text-anchor="middle">측위</text><text class="t-sub" x="82" y="28.9" text-anchor="middle">재측위, 추적</text>
+          <text class="t-name" x="114" y="25.6" text-anchor="middle">Nav2</text><text class="t-sub" x="114" y="28.9" text-anchor="middle">Hybrid-A*, MPPI</text>
+          <text class="t-code" x="146" y="25.6" text-anchor="middle">cmd_arbiter</text><text class="t-sub" x="146" y="28.9" text-anchor="middle">자율, 수동 명령 중재</text>
           <text class="t-code" x="176" y="25.6" text-anchor="middle">command_manager</text><text class="t-sub" x="176" y="28.9" text-anchor="middle">안전 조건 적용</text>
           <text class="t-code" x="204" y="25.6" text-anchor="middle">mcu_bridge</text><text class="t-sub" x="204" y="28.9" text-anchor="middle">MCU 통신 노드</text>
-          <text class="t-name" x="241" y="25.6" text-anchor="end">STM32</text><text class="t-sub" x="241" y="28.9" text-anchor="end">역기구학 · 모터 제어</text>
+          <text class="t-name" x="241" y="25.6" text-anchor="end">STM32</text><text class="t-sub" x="241" y="28.9" text-anchor="end">역기구학, 모터 제어</text>
         </svg>

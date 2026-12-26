@@ -8,15 +8,15 @@
           <use href="#st-n" x="44" y="7"/><use href="#st-n" x="44" y="19"/><use href="#st-n" x="44" y="31"/>
           <use href="#st-n" x="84" y="19"/><use href="#st-n" x="122" y="19"/><use href="#st-n" x="146" y="19"/><use href="#st-n" x="168" y="19"/>
           <path class="term" d="M184,16.8 v4.4"/>
-          <text class="t-name" x="6.6" y="5.6">RGB</text><text class="t-sub" x="6.6" y="11.6">320×240 · 10프레임</text>
+          <text class="t-name" x="6.6" y="5.6">RGB</text><text class="t-sub" x="6.6" y="11.6">320×240, 10프레임</text>
           <text class="t-name" x="6.6" y="17.6">열화상</text><text class="t-sub" x="6.6" y="23.6">32×24 원시 온도</text>
           <text class="t-name" x="6.6" y="29.6">CO</text><text class="t-sub" x="6.6" y="35.6">최근 10초 이력</text>
           <text class="t-code" x="44" y="4.4" text-anchor="middle">MobileNetV3-Small</text>
           <text class="t-sub" x="44" y="16.4" text-anchor="middle">열화상 인코더</text>
           <text class="t-sub" x="44" y="28.4" text-anchor="middle">1D conv</text>
-          <text class="t-name" x="79" y="11.6">정합 격자</text><text class="t-sub" x="79" y="15.6">14×14 · Depth·TF</text>
-          <text class="t-name" x="122" y="11.6" text-anchor="middle">공간 융합</text><text class="t-sub" x="122" y="15.6" text-anchor="middle">attention · + CO</text>
+          <text class="t-name" x="79" y="11.6">정합 격자</text><text class="t-sub" x="79" y="15.6">14×14, Depth, TF</text>
+          <text class="t-name" x="122" y="11.6" text-anchor="middle">공간 융합</text><text class="t-sub" x="122" y="15.6" text-anchor="middle">attention, + CO</text>
           <text class="t-name" x="146" y="11.6" text-anchor="middle">GRU</text><text class="t-sub" x="146" y="15.6" text-anchor="middle">10프레임 ≈ 2초</text>
           <text class="t-name" x="168" y="11.6" text-anchor="middle">위험도 R</text><text class="t-sub" x="168" y="15.6" text-anchor="middle">0–1 연속 점수</text>
-          <text class="t-name" x="186" y="25.4" text-anchor="end">순찰 정지</text><text class="t-sub" x="186" y="29.2" text-anchor="end">R ≥ 0.90 · 3프레임</text>
+          <text class="t-name" x="186" y="25.4" text-anchor="end">순찰 정지</text><text class="t-sub" x="186" y="29.2" text-anchor="end">R ≥ 0.90, 3프레임</text>
         </svg>

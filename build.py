@@ -1,10 +1,10 @@
 """오예준 포트폴리오 웹판 빌드.
 
 src/content.py(분야별 원고) + src/diagrams/*.svg + src/site.css → docs/ (GitHub Pages 게시 폴더)
-  docs/index.html            홈: 관심 분야, 만든 로봇, 프로젝트 한눈에
+  docs/index.html            홈: 대표 프로젝트, 분야, 로봇, 프로젝트 목록, 학력, 경험, 수상
   docs/vision/index.html     Vision
-  docs/robotics/index.html   로보틱스·자율주행
-  docs/ai/index.html         ML·AI
+  docs/robotics/index.html   로보틱스/자율주행
+  docs/ai/index.html         ML/AI
   docs/process/index.html    공정 자동화
   docs/driving/index.html    예전 주소 → robotics/ 로 이동
 
@@ -28,6 +28,7 @@ PHOTOS = PROFILE / "photos"
 FONTS = PROFILE / "assets" / "fonts"
 sys.path.insert(0, str(SRC))
 from content import ENTRIES, PROJECTS, SECTORS  # noqa: E402
+from gallery import GALLERIES  # noqa: E402
 
 SITE_URL = "https://ohyejun1805.github.io/"
 EMAIL = "yjun1805@naver.com"
@@ -35,21 +36,21 @@ GITHUB = "https://github.com/ohyejun1805"
 SECTOR_ORDER = ["vision", "robotics", "ai", "process"]
 PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "dispensing", "uavugv", "gigacha", "lab", "bdd", "vla"]
 HOME_THESIS = "로봇 인지와 자율주행,<br>머신비전 기반 공정 제어"
-HOME_INTRO = ("카메라 영상으로 주행 가능 영역을 분할하고, LiDAR로 구축한 지도에서 로봇의 위치를 추정합니다. "
+HOME_INTRO = ("인하대학교 전기전자공학과 오예준입니다. 카메라 영상으로 주행 가능 영역을 분할하고, LiDAR로 구축한 지도에서 로봇의 위치를 추정합니다. "
               "접착제 도포 시뮬레이터에서는 영상으로 측정한 도포 폭을 펌프 제어에 활용했습니다.")
 
 STRIP = [
-    ("r1-couv-robot.jpg", "Co-UV 화재 순찰 로봇", "TurtleBot3 · Jetson · 열화상", "50% 50%", "robotics#couv"),
-    ("p2-alm-robot.jpg", "ALM 4륜 독립조향", "Livox MID-360 · Nav2 · STM32", "50% 40%", "robotics#alm"),
-    ("r2-rover-day.jpg", "ROVER-X 모래 지형 로버", "Leo Rover · RGB-D · ESKF", "50% 65%", "robotics#roverx"),
+    ("r1-couv-robot.jpg", "Co-UV 화재 순찰 로봇", "TurtleBot3, Jetson, 열화상", "50% 50%", "robotics#couv"),
+    ("p2-alm-robot.jpg", "ALM 4륜 독립조향", "Livox MID-360, Nav2, STM32", "50% 40%", "robotics#alm"),
+    ("r2-rover-day.jpg", "ROVER-X 모래 지형 로버", "Leo Rover, RGB-D, ESKF", "50% 65%", "robotics#roverx"),
     ("p5-hlmando-car.jpg", "HL만도 1/5 스케일카", "기가차 자율주행 동아리", "50% 80%", "robotics#gigacha"),
 ]
 
-AWARDS = """<li><b>대상</b><span>2026 Advantech AIoT Innoworks<small>Co-UV 순찰 로봇 · 인하대학교 총장상 · 2026.12.17</small></span></li>
-          <li><b>금상</b><span>에어로텍 트랙 경진대회<small>Co-UV 화재 순찰 로봇 · 팀 성과 · 2026.10</small></span></li>
-          <li><b>장려상</b><span>2026-2 연구동향분석 포스터 경진대회<small>VLA 로봇 연구 분석 · 단독</small></span></li>
-          <li><b>수행</b><span>한이음 드림업(ICT멘토링)<small>캠퍼스 자율 배송 로봇 · 2026.04–10</small></span></li>
-          <li><b>참가</b><span>2026 대학생 AI·SW 모빌리티 경진대회<small>KATRI · THE GIGACHA · 2026.10.30–31</small></span></li>"""
+AWARDS = """<li><b>대상</b><span>2026 Advantech AIoT Innoworks<small>Co-UV 순찰 로봇, 인하대학교 총장상, 2026.12.17</small></span></li>
+          <li><b>금상</b><span>에어로텍 트랙 경진대회<small>Co-UV 화재 순찰 로봇, 팀 성과, 2026.10</small></span></li>
+          <li><b>장려상</b><span>2026-2 연구동향분석 포스터 경진대회<small>VLA 로봇 연구 분석, 단독</small></span></li>
+          <li><b>수행</b><span>한이음 드림업(ICT멘토링)<small>캠퍼스 자율 배송 로봇, 2026.04–10</small></span></li>
+          <li><b>참가</b><span>2026 대학생 AI/SW 모빌리티 경진대회<small>KATRI, THE GIGACHA, 2026.10.30–31</small></span></li>"""
 
 SPRITE = """<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
@@ -131,7 +132,7 @@ def end(thesis: str, depth: int, number: int | None) -> str:
       <div class="awards2">
         <figure>
           <div class="ph paper" style="--ar: 1100 / 1416;"><img src="{root}photos/p7-award-advantech.jpg" alt="2026 Advantech Innoworks Project 대상 상장. 팀명 Co-UV, 인하대학교 총장 명의."></div>
-          <figcaption><b>대상</b>2026 Advantech AIoT Innoworks · 인하대학교 총장상</figcaption>
+          <figcaption><b>대상</b>2026 Advantech AIoT Innoworks, 인하대학교 총장상</figcaption>
         </figure>
         <ul class="awards">
           {AWARDS}
@@ -140,9 +141,9 @@ def end(thesis: str, depth: int, number: int | None) -> str:
       <div class="colophon">
         <p class="c-thesis">{thesis}</p>
         <dl>
-          <dt>성명</dt><dd>오예준 · 인하대학교 전기전자공학과</dd>
+          <dt>성명</dt><dd>오예준, 인하대학교 전기전자공학과</dd>
           <dt>이메일</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd>
-          <dt>GitHub</dt><dd><a href="{GITHUB}">github.com/ohyejun1805</a></dd>
+          <dt>GitHub</dt><dd><a href="{GITHUB}">github.com/<wbr>ohyejun1805</a></dd>
         </dl>
       </div>
     </div>
@@ -180,9 +181,22 @@ def figs_html(figs) -> str:
     return f'<div class="figs full" style="--n: {len(figs)};">{cells}</div>'
 
 
+def gallery_html(sector, pid, root):
+    items = GALLERIES.get((sector, pid))
+    if not items:
+        return ""
+    photos = "".join(
+        f'<figure><a href="{root}photos/{src}" aria-label="{title} 확대">'
+        f'<img src="{root}photos/{src}" alt="{desc}"></a>'
+        f'<figcaption><span class="no">그림 {{F}}</span>{title}<span class="src">{desc}</span></figcaption></figure>'
+        for src, title, desc in items)
+    return (f'<section class="gallery full"><h3>실험 기록 <small>{len(items)}장, 사진을 눌러 확대</small></h3>'
+            f'<div class="shots">{photos}</div></section>')
+
+
 def entry_html(e: dict, n: int, root: str, sector: str) -> str:
     pname, pmeta = PROJECTS[e["id"]]
-    meta = pmeta if e["title"] == pname else f"{pname} · {pmeta}"
+    meta = pmeta if e["title"] == pname else f"{pname}, {pmeta}"
     award = f'<p class="award">{e["award"]}</p>' if e.get("award") else ""
     keys = "".join(f"<li><span>{k}</span></li>" for k in e["keys"])
     media = "".join(e["media"])
@@ -215,6 +229,7 @@ def entry_html(e: dict, n: int, root: str, sector: str) -> str:
     {wide}
     {figs_html(e.get('figs'))}
     {note}
+    {gallery_html(sector, e["id"], root)}
     {related}
   </div>
 </article>"""
@@ -233,7 +248,7 @@ def sector_page(key: str) -> str:
         f'<small>{PROJECTS[e["id"]][0]}</small></span><span class="go" aria-hidden="true">↓</span></a></li>'
         for i, e in enumerate(entries, 1))
     stack = "\n            ".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in s["stack"])
-    others = " · ".join(f'<a href="{href(k, depth)}">{SECTORS[k]["name"]}</a>' for k in SECTOR_ORDER if k != key)
+    others = ", ".join(f'<a href="{href(k, depth)}">{SECTORS[k]["name"]}</a>' for k in SECTOR_ORDER if k != key)
     thesis_plain = s["thesis"].replace("<br>", " ")
     return (head(s["title"], s["desc"], thesis_plain, s["dir"] + "/", depth) + bar(key, depth) + f"""
 <main id="main">
@@ -254,7 +269,7 @@ def sector_page(key: str) -> str:
             {stack}
           </dl>
         </section>
-        <p class="also">다른 분야로 보기 · {others}</p>
+        <p class="also">다른 분야로 보기, {others}</p>
       </div>
       <div>
         <section>
@@ -270,22 +285,48 @@ def sector_page(key: str) -> str:
 
 {body}
 
+<dialog class="viewer" aria-label="실험 사진 확대">
+  <div><a target="_blank" rel="noopener">전체 해상도로 열기 ↗</a><button type="button" autofocus>닫기 ×</button></div>
+  <div class="slide"></div>
+  <div><button type="button" aria-label="이전 사진">←</button><p aria-live="polite"></p><button type="button" aria-label="다음 사진">→</button></div>
+</dialog>
+<script src="../assets/gallery.js" defer></script>
 """ + end(s["thesis"], depth, len(entries) + 1))
 
 
 # ── 홈 ───────────────────────────────────────────────────
+FEATURE_FIGS = [("9/9", "", "웨이포인트 순찰 후<br>출발점 복귀"), ("0.0277", "", "학습에 쓰지 않은 1,370구간<br>위험도 평균 절대오차"),
+                ("33", "ms", "Jetson 위험도 추론<br>중앙값")]
+
+EXPERIENCE = [
+    ("학력", "인하대학교 전기전자공학과 3학년 2학기", "미래자동차공학 부전공, 2028.02 졸업 예정"),
+    ("연구", "인하대학교 CORA Lab 학부연구생", "2026.01–09, 지형 분할 학습, PX4, ROS 2 드론 제어, OpenVINS 분석"),
+    ("팀장", "Co-UV 화재 순찰 로봇, ALM 4륜 독립조향", "인하이브 단계 팀장, ALM 자율주행팀장"),
+    ("동아리", "자율주행 동아리 THE GIGACHA", "2025.12–, HL만도 1/5 스케일카, KATRI 경진대회"),
+]
+
+
+TOOLS = [
+    ("로봇 시스템", "ROS 2 Humble, ROS 1 Noetic, Nav2, AMCL, PX4, Gazebo, MORAI", "Co-UV 순찰, ALM 주행, 드론 Offboard 비행"),
+    ("SLAM, 측위", "FAST-LIO2, RTAB-Map, ESKF, OpenVINS, ICP, FPFH", "실내 3D 지도, 센서 융합 설계, 점군 정합"),
+    ("비전, 학습", "PyTorch, YOLOv8n-seg, PIDNet-S, MobileNetV3, GRU, U-Net", "주행 영역, 지형 분할, 화재 위험도, 도포 폭 측정"),
+    ("배포", "ONNX Runtime, TensorRT FP16, Jetson Orin Nano", "변환 전후 출력 검증, 엣지 추론 시간 측정"),
+    ("하드웨어", "Livox MID-360, RealSense D455, 열화상, STM32 UART", "센서 수집, 시간 동기화, 하위 제어기 통신"),
+    ("언어, 도구", "Python, C++, Git, rosbag, RViz2, FastAPI, pytest", "기록, 재생, 시각화, 대시보드와 테스트"),
+]
+
+
 def home_page() -> str:
     depth = 0
-    strip = "\n      ".join(
-        f'<a href="{p.replace("#", "/#")}" title="{sub}"><div class="ph" style="--ar: 4 / 3; --pos: {pos};">'
-        f'<img src="photos/{src}" alt=""></div><span>{name}</span></a>'
+    robots = "\n      ".join(
+        f'<li><a href="{p.replace("#", "/#")}"><div class="ph" style="--ar: 4 / 5; --pos: {pos};">'
+        f'<img src="photos/{src}" alt="{name}"></div><b>{name}</b><span>{sub}</span></a></li>'
         for src, name, sub, pos, p in STRIP)
     rows = []
-    for i, key in enumerate(SECTOR_ORDER, 1):
+    for key in SECTOR_ORDER:
         s = SECTORS[key]
         pid, experiment, result = s["highlight"]
         rows.append(f"""<li><a href="{href(key, depth)}#{pid}">
-            <span class="no">{i:02}</span>
             <span class="f-name">{s["name"]}</span>
             <span class="f-desc">{experiment}<small>{s["keywords"]}</small></span>
             <strong>{result}</strong>
@@ -293,63 +334,96 @@ def home_page() -> str:
           </a></li>""")
     fields = "\n          ".join(rows)
     by = {k: {e["id"]: e["title"] for e in ENTRIES[k]} for k in SECTOR_ORDER}
-    mrows = []
+    prows = []
     for pid in PROJECT_ORDER:
         name, meta = PROJECTS[pid]
-        cells = []
-        for k in SECTOR_ORDER:
-            t = by[k].get(pid)
-            lbl = SECTORS[k]["name"]
-            cells.append(f'<td data-label="{lbl}"><a href="{href(k, depth)}#{pid}">{t}</a></td>' if t
-                         else f'<td class="none" data-label="{lbl}">—</td>')
-        mrows.append(f'<tr><td class="k">{name}<small>{meta}</small></td>{"".join(cells)}</tr>')
-    matrix = "\n              ".join(mrows)
-    th = "".join(f'<th><a href="{href(k, depth)}">{SECTORS[k]["name"]}</a></th>' for k in SECTOR_ORDER)
-    return (head("오예준 기술 포트폴리오", "인하대학교 전기전자공학과 오예준. Vision, 로보틱스·자율주행, ML·AI, 공정 자동화 분야별 프로젝트 포트폴리오.",
+        links = "".join(f'<a href="{href(k, depth)}#{pid}"><b>{SECTORS[k]["name"]}</b>{by[k][pid]}</a>'
+                        for k in SECTOR_ORDER if pid in by[k])
+        prows.append(f'<li><div class="p-name"><h3>{name}</h3><p>{meta}</p></div><div class="p-links">{links}</div></li>')
+    plist = "\n        ".join(prows)
+    figs = "".join(f'<div><b>{v}{f"<small>{u}</small>" if u else ""}</b><span>{t}</span></div>' for v, u, t in FEATURE_FIGS)
+    feat_links = "".join(f'<a href="{href(k, depth)}#couv"><b>{SECTORS[k]["name"]}</b>{by[k]["couv"]} →</a>'
+                         for k in SECTOR_ORDER if "couv" in by[k])
+    tools = "\n        ".join(f"<div><dt>{k}</dt><dd><b>{v}</b><span>{d}</span></dd></div>" for k, v, d in TOOLS)
+    exp = "\n        ".join(f"<div><dt>{k}</dt><dd><b>{v}</b><span>{d}</span></dd></div>" for k, v, d in EXPERIENCE)
+    return (head("오예준 기술 포트폴리오", "인하대학교 전기전자공학과 오예준. Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야별 프로젝트 포트폴리오.",
                  HOME_THESIS.replace("<br>", " "), "", depth) + bar(None, depth) + f"""
 <main id="main">
 <section class="hero home" aria-labelledby="thesis">
-  <div class="wrap">
-    <div class="overview">
-      <div>
-        <p class="author">오예준 · 전기전자공학</p>
-        <h1 id="thesis">{HOME_THESIS}</h1>
-        <p class="intro">{HOME_INTRO}</p>
-        <div class="jump"><a href="#matrix-t">프로젝트 {len(PROJECT_ORDER)}개 전체 보기 ↓</a><a href="process/">공정 자동화 →</a></div>
-      </div>
-      <div class="strip">
-        {strip}
-      </div>
+  <div class="wrap overview">
+    <div class="o-text">
+      <h1 id="thesis">{HOME_THESIS}</h1>
+      <p class="intro">{HOME_INTRO}</p>
+      <div class="jump"><a href="#fields-t">분야별 프로젝트 보기 ↓</a><a href="mailto:{EMAIL}">{EMAIL}</a></div>
     </div>
-    <dl class="who who-row">
-      <dt>소속</dt><dd>인하대학교 전기전자공학과 3학년 2학기 · 미래자동차공학 부전공</dd>
-      <dt>이메일</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a></dd>
-      <dt>GitHub</dt><dd><a href="{GITHUB}">github.com/ohyejun1805</a></dd>
-    </dl>
+    <figure class="o-photo">
+      <div class="ph" style="--ar: 708 / 944;"><img src="photos/r1-couv-robot.jpg" alt="Co-UV 화재 순찰 로봇 실차. TurtleBot3 구동부 위에 카메라와 센서를 얹은 노란 외피의 소형 로봇."></div>
+      <figcaption>Co-UV 화재 순찰 로봇, 2026 Advantech AIoT Innoworks 대상</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec feature" aria-labelledby="feature-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="feature-t">불꽃 영상에는 멈추지 않는 순찰 로봇</h2>
+    <p class="sec-d">Co-UV는 정해진 경로를 순찰하다 화재를 감지하면 멈추고 관제에 알립니다. 팀장으로 Jetson, ROS 2 환경, SLAM, Nav2 순찰, RGB–열화상 정합, 위험도 모델 학습과 TensorRT 배포를 맡았습니다.</p>
+    <div class="feat-b">
+      <figure>
+        <div class="pair">
+          <div><div class="ph dark" style="--ar: 640 / 382;"><img src="photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995."></div><span class="tag"><b>0.995</b>실제 라이터 불꽃</span></div>
+          <div><div class="ph dark" style="--ar: 640 / 382;"><img src="photos/r1-fire-screen.jpg" alt="태블릿 화면에 띄운 불꽃 영상. 위험도 0.000."></div><span class="tag"><b>0.000</b>태블릿 화면 속 불꽃</span></div>
+        </div>
+        <figcaption>모양은 같아도 열이 없는 불꽃은 위험도 0으로 판단<span class="src">녹화 센서 데이터를 Jetson에서 재생해 추론</span></figcaption>
+      </figure>
+      <div class="figs" style="--n: 3;">{figs}</div>
+    </div>
+    <nav class="related" aria-label="Co-UV 분야별 기록">{feat_links}</nav>
   </div>
 </section>
 
 <section class="sec" aria-labelledby="fields-t">
   <div class="wrap">
     <h2 class="sec-t" id="fields-t">분야별 대표 실험</h2>
+    <p class="sec-d">같은 프로젝트라도 분야마다 그 분야의 이야기만 따로 정리했습니다.</p>
     <ol class="fields">
           {fields}
     </ol>
   </div>
 </section>
 
-<section class="sec" aria-labelledby="matrix-t">
+<section class="sec" aria-labelledby="robots-t">
   <div class="wrap">
-    <h2 class="sec-t" id="matrix-t">프로젝트 한눈에</h2>
-    <p class="sec-d">프로젝트별로 구현한 기능과 검증 결과를 분야별로 정리했습니다.</p>
-    <div class="matrix-wrap">
-      <table class="matrix">
-        <thead><tr><th>프로젝트</th>{th}</tr></thead>
-        <tbody>
-              {matrix}
-        </tbody>
-      </table>
-    </div>
+    <h2 class="sec-t" id="robots-t">직접 다뤄 본 로봇</h2>
+    <ul class="robots">
+      {robots}
+    </ul>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="list-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="list-t">프로젝트 {len(PROJECT_ORDER)}개</h2>
+    <ol class="plist">
+        {plist}
+    </ol>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="tools-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="tools-t">사용해 본 도구</h2>
+    <dl class="cv tools">
+        {tools}
+    </dl>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="cv-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="cv-t">학력과 경험</h2>
+    <dl class="cv">
+        {exp}
+    </dl>
   </div>
 </section>
 
@@ -359,11 +433,11 @@ def home_page() -> str:
 def redirect_page(target: str) -> str:
     return f"""<!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>이동 중 · 오예준 기술 포트폴리오</title>
+<title>이동 중, 오예준 기술 포트폴리오</title>
 <meta http-equiv="refresh" content="0; url=../{target}/">
 <link rel="canonical" href="{SITE_URL}{target}/">
 <meta name="robots" content="noindex">
-</head><body><p><a href="../{target}/">로보틱스·자율주행 페이지로 이동</a></p></body></html>
+</head><body><p><a href="../{target}/">로보틱스/자율주행 페이지로 이동</a></p></body></html>
 """
 
 
@@ -391,7 +465,7 @@ def add_img_dims(html: str, out_dir: Path) -> str:
 
 def subset_fonts(text: str, dst: Path) -> None:
     from fontTools import subset
-    chars = set(text) | {chr(c) for c in range(0x20, 0x7F)} | set("·–—→↓≈≥×−ŝΔ²")
+    chars = set(text) | {chr(c) for c in range(0x20, 0x7F)} | set(", –—→↓≈≥×−ŝΔ²")
     unicodes = ",".join(f"U+{ord(c):04X}" for c in sorted(chars) if ord(c) >= 0x20)
     used = set(re.findall(r'url\("fonts/([^"]+)"\)', (SRC / "site.css").read_text(encoding="utf-8")))
     for name in sorted(used):
@@ -409,6 +483,7 @@ def main() -> None:
     (OUT / "photos").mkdir(exist_ok=True)
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     shutil.copy(SRC / "site.css", OUT / "assets" / "site.css")
+    shutil.copy(SRC / "gallery.js", OUT / "assets" / "gallery.js")
     (OUT / "assets" / "favicon.svg").write_text(FAVICON, encoding="utf-8")
 
     pages = {OUT: home_page()}

@@ -15,7 +15,7 @@
   </g>
   <g font-weight="700">
     <text x="275" y="38">피드포워드</text><text x="275" y="120">PI 제어</text>
-    <text x="570" y="120">펌프 · 노즐</text><text x="793" y="120">접착제 도포</text>
+    <text x="570" y="120">펌프, 노즐</text><text x="793" y="120">접착제 도포</text>
     <text x="570" y="207">이송 지연</text><text x="275" y="207">카메라 폭 측정</text>
     <text x="130" y="120">Σ</text><text x="426" y="120">+</text>
   </g>

@@ -1,6 +1,6 @@
 <svg class="dg" viewBox="0 0 121 36" role="img" aria-labelledby="{id}">
             <title id="{id}">클래스 정의 수정. 기존 dirt는 IoU 0.06이었고 실제 dirt의 44%가 gravel로 오분류되었다. gravel에는 목표 돌길과 다른 다져진 흙길이 포함되어 있어 dirt로 통합했고, 목표 돌길은 rocky_road로 별도 정의했다.</title>
-            <text class="t-zone" x="0" y="3.8">기존 정의 · 2차 학습</text>
+            <text class="t-zone" x="0" y="3.8">기존 정의, 2차 학습</text>
             <text class="t-zone" x="121" y="3.8" text-anchor="end">수정 정의</text>
             <path class="line main" d="M30,11 H98"/>
             <path class="line" d="M30,22 H50 L61,11"/>
