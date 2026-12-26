@@ -1,0 +1,17 @@
+<svg class="dg" viewBox="0 0 251 27" role="img" aria-labelledby="{id}">
+          <title id="{id}">ROVER-X 처리 구조. 수행한 단계: RGB-D와 바퀴 로그를 시간 정렬하고, RGB-D 시각 오도메트리로 이동량을 구해 바퀴 이동량과 비교한 프록시 슬립 라벨을 만들고, 앞 지형 영상을 나중의 바퀴 접촉 시점과 연결해 ResNet18 회귀로 슬립을 예측한다. 설계 단계: 예측 슬립으로 바퀴 속도를 보정하고, 적응형 ESKF가 IMU, VO, 바퀴 측정의 신뢰도를 조정한다.</title>
+          <path class="zone" d="M4,6.4 V4.8 H186 V6.4"/><text class="t-zone" x="4" y="3.3">파일럿 수행</text>
+          <path class="zone" d="M196,6.4 V4.8 H247 V6.4"/><text class="t-zone" x="247" y="3.3" text-anchor="end">설계</text>
+          <path class="line main" d="M6,14 H186"/>
+          <path class="line" d="M186,14 H245"/>
+          <path class="term" d="M6,11.8 v4.4"/>
+          <use href="#st-n" x="42" y="14"/><use href="#st-n" x="78" y="14"/><use href="#st-n" x="114" y="14"/><use href="#st-n" x="150" y="14"/><use href="#st-n" x="186" y="14"/><use href="#st-n" x="216" y="14"/><use href="#st-n" x="245" y="14"/>
+          <text class="t-name" x="3.5" y="11.4">RGB-D · 바퀴 로그</text><text class="t-sub" x="3.5" y="19.6">8회 주행</text>
+          <text class="t-name" x="42" y="11.4" text-anchor="middle">시간 정렬</text><text class="t-sub" x="42" y="19.6" text-anchor="middle">바퀴–카메라 −40~−60 ms</text><text class="t-sub" x="42" y="23.2" text-anchor="middle">주행별 상관 0.84–0.97</text>
+          <text class="t-name" x="78" y="11.4" text-anchor="middle">RGB-D VO</text><text class="t-sub" x="78" y="19.6" text-anchor="middle">ORB · PnP RANSAC</text><text class="t-sub" x="78" y="23.2" text-anchor="middle">품질 게이트</text>
+          <text class="t-name" x="114" y="11.4" text-anchor="middle">프록시 슬립 라벨</text><text class="t-sub" x="114" y="19.6" text-anchor="middle">s ≈ 1 − Δd(VO) / Δd(바퀴)</text>
+          <text class="t-name" x="150" y="11.4" text-anchor="middle">앞 지형 연결</text><text class="t-sub" x="150" y="19.6" text-anchor="middle">D = 0.5–2.0 m 앞</text><text class="t-sub" x="150" y="23.2" text-anchor="middle">1 m에서 3.7초 선행</text>
+          <text class="t-name" x="186" y="11.4" text-anchor="middle">ResNet18 회귀</text><text class="t-sub" x="186" y="19.6" text-anchor="middle">슬립 예측 ŝ</text>
+          <text class="t-name" x="216" y="11.4" text-anchor="middle">바퀴 속도 보정</text><text class="t-sub" x="216" y="19.6" text-anchor="middle">v · (1 − ŝ)</text>
+          <text class="t-name" x="249" y="11.4" text-anchor="end">적응형 ESKF</text><text class="t-sub" x="249" y="19.6" text-anchor="end">IMU · VO · 바퀴</text><text class="t-sub" x="249" y="23.2" text-anchor="end">신뢰도 조정</text>
+        </svg>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오예준 기술 포트폴리오</title>
-<meta name="description" content="인하대학교 전기전자공학과 오예준의 로보틱스·자율주행·AI 프로젝트 포트폴리오.">
+<meta name="description" content="인하대학교 전기전자공학과 오예준. Vision, 로보틱스·자율주행, ML·AI 분야별 프로젝트 포트폴리오.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#1B2F55">
 <link rel="canonical" href="https://ohyejun1805.github.io/">
@@ -22,654 +22,102 @@
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
 </svg>
-
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="./"><b>오예준</b><span>기술 포트폴리오</span></a>
     <nav aria-label="분야">
       <ul class="nav">
-        <li><a href="./" aria-current="page">전체</a></li>
-        <li><a href="robotics/">로보틱스</a></li>
-        <li><a href="driving/">자율주행</a></li>
-        <li><a href="ai/">AI</a></li>
+        <li><a href="./" aria-current="page">홈</a></li>
+        <li><a href="vision/">Vision</a></li>
+        <li><a href="robotics/"><span class="nl-l">로보틱스·자율주행</span><span class="nl-s">로봇·주행</span></a></li>
+        <li><a href="ai/">ML·AI</a></li>
       </ul>
     </nav>
   </div>
 </header>
 
 <main id="main">
-<section class="hero" aria-labelledby="thesis">
+<section class="hero home" aria-labelledby="thesis">
   <div class="wrap">
     <div class="hero-h">
       <div class="cl" aria-hidden="true">0</div>
-      <h1 id="thesis">실제 로봇에서 데이터를 모으고,<br>실험으로 기능을 개선합니다.</h1>
+      <div>
+        <h1 id="thesis">실제 로봇에서 데이터를 모으고,<br>실험으로 기능을 개선합니다.</h1>
+        <p class="intro">인하대학교 전기전자공학과 3학년, 미래자동차공학을 부전공하는 오예준입니다. 화재 순찰 로봇, 4륜 독립조향 플랫폼, 모래 지형 로버, 캠퍼스 배송 로봇을 팀으로 만들며 카메라 인식, 로봇 주행, 모델 학습을 맡아 왔습니다. 관심 분야별로 한 일을 나눠 정리했습니다.</p>
+      </div>
     </div>
-    <div class="hero-b">
-      <div>
-        <dl class="who">
-          <dt>성명</dt><dd class="name">오예준</dd>
-          <dt>소속</dt><dd>인하대학교 전기전자공학과 3학년 2학기 · 미래자동차공학 부전공</dd>
-          <dt>분야</dt><dd>로보틱스 · 자율주행 · AI</dd>
-          <dt>이메일</dt><dd><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></dd>
-          <dt>GitHub</dt><dd><a href="https://github.com/ohyejun1805">github.com/ohyejun1805</a></dd>
-        </dl>
-        <section>
-          <h2 class="sh h-row">분야별로 보기 <span>프로젝트</span></h2>
-          <ol class="toc">
-            <li><a href="robotics/"><span class="no">1</span><span class="t">로보틱스<small>Co-UV 화재 순찰 로봇 · ALM 4륜 독립조향 · UAV–UGV 3D 지도 정합 · ROVER-X 슬립 예측</small></span><span class="go" aria-hidden="true">→</span></a></li>
-            <li><a href="driving/"><span class="no">2</span><span class="t">자율주행<small>캠퍼스 자율 배송 로봇 · 기가차 자율주행 동아리 · ALM 4륜 독립조향 · 학부연구생 · 영상 인식</small></span><span class="go" aria-hidden="true">→</span></a></li>
-            <li><a href="ai/"><span class="no">3</span><span class="t">AI<small>Co-UV 화재 순찰 로봇 · ROVER-X 슬립 예측 · 캠퍼스 자율 배송 로봇 · 기가차 자율주행 동아리 · 학부연구생 · 영상 인식 · VLA 로봇 연구동향 분석</small></span><span class="go" aria-hidden="true">→</span></a></li>
-          </ol>
-        </section>
-      </div>
-      <div>
-        <section>
-          <h2 class="sh h-row">목차 <span>장</span></h2>
-          <ol class="toc">
-            <li><a href="#couv"><span class="no">1</span><span class="t">Co-UV 화재 순찰 로봇<small>ROS 2 통합 · 멀티모달 위험도 모델 · Jetson 추론</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-            <li><a href="#roverx"><span class="no">2</span><span class="t">ROVER-X 슬립 예측<small>필드 데이터 · 자동 라벨 · 학습 · 기준선 평가</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-            <li><a href="#campus"><span class="no">3</span><span class="t">캠퍼스 자율 배송 로봇<small>주행 가능 영역 분할 미세조정 · Costmap 융합</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-            <li><a href="#alm"><span class="no">4</span><span class="t">ALM 4륜 독립조향<small>자율주행 팀장 · FAST-LIO2 · ROS 2–MCU 통신</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-            <li><a href="#uavugv"><span class="no">5</span><span class="t">UAV–UGV 3D 지도 정합<small>RTAB-Map · FFT 전역 탐색 · ICP</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-            <li><a href="#gigacha"><span class="no">6</span><span class="t">기가차 자율주행 동아리<small>MORAI 인지 모델 실패 원인 분석 · 실차 디버깅</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-            <li><a href="#lab"><span class="no">7</span><span class="t">학부연구생 · 영상 인식<small>지형 분할 오분류 분석 · PX4 · OpenVINS</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-            <li><a href="#vla"><span class="no">8</span><span class="t">VLA 로봇 연구동향 분석<small>SciVal 488편 · 모방학습·World Model 흐름</small></span><span class="go" aria-hidden="true">↓</span></a></li>
-          </ol>
-        </section>
-        <section>
-          <h2 class="sh">기술 기반</h2>
-          <dl class="stack">
-            <dt>로봇</dt><dd>ROS 2 · Nav2 · TurtleBot3</dd>
-            <dt>지도·측위</dt><dd>FAST-LIO2 · RTAB-Map · ICP</dd>
-            <dt>학습·배포</dt><dd>PyTorch · ONNX · TensorRT</dd>
-            <dt>시뮬레이션</dt><dd>Gazebo · MORAI</dd>
-            <dt>센서</dt><dd>RGB-D · 열화상 · LiDAR · IMU</dd>
-            <dt>개발 환경</dt><dd>Ubuntu · Jetson · Python · C++</dd>
-          </dl>
-        </section>
-      </div>
+    <dl class="who who-row">
+      <dt>소속</dt><dd>인하대학교 전기전자공학과 3학년 2학기 · 미래자동차공학 부전공</dd>
+      <dt>이메일</dt><dd><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></dd>
+      <dt>GitHub</dt><dd><a href="https://github.com/ohyejun1805">github.com/ohyejun1805</a></dd>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="robots-t">
+  <div class="wrap">
+    <h2 class="sec-t" id="robots-t">다뤄 본 로봇</h2>
+    <div class="strip">
+      <figure><a href="robotics/#couv"><div class="ph" style="--ar: 4 / 5; --pos: 50% 50%;"><img src="photos/r1-couv-robot.jpg" alt="Co-UV 화재 순찰 로봇" width="708" height="944" loading="lazy" decoding="async"></div></a><figcaption>Co-UV 화재 순찰 로봇<span class="src">TurtleBot3 · Jetson · 열화상</span></figcaption></figure>
+      <figure><a href="robotics/#alm"><div class="ph" style="--ar: 4 / 5; --pos: 50% 40%;"><img src="photos/p2-alm-robot.jpg" alt="ALM 4륜 독립조향" width="1035" height="979" loading="lazy" decoding="async"></div></a><figcaption>ALM 4륜 독립조향<span class="src">Livox MID-360 · Nav2 · STM32</span></figcaption></figure>
+      <figure><a href="robotics/#roverx"><div class="ph" style="--ar: 4 / 5; --pos: 50% 65%;"><img src="photos/r2-rover-day.jpg" alt="ROVER-X 모래 지형 로버" width="700" height="871" loading="lazy" decoding="async"></div></a><figcaption>ROVER-X 모래 지형 로버<span class="src">Leo Rover · RGB-D · ESKF</span></figcaption></figure>
+      <figure><a href="robotics/#gigacha"><div class="ph" style="--ar: 4 / 5; --pos: 50% 80%;"><img src="photos/p5-hlmando-car.jpg" alt="HL만도 1/5 스케일카" width="1100" height="1467" loading="lazy" decoding="async"></div></a><figcaption>HL만도 1/5 스케일카<span class="src">기가차 자율주행 동아리</span></figcaption></figure>
     </div>
   </div>
 </section>
 
-<article class="ch" id="couv" aria-labelledby="couv-t">
+<section class="sec" aria-labelledby="fields-t">
   <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">1</div>
-      <div class="ttl">
-        <h2 id="couv-t"><span class="sr">1 </span>Co-UV 화재 순찰 로봇</h2>
-        <p class="meta">인하이브 기업수요형 → 2026 Advantech AIoT Innoworks · 2026.06–12</p>
-      </div>
-      <p class="award">Advantech AIoT 대상 · 에어로텍 트랙 금상 <span>· 팀 성과</span></p>
-    </header>
-    <p class="lead">RGB·열화상·CO를 하나의 위험도로 판단하는 엣지 AI 순찰 로봇</p>
-
-    <div class="ch-body">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">1.1</span>담당 역할</h3>
-          <p>인하이브 단계에서는 팀장으로 Jetson·ROS 2 환경, 센서 캘리브레이션, SLAM·Nav2 순찰, RGB–열화상 정합을 맡았고, AIoT 단계에서는 위험도 모델 학습, TensorRT 배포, IoT 연동을 맡았습니다.</p>
-        </section>
-        <section class="blk">
-          <h3><span class="no">1.2</span>핵심 구현</h3>
-          <ol class="keys">
-            <li><span>Depth로 RGB 격자를 3D로 복원해 열화상에 투영, 주행 중에도 정합</span></li>
-            <li><span>실제 순찰 rosbag에 가상 화원·오탐 장면을 합성해 단계형 R로 학습</span></li>
-            <li><span>Gazebo에서 화재 감지 → 관제 알림과 오탐 사례를 검증한 뒤 실차 시험</span></li>
-          </ol>
-        </section>
-        <figure class="blk">
-          <div class="pair">
-            <div>
-              <div class="ph dark" style="--ar: 640 / 382;"><img src="photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995로 판단." width="640" height="382" loading="lazy" decoding="async"></div>
-              <span class="tag"><b>R 0.995</b>실제 라이터 불꽃</span>
-            </div>
-            <div>
-              <div class="ph dark" style="--ar: 640 / 382;"><img src="photos/r1-fire-screen.jpg" alt="태블릿 화면에 띄운 불꽃 영상을 비춘 카메라 화면. 위험도 0.000으로 판단." width="640" height="382" loading="lazy" decoding="async"></div>
-              <span class="tag"><b>R 0.000</b>태블릿 화면 속 불꽃</span>
-            </div>
-          </div>
-          <figcaption><span class="no">그림 1.3</span>같은 불꽃 외형, 다른 판단<span class="src">녹화 센서 데이터를 Jetson에서 재생해 추론 · 출처: Co-UV 판넬</span></figcaption>
-        </figure>
-      </div>
-
-      <div class="ch-md">
-        <figure>
-          <div class="ph" style="--ar: 4 / 5; --pos: 50% 50%;"><img src="photos/r1-couv-robot.jpg" alt="Co-UV 순찰 로봇 실차. TurtleBot3 구동부 위에 카메라와 센서를 얹은 흰 외피의 소형 로봇." width="708" height="944" loading="lazy" decoding="async"></div>
-          <figcaption><span class="no">그림 1.1</span>Co-UV 순찰 로봇 실차<span class="src">TurtleBot3 Burger 구동부 · MIC-711ON(<span class="nw">Jetson Orin Nano</span>) · 자체 설계 외피</span></figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <figure class="full">
-      <div class="scroll" tabindex="0" role="region" aria-label="그림 1.2 도식" style="--dg-min: 40rem;">
-        <svg class="dg" viewBox="0 0 187 37" role="img" aria-labelledby="couv-f2">
-          <title id="couv-f2">위험도 추정 네트워크 구조. RGB는 MobileNetV3-Small, 열화상은 열화상 인코더를 거쳐 Depth와 TF로 만든 14×14 정합 격자에서 만난다. 공간 융합 단계에서 CO 특징이 더해지고, GRU가 최근 10프레임을 묶어 0에서 1 사이의 위험도 R을 낸다. R이 0.90 이상으로 3프레임 이어지면 순찰을 멈춘다.</title>
-          <path class="line" d="M4,7 H64 L76,19"/>
-          <path class="line" d="M4,19 H76"/>
-          <path class="line" d="M4,31 H110 L122,19"/>
-          <path class="line main" d="M76,19 H184"/>
-          <path class="term" d="M4,4.8 v4.4"/><path class="term" d="M4,16.8 v4.4"/><path class="term" d="M4,28.8 v4.4"/>
-          <use href="#st-n" x="44" y="7"/><use href="#st-n" x="44" y="19"/><use href="#st-n" x="44" y="31"/>
-          <use href="#st-n" x="84" y="19"/><use href="#st-n" x="122" y="19"/><use href="#st-n" x="146" y="19"/><use href="#st-n" x="168" y="19"/>
-          <path class="term" d="M184,16.8 v4.4"/>
-          <text class="t-name" x="6.6" y="5.6">RGB</text><text class="t-sub" x="6.6" y="11.6">320×240 · 10프레임</text>
-          <text class="t-name" x="6.6" y="17.6">열화상</text><text class="t-sub" x="6.6" y="23.6">32×24 원시 온도</text>
-          <text class="t-name" x="6.6" y="29.6">CO</text><text class="t-sub" x="6.6" y="35.6">최근 10초 이력</text>
-          <text class="t-code" x="44" y="4.4" text-anchor="middle">MobileNetV3-Small</text>
-          <text class="t-sub" x="44" y="16.4" text-anchor="middle">열화상 인코더</text>
-          <text class="t-sub" x="44" y="28.4" text-anchor="middle">1D conv</text>
-          <text class="t-name" x="79" y="11.6">정합 격자</text><text class="t-sub" x="79" y="15.6">14×14 · Depth·TF</text>
-          <text class="t-name" x="122" y="11.6" text-anchor="middle">공간 융합</text><text class="t-sub" x="122" y="15.6" text-anchor="middle">attention · + CO</text>
-          <text class="t-name" x="146" y="11.6" text-anchor="middle">GRU</text><text class="t-sub" x="146" y="15.6" text-anchor="middle">10프레임 ≈ 2초</text>
-          <text class="t-name" x="168" y="11.6" text-anchor="middle">위험도 R</text><text class="t-sub" x="168" y="15.6" text-anchor="middle">0–1 연속 점수</text>
-          <text class="t-name" x="186" y="25.4" text-anchor="end">순찰 정지</text><text class="t-sub" x="186" y="29.2" text-anchor="end">R ≥ 0.90 · 3프레임</text>
-        </svg>
-      </div>
-      <p class="swipe">옆으로 밀어 전체 보기</p>
-      <figcaption><span class="no">그림 1.2</span>멀티모달 위험도 추정 구조<span class="src">출처: Co-UV 판넬·최종 발표자료를 재구성</span></figcaption>
-    </figure>
-
-    <div class="figs full" style="--n: 3;">
-      <div><b>1.03<small>M</small></b><span>모델 파라미터</span></div>
-      <div><b>33<small>ms</small></b><span>Jetson 추론 중앙값</span></div>
-      <div><b>9/9</b><span>waypoint 순찰 후 출발점 복귀</span></div>
-    </div>
-
-    <aside class="link"><h3>정리</h3><p>ROS 2 로봇의 센서·주행·관제를 통합하고, 시뮬레이션 검증부터 학습 모델의 실차 추론 시험까지 이어 본 경험.</p></aside>
+    <h2 class="sec-t" id="fields-t">관심 분야</h2>
+    <ol class="fields">
+          <li><a href="vision/">
+            <span class="no">1</span>
+            <span class="f-name">Vision</span>
+            <span class="f-desc">카메라 영상에서 주행 가능 영역·장애물·지형을 판단하는 인식 문제<small>분할 · 검출 · RGB–열화상 정합 · 시각 오도메트리 · 점군 정합</small><em>시뮬레이션 장애물 검출 개선 · 캠퍼스 노면 주행 가능 영역 분할 · 지형 분할 오분류 분석 · RGB–열화상 정합과 화재 판별</em></span>
+            <span class="go" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="robotics/">
+            <span class="no">2</span>
+            <span class="f-name">로보틱스·자율주행</span>
+            <span class="f-desc">지도·측위, 경로계획, 제어기 통신까지 로봇이 실제로 움직이게 하는 시스템<small>ROS 2 · Nav2 · FAST-LIO2 · RTAB-Map · ESKF · UART</small><em>ALM 4륜 독립조향 실내 자율주행 · Co-UV 화재 순찰 로봇 · ROVER-X 모래 지형 측위 · 배송 로봇 Costmap 융합</em></span>
+            <span class="go" aria-hidden="true">→</span>
+          </a></li>
+          <li><a href="ai/">
+            <span class="no">3</span>
+            <span class="f-name">ML·AI</span>
+            <span class="f-desc">로봇 데이터로 데이터셋을 만들고 학습·평가·엣지 배포까지 잇는 모델 개발<small>PyTorch · 데이터셋·라벨 · 평가 설계 · ONNX · TensorRT</small><em>멀티모달 화재 위험도 모델 · 사람 손 없이 만든 슬립 라벨 · 검출 모델 데이터 보강과 평가 설계 · 분할 모델 미세조정과 엣지 가속</em></span>
+            <span class="go" aria-hidden="true">→</span>
+          </a></li>
+    </ol>
   </div>
-</article>
+</section>
 
-
-<article class="ch" id="roverx" aria-labelledby="roverx-t">
+<section class="sec" aria-labelledby="matrix-t">
   <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">2</div>
-      <div class="ttl">
-        <h2 id="roverx-t"><span class="sr">2 </span>ROVER-X 슬립 예측</h2>
-        <p class="meta">캡스톤디자인 · 6인 팀 · 2026-2 · Leo Rover</p>
-      </div>
-    </header>
-    <p class="lead">바퀴가 닿기 전에 앞 지형을 보고 슬립을 예측해, 센서 신뢰도를 조정하는 구조</p>
-
-    <div class="ch-body">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">2.1</span>문제와 역할</h3>
-          <p>모래처럼 변형되는 지형에서는 바퀴가 돈 만큼 차체가 움직이지 않아, 바퀴 오도메트리가 이동 거리를 부풀립니다.</p>
-          <p>필드 주행과 데이터 수집, 시간 동기화와 VO 기반 슬립 라벨 생성, ResNet18 학습·평가, Gazebo 시뮬레이션과 적응형 ESKF 설계를 맡았습니다.</p>
-        </section>
-        <section class="blk">
-          <h3><span class="no">2.2</span>평가 설계</h3>
-          <ol class="keys">
-            <li><span>인접 프레임이 섞이지 않게 주행 단위로 나눠 평가하고, 3개 시드 평균을 상수 예측 기준선과 비교</span></li>
-            <li><span>파일럿 예측기는 아직 기준선을 넘지 못해, 독립 변위 기준과 라벨 개선을 다음 실험으로 설정</span></li>
-          </ol>
-        </section>
-      </div>
-
-      <div class="ch-md">
-        <figure>
-          <div class="tri">
-            <div><div class="ph" style="--pos: 50% 70%;"><img src="photos/r2-rover-day.jpg" alt="주간 모래 지형을 달리는 Leo Rover." width="700" height="871" loading="lazy" decoding="async"></div><span class="tag">주간</span></div>
-            <div><div class="ph" style="--pos: 50% 60%;"><img src="photos/r2-rover-dusk.jpg" alt="해 질 무렵 저조도 조건의 모래 지형 주행." width="700" height="871" loading="lazy" decoding="async"></div><span class="tag">저조도</span></div>
-            <div><div class="ph" style="--pos: 50% 55%;"><img src="photos/r2-rover-sand.jpg" alt="바퀴 자국이 남은 모래 위의 로버." width="700" height="871" loading="lazy" decoding="async"></div><span class="tag">바퀴 자국이 남은 모래</span></div>
-          </div>
-          <figcaption><span class="no">그림 2.1</span>모래 지형 필드 주행<span class="src">출처: ROVER-X 포스터</span></figcaption>
-        </figure>
-      </div>
+    <h2 class="sec-t" id="matrix-t">프로젝트 한눈에</h2>
+    <p class="sec-d">같은 프로젝트도 분야마다 다른 부분을 다룹니다. 칸을 누르면 해당 분야 페이지의 설명으로 이동합니다.</p>
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <thead><tr><th>프로젝트</th><th><a href="vision/">Vision</a></th><th><a href="robotics/">로보틱스·자율주행</a></th><th><a href="ai/">ML·AI</a></th></tr></thead>
+        <tbody>
+              <tr><td class="k">Co-UV 화재 순찰 로봇<small>인하이브 → 2026 Advantech AIoT Innoworks · 2026.06–12</small></td><td data-label="Vision"><a href="vision/#couv">RGB–열화상 정합과 화재 판별</a></td><td data-label="로보틱스·자율주행"><a href="robotics/#couv">Co-UV 화재 순찰 로봇</a></td><td data-label="ML·AI"><a href="ai/#couv">멀티모달 화재 위험도 모델</a></td></tr>
+              <tr><td class="k">ROVER-X 모래 지형 로버<small>캡스톤디자인 · 6인 팀 · 2026-2</small></td><td data-label="Vision"><a href="vision/#roverx">모래 위 RGB-D 시각 오도메트리</a></td><td data-label="로보틱스·자율주행"><a href="robotics/#roverx">ROVER-X 모래 지형 측위</a></td><td data-label="ML·AI"><a href="ai/#roverx">사람 손 없이 만든 슬립 라벨</a></td></tr>
+              <tr><td class="k">캠퍼스 자율 배송 로봇<small>한이음 드림업 · 기가차 · 5인 팀 · 2026.04–10</small></td><td data-label="Vision"><a href="vision/#campus">캠퍼스 노면 주행 가능 영역 분할</a></td><td data-label="로보틱스·자율주행"><a href="robotics/#campus">배송 로봇 Costmap 융합</a></td><td data-label="ML·AI"><a href="ai/#campus">분할 모델 미세조정과 엣지 가속</a></td></tr>
+              <tr><td class="k">ALM 4륜 독립조향<small>자율주행 팀장 · 2026.06–08</small></td><td class="none" data-label="Vision">—</td><td data-label="로보틱스·자율주행"><a href="robotics/#alm">ALM 4륜 독립조향 실내 자율주행</a></td><td class="none" data-label="ML·AI">—</td></tr>
+              <tr><td class="k">UAV–UGV 3D 지도 정합<small>알파프로젝트(VIP) · 4인 팀 · 2026-2</small></td><td data-label="Vision"><a href="vision/#uavugv">시점이 다른 3D 점군 정합</a></td><td data-label="로보틱스·자율주행"><a href="robotics/#uavugv">드론–지상 로봇 지도 통합</a></td><td class="none" data-label="ML·AI">—</td></tr>
+              <tr><td class="k">기가차 자율주행 동아리<small>HL만도 1/5 스케일카 · KATRI 경진대회 · 2026</small></td><td data-label="Vision"><a href="vision/#gigacha">시뮬레이션 장애물 검출 개선</a></td><td data-label="로보틱스·자율주행"><a href="robotics/#gigacha">HL만도 1/5 스케일카 실차 디버깅</a></td><td data-label="ML·AI"><a href="ai/#gigacha">검출 모델 데이터 보강과 평가 설계</a></td></tr>
+              <tr><td class="k">학부연구생<small>지형 분할 · PX4·ROS2 · OpenVINS</small></td><td data-label="Vision"><a href="vision/#lab">지형 분할 오분류 분석</a></td><td data-label="로보틱스·자율주행"><a href="robotics/#lab">PX4 드론 Offboard 제어</a></td><td data-label="ML·AI"><a href="ai/#lab">지형 분할 학습과 라벨 정의 수정</a></td></tr>
+              <tr><td class="k">VLA 로봇 연구동향 분석<small>연구동향분석 포스터 · 단독 · 2026-2</small></td><td class="none" data-label="Vision">—</td><td class="none" data-label="로보틱스·자율주행">—</td><td data-label="ML·AI"><a href="ai/#vla">VLA 로봇 연구동향 분석</a></td></tr>
+        </tbody>
+      </table>
     </div>
-
-    <figure class="full">
-      <div class="scroll" tabindex="0" role="region" aria-label="그림 2.2 도식" style="--dg-min: 52rem;">
-        <svg class="dg" viewBox="0 0 251 27" role="img" aria-labelledby="roverx-f2">
-          <title id="roverx-f2">ROVER-X 처리 구조. 수행한 단계: RGB-D와 바퀴 로그를 시간 정렬하고, RGB-D 시각 오도메트리로 이동량을 구해 바퀴 이동량과 비교한 프록시 슬립 라벨을 만들고, 앞 지형 영상을 나중의 바퀴 접촉 시점과 연결해 ResNet18 회귀로 슬립을 예측한다. 설계 단계: 예측 슬립으로 바퀴 속도를 보정하고, 적응형 ESKF가 IMU, VO, 바퀴 측정의 신뢰도를 조정한다.</title>
-          <path class="zone" d="M4,6.4 V4.8 H186 V6.4"/><text class="t-zone" x="4" y="3.3">파일럿 수행</text>
-          <path class="zone" d="M196,6.4 V4.8 H247 V6.4"/><text class="t-zone" x="247" y="3.3" text-anchor="end">설계</text>
-          <path class="line main" d="M6,14 H186"/>
-          <path class="line" d="M186,14 H245"/>
-          <path class="term" d="M6,11.8 v4.4"/>
-          <use href="#st-n" x="42" y="14"/><use href="#st-n" x="78" y="14"/><use href="#st-n" x="114" y="14"/><use href="#st-n" x="150" y="14"/><use href="#st-n" x="186" y="14"/><use href="#st-n" x="216" y="14"/><use href="#st-n" x="245" y="14"/>
-          <text class="t-name" x="3.5" y="11.4">RGB-D · 바퀴 로그</text><text class="t-sub" x="3.5" y="19.6">8회 주행</text>
-          <text class="t-name" x="42" y="11.4" text-anchor="middle">시간 정렬</text><text class="t-sub" x="42" y="19.6" text-anchor="middle">바퀴–카메라 −40~−60 ms</text><text class="t-sub" x="42" y="23.2" text-anchor="middle">주행별 상관 0.84–0.97</text>
-          <text class="t-name" x="78" y="11.4" text-anchor="middle">RGB-D VO</text><text class="t-sub" x="78" y="19.6" text-anchor="middle">ORB · PnP RANSAC</text><text class="t-sub" x="78" y="23.2" text-anchor="middle">품질 게이트</text>
-          <text class="t-name" x="114" y="11.4" text-anchor="middle">프록시 슬립 라벨</text><text class="t-sub" x="114" y="19.6" text-anchor="middle">s ≈ 1 − Δd(VO) / Δd(바퀴)</text>
-          <text class="t-name" x="150" y="11.4" text-anchor="middle">앞 지형 연결</text><text class="t-sub" x="150" y="19.6" text-anchor="middle">D = 0.5–2.0 m 앞</text><text class="t-sub" x="150" y="23.2" text-anchor="middle">1 m에서 3.7초 선행</text>
-          <text class="t-name" x="186" y="11.4" text-anchor="middle">ResNet18 회귀</text><text class="t-sub" x="186" y="19.6" text-anchor="middle">슬립 예측 ŝ</text>
-          <text class="t-name" x="216" y="11.4" text-anchor="middle">바퀴 속도 보정</text><text class="t-sub" x="216" y="19.6" text-anchor="middle">v · (1 − ŝ)</text>
-          <text class="t-name" x="249" y="11.4" text-anchor="end">적응형 ESKF</text><text class="t-sub" x="249" y="19.6" text-anchor="end">IMU · VO · 바퀴</text><text class="t-sub" x="249" y="23.2" text-anchor="end">신뢰도 조정</text>
-        </svg>
-      </div>
-      <p class="swipe">옆으로 밀어 전체 보기</p>
-      <figcaption><span class="no">그림 2.2</span>데이터 수집부터 슬립 예측까지의 처리 구조</figcaption>
-    </figure>
-
-    <div class="figs full">
-      <div><b>13,226</b><span>RGB-D 프레임<br>8회 필드 주행</span></div>
-      <div><b>99.4<small>%</small></b><span>시각 추적 성공<br>품질 통과 97.3%</span></div>
-      <div><b>7,342</b><span>수작업 없이 만든<br>슬립 라벨</span></div>
-      <div><b>59.0<small>%</small></b><span>고슬립 주행의 바퀴 거리 과대<br>바퀴 9.2 m · VO 5.8 m</span></div>
-    </div>
-
-    <aside class="link"><h3>정리</h3><p>실주행 데이터를 수집·라벨링해 학습하고, 기준선 비교로 실패 원인을 짚어 다음 실험을 정한 경험.</p></aside>
   </div>
-</article>
-
-
-<article class="ch" id="campus" aria-labelledby="campus-t">
-  <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">3</div>
-      <div class="ttl">
-        <h2 id="campus-t"><span class="sr">3 </span>캠퍼스 자율 배송 로봇</h2>
-        <p class="meta">기가차 자율주행 동아리 · 한이음 드림업 · 5인 팀 · 2026.04–10</p>
-      </div>
-    </header>
-    <p class="lead">RGB-D 카메라 하나로 캠퍼스 보행로의 주행 가능 영역을 판단하는 1/5 스케일 배송 로봇</p>
-
-    <div class="ch-body">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">3.1</span>문제와 역할</h3>
-          <p>고가 3D LiDAR 없이 카메라 하나로 보도블록·연석·잔디가 섞인 캠퍼스 노면을 판단해야 했습니다.</p>
-          <p>Free Path 데이터셋 구축, YOLOv8n-seg 분할 모델 미세조정·검증, 분할 결과의 Costmap 융합을 맡았습니다.</p>
-        </section>
-        <section class="blk">
-          <h3><span class="no">3.2</span>핵심 구현</h3>
-          <ol class="keys">
-            <li><span>주행 rosbag 300장에서 유사 프레임 110여 장을 빼고 반전·밝기·노출·블러로 증강해 476장 구성</span></li>
-            <li><span>캠퍼스 노면의 주행 가능 영역을 픽셀 단위로 나누도록 <span class="nw">YOLOv8n-seg</span> 미세조정</span></li>
-            <li><span>20 cm SRE 격자에 분할 결과를 합쳐 Free Path 셀은 비용 ×0.6, 장애물 셀은 max로 상향</span></li>
-          </ol>
-        </section>
-      </div>
-
-      <div class="ch-md">
-        <div class="pair" style="grid-template-columns: 228fr 529fr; align-items: end;">
-          <figure>
-            <div class="ph" style="--ar: 228 / 305;"><img src="photos/r4-delivery-car.jpg" alt="RealSense 카메라와 적재함을 단 1/5 스케일 배송 로봇." width="228" height="305" loading="lazy" decoding="async"></div>
-            <figcaption><span class="no">그림 3.1</span>1/5 스케일 배송 로봇<span class="src">RealSense D455 · 스마트 적재함</span></figcaption>
-          </figure>
-          <figure>
-            <div class="ph dark" style="--ar: 529 / 305;"><img src="photos/r4-freepath.jpg" alt="캠퍼스 보행로 영상 위에 주행 가능 영역을 분홍색으로 칠한 분할 결과." width="529" height="305" loading="lazy" decoding="async"></div>
-            <figcaption><span class="no">그림 3.2</span>Free Path 분할 결과<span class="src">분홍: 주행 가능 영역 · 출처: 결과보고서</span></figcaption>
-          </figure>
-        </div>
-        <figure>
-          <div class="ph dark" style="--ar: 1196 / 560;"><img src="photos/r4-costmap-path.jpg" alt="왼쪽은 전방 카메라 영상, 오른쪽은 0에서 100 사이 값의 Costmap 위에 파란 선으로 그린 지역 경로." width="1196" height="560" loading="lazy" decoding="async"></div>
-          <figcaption><span class="no">그림 3.3</span>융합 Costmap과 지역 경로<span class="src">왼쪽: 전방 영상 · 오른쪽: 0–100 Costmap 위 지역 경로(파란 선) · 출처: 결과보고서</span></figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <figure class="full">
-      <div class="scroll" tabindex="0" role="region" aria-label="그림 3.4 도식" style="--dg-min: 40rem;">
-        <svg class="dg" viewBox="0 0 187 37" role="img" aria-labelledby="campus-f4">
-          <title id="campus-f4">주행 가능도 산출 구조. 캠퍼스 주행 rosbag에서 만든 Free Path 데이터셋으로 YOLOv8n-seg를 미세조정하고, 분할 결과를 Depth 기반 SRE 격자 비용과 융합해 25×20 셀, 0에서 100 사이의 주행 가능도 Costmap을 만든다. 이 Costmap이 지역 경로계획의 입력이 된다.</title>
-          <path class="line" d="M4,7 H100 L112,19"/>
-          <path class="line" d="M4,31 H100 L112,19"/>
-          <path class="line main" d="M112,19 H184"/>
-          <path class="term" d="M4,4.8 v4.4"/><path class="term" d="M4,28.8 v4.4"/>
-          <use href="#st-n" x="44" y="7"/><use href="#st-n" x="80" y="7"/><use href="#st-n" x="62" y="31"/>
-          <use href="#st-n" x="124" y="19"/><use href="#st-n" x="154" y="19"/>
-          <path class="term" d="M184,16.8 v4.4"/>
-          <text class="t-name" x="6.6" y="5.6">rosbag</text><text class="t-sub" x="6.6" y="11.6">캠퍼스 실주행</text>
-          <text class="t-name" x="44" y="4.4" text-anchor="middle">정제 · 증강</text><text class="t-sub" x="44" y="11.6" text-anchor="middle">300 → 190 → 476장</text>
-          <text class="t-code" x="80" y="4.4" text-anchor="middle">YOLOv8n-seg</text><text class="t-sub" x="80" y="11.6" text-anchor="middle">Free Path 미세조정</text>
-          <text class="t-name" x="6.6" y="29.6">Depth</text><text class="t-sub" x="6.6" y="35.6">D455 점군</text>
-          <text class="t-name" x="62" y="28.4" text-anchor="middle">SRE 격자 비용</text><text class="t-sub" x="62" y="35.6" text-anchor="middle">20 cm · 팀원 설계</text>
-          <text class="t-name" x="124" y="11.6" text-anchor="middle">Costmap 융합</text><text class="t-sub" x="124" y="15.6" text-anchor="middle">Free Path ×0.6</text>
-          <text class="t-name" x="154" y="11.6" text-anchor="middle">주행 가능도</text><text class="t-sub" x="154" y="15.6" text-anchor="middle">25×20 셀 · 0–100</text>
-          <text class="t-name" x="186" y="25.4" text-anchor="end">지역 경로계획</text><text class="t-sub" x="186" y="29.2" text-anchor="end">A* · 팀원 담당</text>
-        </svg>
-      </div>
-      <p class="swipe">옆으로 밀어 전체 보기</p>
-      <figcaption><span class="no">그림 3.4</span>주행 가능도 산출 구조<span class="src">출처: 한이음 드림업 결과보고서 인지 파이프라인을 재구성</span></figcaption>
-    </figure>
-
-    <div class="figs full">
-      <div><b>476<small>장</small></b><span>Free Path 데이터<br>Train 429 · Val 29</span></div>
-      <div><b>0.612</b><span>Mask mAP@0.5<br>분할 모델 검증</span></div>
-      <div><b>25×20</b><span>Costmap 셀<br>5 m × 4 m</span></div>
-      <div><b>3.4<small>배</small></b><span>TensorRT FP16 추론 가속<br>38.5 → 11.2 ms</span></div>
-    </div>
-    <p class="note-s full" style="margin-top: 0.6rem;">TensorRT FP16 추론 시간은 Jetson AGX Orin급 환경 기준이며, 정확도 손실은 0.5% 이내입니다.</p>
-
-    <aside class="link"><h3>정리</h3><p>실주행 로그로 데이터셋을 만들어 모델을 미세조정하고, 그 출력을 로봇의 경로계획 입력으로 연결한 경험.</p></aside>
-  </div>
-</article>
-
-
-<article class="ch" id="alm" aria-labelledby="alm-t">
-  <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">4</div>
-      <div class="ttl">
-        <h2 id="alm-t"><span class="sr">4 </span>ALM 4륜 독립조향</h2>
-        <p class="meta">자율주행 팀장 · 2026.06–08</p>
-      </div>
-    </header>
-    <p class="lead">센서·연산장치·제어기를 잇는 실내 자율주행 시스템</p>
-
-    <div class="ch-body rev">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">4.1</span>개요와 역할</h3>
-          <p>GPS를 쓰기 어려운 실내에서 주행하는 4륜 독립조향 플랫폼 개발 프로젝트입니다.</p>
-          <p>자율주행 팀장으로 소프트웨어를 맡아, 회로·기구설계·제어팀과 센서 배치, 제어기 연결, 시험 조건을 협의했습니다.</p>
-        </section>
-        <section class="blk">
-          <h3><span class="no">4.2</span>핵심 구현</h3>
-          <ol class="keys">
-            <li><span>2D 지도의 한계로 <span class="nw">FAST-LIO2</span> 3D 지도(약 162만 점)를 만들고, 높이 조건으로 투영한 0.05 m 격자지도를 Nav2에 연결</span></li>
-            <li><span>점검 단계를 센서 입력 → 좌표계 → 주행 명령으로 나눠 차례로 확인</span></li>
-            <li><span>상위 명령 형식을 MCU 펌웨어 규격과 대조해 UART 규격을 수정하고 송신 체인 확인</span></li>
-          </ol>
-        </section>
-      </div>
-
-      <div class="ch-md">
-        <figure>
-          <div class="ph" style="--ar: 4 / 3; --pos: 50% 32%;"><img src="photos/p2-alm-robot.jpg" alt="ALM 4륜 독립조향 로봇. 네 바퀴가 각각 조향되는 실내 주행 플랫폼." width="1035" height="979" loading="lazy" decoding="async"></div>
-          <figcaption><span class="no">그림 4.1</span>ALM 4륜 독립조향 로봇</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <figure class="full">
-      <div class="scroll" tabindex="0" role="region" aria-label="그림 4.2 도식" style="--dg-min: 50rem;">
-        <svg class="dg" viewBox="0 0 243 43" role="img" aria-labelledby="alm-f2">
-          <title id="alm-f2">ALM 자율주행 토픽 흐름. Livox MID-360의 점군과 IMU가 UDP로 Jetson에 들어와 FAST-LIO2, 측위, Nav2를 거치고, /cmd_vel이 cmd_arbiter, command_manager, mcu_bridge를 지나 UART로 STM32에 전달된다.</title>
-          <path class="zone" d="M2,7.4 V5.8 H24 V7.4"/><text class="t-zone" x="2" y="4.3">센서</text>
-          <path class="zone" d="M38,7.4 V5.8 H213 V7.4"/><text class="t-zone" x="38" y="4.3">Jetson Orin Nano · ROS2 Humble</text>
-          <path class="zone" d="M223,7.4 V5.8 H241 V7.4"/><text class="t-zone" x="241" y="4.3" text-anchor="end">협업팀 하위 제어</text>
-          <path class="line" d="M60,19 L66,25 V31 L70,35 H96 L100,31 V25 L106,19"/>
-          <use href="#st-n" x="83" y="35"/>
-          <text class="t-sub" x="83" y="40.4" text-anchor="middle">3D 지도 → 높이 조건 투영 → 2D 점유격자</text>
-          <path class="line" d="M130,36.2 V25 L136,19"/>
-          <path class="term ink" d="M128.4,36.2 h3.2"/>
-          <text class="t-sub" x="130" y="40.4" text-anchor="middle">수동 명령</text>
-          <path class="line main" d="M10,19 H234"/>
-          <text class="t-edge" x="31" y="17.2" text-anchor="middle">UDP</text>
-          <text class="t-edge" x="125" y="17.2" text-anchor="middle">/cmd_vel</text>
-          <text class="t-edge" x="219" y="17.2" text-anchor="middle">UART</text>
-          <use href="#st-n" x="10" y="19"/><use href="#st-n" x="50" y="19"/><use href="#st-n" x="82" y="19"/><use href="#st-n" x="114" y="19"/>
-          <use href="#st-n" x="146" y="19"/><use href="#st-n" x="176" y="19"/><use href="#st-n" x="204" y="19"/><use href="#st-n" x="234" y="19"/>
-          <text class="t-name" x="6" y="25.6">Livox MID-360</text><text class="t-sub" x="6" y="28.9">3D LiDAR · 내장 IMU</text>
-          <text class="t-name" x="50" y="25.6" text-anchor="middle">FAST-LIO2</text><text class="t-sub" x="50" y="28.9" text-anchor="middle">3D 지도 생성</text>
-          <text class="t-name" x="82" y="25.6" text-anchor="middle">측위</text><text class="t-sub" x="82" y="28.9" text-anchor="middle">재측위·추적</text>
-          <text class="t-name" x="114" y="25.6" text-anchor="middle">Nav2</text><text class="t-sub" x="114" y="28.9" text-anchor="middle">Hybrid-A* · MPPI</text>
-          <text class="t-code" x="146" y="25.6" text-anchor="middle">cmd_arbiter</text><text class="t-sub" x="146" y="28.9" text-anchor="middle">자율·수동 명령 중재</text>
-          <text class="t-code" x="176" y="25.6" text-anchor="middle">command_manager</text><text class="t-sub" x="176" y="28.9" text-anchor="middle">안전 조건 적용</text>
-          <text class="t-code" x="204" y="25.6" text-anchor="middle">mcu_bridge</text><text class="t-sub" x="204" y="28.9" text-anchor="middle">MCU 통신 노드</text>
-          <text class="t-name" x="241" y="25.6" text-anchor="end">STM32</text><text class="t-sub" x="241" y="28.9" text-anchor="end">역기구학 · 모터 제어</text>
-        </svg>
-      </div>
-      <p class="swipe">옆으로 밀어 전체 보기</p>
-      <figcaption><span class="no">그림 4.2</span>ALM 자율주행 토픽 흐름<span class="src">출처: ALM 최종보고서 시스템 설계를 재구성</span></figcaption>
-    </figure>
-
-    <aside class="link"><h3>정리</h3><p>상위 ROS 2 명령부터 MCU 제어까지 통신 규격을 맞추고, 오류 구간을 단계별로 분리해 확인한 제어·통신 통합 경험.</p></aside>
-  </div>
-</article>
-
-
-<article class="ch" id="uavugv" aria-labelledby="uavugv-t">
-  <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">5</div>
-      <div class="ttl">
-        <h2 id="uavugv-t"><span class="sr">5 </span>UAV–UGV 3D 지도 정합</h2>
-        <p class="meta">알파프로젝트(VIP) · 4인 팀 · 2026-2</p>
-      </div>
-    </header>
-    <p class="lead">시점이 다른 두 로봇의 RGB-D 지도를 하나의 좌표계로 합치는 정합</p>
-
-    <div class="ch-body">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">5.1</span>문제와 역할</h3>
-          <p>위에서 본 UAV 지도는 바닥을, 옆에서 본 UGV 지도는 벽을 잘 담지만, 두 지도는 좌표계가 다르고 시점 차이로 특징점 대응도 잘 맞지 않습니다.</p>
-          <p>RGB-D 데이터 수집과 RTAB-Map 지도 생성, 정합 알고리즘 구현, 지도 융합과 결과 정리를 맡았습니다.</p>
-        </section>
-        <section class="blk">
-          <h3><span class="no">5.2</span>정합 방법</h3>
-          <ol class="keys">
-            <li><span>두 지도의 바닥 평면을 맞춰 6자유도 문제를 yaw·x·y 3자유도로 축소</span></li>
-            <li><span>yaw를 1° 단위로 돌리며 FFT 상관으로 이동 후보를 찾고, 3D 점유 점수로 최선 후보 선택</span></li>
-            <li><span>point-to-plane ICP로 정밀 보정한 뒤 UGV 점군을 UAV 좌표계에 융합</span></li>
-          </ol>
-        </section>
-      </div>
-
-      <div class="ch-md">
-        <div class="pair" style="grid-template-columns: 756fr 1300fr; align-items: start;">
-          <figure>
-            <div class="ph dark" style="--ar: 756 / 1021;"><img src="photos/r3-platforms.jpg" alt="정합 실험에 쓴 UAV 드론과 UGV 지상 로봇 플랫폼." width="756" height="1021" loading="lazy" decoding="async"></div>
-            <figcaption><span class="no">그림 5.1</span>UAV와 UGV 플랫폼<span class="src">출처: 알파프로젝트 포스터</span></figcaption>
-          </figure>
-          <div>
-            <figure>
-              <div class="ph dark" style="--ar: 2 / 1; --fit: cover; --pos: 50% 55%;"><img src="photos/r3-overlay.jpg" alt="정합 결과 겹침. 파란 점은 UAV가 본 바닥, 주황 점은 UGV가 본 벽." width="913" height="582" loading="lazy" decoding="async"></div>
-              <figcaption><span class="no">그림 5.2</span>정합 결과 겹침<span class="src">파랑: UAV가 본 바닥, 주황: UGV가 본 벽 · 출처: 알파프로젝트 포스터</span></figcaption>
-            </figure>
-            <figure style="margin-top: 1.25rem;">
-              <div class="ph dark" style="--ar: 2 / 1; --pos: 50% 50%;"><img src="photos/r3-unified.jpg" alt="UAV 좌표계로 합친 통합 3D 지도. 바닥과 벽, 가운데 책상이 함께 복원됨." width="913" height="582" loading="lazy" decoding="async"></div>
-              <figcaption><span class="no">그림 5.3</span>UAV 좌표계의 통합 3D 지도<span class="src">바닥·벽·가운데 책상을 함께 복원</span></figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <section class="full">
-      <p class="cap"><span class="no">표 5.1</span>정합 방법 비교 <span class="cap-s">· 지도 한 쌍, 특징 기반 방법은 RANSAC 10회씩</span></p>
-      <div class="scroll" tabindex="0" role="region" aria-label="표 5.1 정합 방법 비교">
-        <table class="t-cmp">
-          <thead><tr><th></th><th class="n">FPFH</th><th class="n">FPFH + 색</th><th class="n">SHOT</th><th class="n">CSHOT</th><th class="n ours">바닥 정렬 + FFT + ICP</th></tr></thead>
-          <tbody>
-            <tr><td class="k">특징 대응 수</td><td class="n">685</td><td class="n">1,255</td><td class="n">1,296</td><td class="n">1,553</td><td class="n ours">불필요</td></tr>
-            <tr><td class="k">허용 오차 내</td><td class="n">0/10</td><td class="n">0/10</td><td class="n">4/10</td><td class="n">0/10</td><td class="n ours">3/3 동일 결과</td></tr>
-            <tr><td class="k">시간</td><td class="n">12 s</td><td class="n">25 s</td><td class="n">137 s</td><td class="n">586 s</td><td class="n ours">45 s</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="swipe">옆으로 밀어 전체 보기</p>
-      <p class="note-s">허용 오차는 제안 변환 기준 0.20 m·5° 이내(독립 정답 없음). SHOT 최선 결과와 제안 결과의 차이는 1.8 mm·0.069°.</p>
-    </section>
-
-    <aside class="link"><h3>정리</h3><p>서로 다른 로봇의 센서 데이터를 하나의 좌표계로 묶어, 실제 환경을 공통 공간 표현으로 만든 경험.</p></aside>
-  </div>
-</article>
-
-
-<article class="ch" id="gigacha" aria-labelledby="gigacha-t">
-  <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">6</div>
-      <div class="ttl">
-        <h2 id="gigacha-t"><span class="sr">6 </span>기가차 자율주행 동아리</h2>
-        <p class="meta">HL만도 1/5 스케일카 · KATRI 대학생 AI·SW 모빌리티 경진대회</p>
-      </div>
-    </header>
-    <p class="lead">실차 디버깅과 시뮬레이션 인지 모델 개선</p>
-
-    <div class="ch-body">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">6.1</span>KATRI 인지 모델 개선</h3>
-          <p>약 6 m 앞의 비스듬한 상자가 검출되지 않는 원인을 분석했습니다. 학습 데이터에서 10 m 이내 물체는 23%, 오른쪽 가장자리 물체는 0.6%에 그쳤습니다.</p>
-          <p>거리·방위·회전 조합으로 데이터를 보강하고 빈 영상도 추가했습니다. 인접 프레임이 섞이지 않도록 bag 단위로 나눠 별도 평가 bag에서 비교했습니다.</p>
-        </section>
-        <section class="blk">
-          <p class="cap"><span class="no">표 6.1</span>개선 결과</p>
-          <table class="t-res">
-            <thead><tr><th>지표</th><th class="n">개선 전</th><th class="n">개선 후</th></tr></thead>
-            <tbody>
-              <tr><td class="k">0–15 m 정적 장애물 재현율</td><td class="n">58.2%</td><td class="n after">75.9%</td></tr>
-              <tr><td class="k">근거리 평가 정밀도</td><td class="n">68.2%</td><td class="n after">80.2%</td></tr>
-              <tr><td class="k">빈 영상 1,000장당 오검출</td><td class="n">217.8건</td><td class="n after">20.7건</td></tr>
-            </tbody>
-          </table>
-          <p class="note-s">외부 시뮬레이션 bag 평가 · 개선 전 ft2 best, 개선 후 ft3 last(epoch 11) · 근거리 n=6,251, 0–15 m 정적 장애물 n=4,497</p>
-        </section>
-        <section class="blk">
-          <h3><span class="no">6.2</span>HL만도 실차 문제 해결</h3>
-          <p>카메라·LiDAR 인지 기술을 학습하고 영상 수신, 토픽 발행, 좌표 변환을 점검했습니다.</p>
-          <p><span class="nw">GPS·IMU·엔코더</span> 기반 EKF 문제를 팀원과 함께 검토하고, ADC 값을 확인하며 가변저항을 조정해 바퀴 중앙값을 맞추는 작업에 참여했습니다.</p>
-        </section>
-      </div>
-
-      <div class="ch-md">
-        <figure>
-          <div class="ph dark" style="--ar: 16 / 9;"><img src="photos/p5-morai-detection.jpg" alt="MORAI 시뮬레이터 화면 위에 장애물 검출 상자를 그린 결과." width="922" height="521" loading="lazy" decoding="async"></div>
-          <figcaption><span class="no">그림 6.1</span>MORAI 시뮬레이션 장애물 검출 화면</figcaption>
-        </figure>
-        <figure>
-          <div class="ph" style="--ar: 4 / 3; --pos: 50% 82%;"><img src="photos/p5-hlmando-car.jpg" alt="HL만도 1/5 스케일 자율주행 실차." width="1100" height="1467" loading="lazy" decoding="async"></div>
-          <figcaption><span class="no">그림 6.2</span>HL만도 1/5 스케일카 실차</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <aside class="link"><h3>정리</h3><p>시뮬레이션 평가에서 실패 원인을 데이터 분포로 찾아 보강하고, 독립된 평가 데이터로 개선을 확인한 경험.</p></aside>
-  </div>
-</article>
-
-
-<article class="ch" id="lab" aria-labelledby="lab-t">
-  <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">7</div>
-      <div class="ttl">
-        <h2 id="lab-t"><span class="sr">7 </span>학부연구생 · 영상 인식</h2>
-        <p class="meta">지형 분할 모델 학습·데이터 분석 · <span class="nw">PX4·ROS2</span>·OpenVINS</p>
-      </div>
-    </header>
-    <p class="lead">낮은 성능의 원인을 모델 밖의 데이터 정의에서 추적</p>
-
-    <div class="ch-body">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">7.1</span>지형 인식 오분류 분석</h3>
-          <p>카메라 영상으로 지형을 분할해 주행 비용으로 연결하는 연구에서, GOOSE·<span class="nw">GOOSE-Ex</span> 데이터로 <span class="nw">PIDNet-S</span>를 학습하고 데이터를 분석했습니다.</p>
-          <p>dirt의 IoU가 0.06에 그친 원인을 원본 영상에서 찾아 클래스 정의를 고쳤습니다.</p>
-        </section>
-        <figure class="blk">
-          <div class="scroll" tabindex="0" role="region" aria-label="그림 7.1 도식" style="--dg-min: 30rem;">
-          <svg class="dg" viewBox="0 0 121 36" role="img" aria-labelledby="lab-f1">
-            <title id="lab-f1">클래스 정의 수정. 기존 dirt는 IoU 0.06이었고 실제 dirt의 44%가 gravel로 오분류되었다. gravel에는 목표 돌길과 다른 다져진 흙길이 포함되어 있어 dirt로 통합했고, 목표 돌길은 rocky_road로 별도 정의했다.</title>
-            <text class="t-zone" x="0" y="3.8">기존 정의 · 2차 학습</text>
-            <text class="t-zone" x="121" y="3.8" text-anchor="end">수정 정의</text>
-            <path class="line main" d="M30,11 H98"/>
-            <path class="line" d="M30,22 H50 L61,11"/>
-            <text class="t-edge sans" x="58.6" y="20.6">통합</text>
-            <path class="line thin" d="M33.5,12.9 V19.2"/><path class="arrow" d="M32.6,18.6 L33.5,20.5 L34.4,18.6 Z"/>
-            <text class="t-edge sans" x="35.6" y="17.3">44% 오분류</text>
-            <path class="line main" d="M30,31 H98"/>
-            <path class="term" d="M30,28.8 v4.4"/>
-            <text class="t-code" x="0" y="10.6">dirt</text><text class="t-sub" x="0" y="13.9">IoU 0.06</text>
-            <text class="t-code" x="0" y="21.6">gravel</text><text class="t-sub" x="0" y="24.9">다져진 흙길 포함</text>
-            <text class="t-name" x="0" y="30.6">목표 돌길</text><text class="t-sub" x="0" y="33.9">gravel과 다른 노면</text>
-            <text class="t-code" x="121" y="10.6" text-anchor="end">dirt</text><text class="t-sub" x="121" y="13.9" text-anchor="end">gravel 통합</text>
-            <text class="t-code" x="121" y="30.6" text-anchor="end">rocky_road</text><text class="t-sub" x="121" y="33.9" text-anchor="end">신규 정의</text>
-          </svg>
-          </div>
-          <p class="swipe">옆으로 밀어 전체 보기</p>
-          <figcaption><span class="no">그림 7.1</span>클래스 정의 수정 전후</figcaption>
-        </figure>
-        <section class="blk">
-          <h3><span class="no">7.2</span>드론 제어·센서융합</h3>
-          <p><span class="nw">PX4·ROS2</span> Offboard 원주·사각 비행 C++ 코드를 구현해 시뮬레이션했고, OpenVINS의 특징점 추적, IMU 상태 전파, MSCKF 업데이트 구조를 학습했습니다.</p>
-        </section>
-      </div>
-
-      <div class="ch-md">
-        <figure>
-          <div class="plate-head" aria-hidden="true"><span>원본</span><span>정답</span><span>예측</span></div>
-          <img class="plate" src="photos/p6-terrain-compare.png" alt="지형 분할 결과 세 장면. 왼쪽부터 원본 영상, 정답 라벨, 모델 예측." width="1111" height="1108" loading="lazy" decoding="async">
-          <figcaption><span class="no">그림 7.2</span>지형 인식 원본 · 정답 · 예측 비교<span class="src">학습 결과 중 세 장면 발췌 · 출처: 연구 학습 결과 이미지</span></figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <aside class="link"><h3>정리</h3><p>성능 저하의 원인을 모델 구조가 아니라 원본 영상과 라벨 정의에서 찾아 고친 경험.</p></aside>
-  </div>
-</article>
-
-
-<article class="ch" id="vla" aria-labelledby="vla-t">
-  <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">8</div>
-      <div class="ttl">
-        <h2 id="vla-t"><span class="sr">8 </span>VLA 로봇 연구동향 분석</h2>
-        <p class="meta">2026-2 연구동향분석 포스터 · 단독 작성 · SciVal</p>
-      </div>
-      <p class="award">장려상 <span>· 연구동향분석 포스터 경진대회</span></p>
-    </header>
-    <p class="lead">영상·언어 지시를 로봇 행동으로 바꾸는 VLA 연구 488편을 데이터로 진단</p>
-
-    <div class="ch-body rev">
-      <div class="ch-tx">
-        <section class="blk">
-          <h3><span class="no">8.1</span>분석 설계</h3>
-          <p>Scopus 기반 SciVal에서 VLA 로봇 연구 488편(2021–2026)을 모으고, 인접 분야인 AI 로봇 매니퓰레이션 3,355편과 비교해 성장 속도, 인용 영향력, 주제 구조를 분석했습니다.</p>
-        </section>
-        <figure class="blk">
-          <svg class="dg" viewBox="0 0 96 40" role="img" aria-labelledby="vla-f2" style="max-width: 26rem;">
-            <title id="vla-f2">연도별 VLA 로봇 논문 수. 2023년 2편, 2024년 17편, 2025년 127편, 2026년은 11월 초까지 342편.</title>
-            <rect class="col" x="8" y="33.6" width="13" height="0.4"/>
-            <rect class="col" x="30" y="32.5" width="13" height="1.5"/>
-            <rect class="col" x="52" y="22.9" width="13" height="11.1"/>
-            <rect class="col part" x="74" y="4" width="13" height="30"/>
-            <path class="line" d="M2,34 H94"/>
-            <text class="t-name" x="14.5" y="31.6" text-anchor="middle">2</text>
-            <text class="t-name" x="36.5" y="30.5" text-anchor="middle">17</text>
-            <text class="t-name" x="58.5" y="20.9" text-anchor="middle">127</text>
-            <text class="t-name" x="80.5" y="2.6" text-anchor="middle">342</text>
-            <text class="t-sub" x="14.5" y="38.2" text-anchor="middle">2023</text>
-            <text class="t-sub" x="36.5" y="38.2" text-anchor="middle">2024</text>
-            <text class="t-sub" x="58.5" y="38.2" text-anchor="middle">2025</text>
-            <text class="t-sub" x="80.5" y="38.2" text-anchor="middle">2026*</text>
-          </svg>
-          <figcaption><span class="no">그림 8.2</span>연도별 VLA 로봇 논문 수(편)<span class="src">2026*은 11월 초 기준 부분 연도 · 2021–2022년 0편 · 출처: SciVal</span></figcaption>
-        </figure>
-        <section class="blk">
-          <h3><span class="no">8.2</span>분석에서 얻은 결론</h3>
-          <ol class="keys">
-            <li><span>OpenVLA·pi0 같은 공개 범용 모델 공개 직후 연구가 급증했고, 후속 연구는 이 모델을 기준선으로 기능을 더하는 구조</span></li>
-            <li><span>로봇 파지·조작 주제의 영향력(FWCI 7.51)이 가장 높고, Manipulator·Humanoid 키워드가 빠르게 증가</span></li>
-            <li><span>LIBERO에서 95% 이상인 모델도 교란 조건에서는 30% 미만으로 떨어진다는 보고가 있어, 시뮬레이션 성적만으로는 부족하고 실제 로봇 검증이 차별점</span></li>
-            <li><span>시연 데이터 부족은 World Model 합성 데이터로 보완하는 흐름(예: GR00T-Mimic, 11시간에 궤적 78만 개 생성)</span></li>
-          </ol>
-        </section>
-      </div>
-
-      <div class="ch-md">
-        <figure>
-          <div class="ph paper" style="--ar: 1697 / 2400;"><img src="photos/p7-award-poster.jpg" alt="수상 포스터 「Vision-Language-Action 기반 로봇 연구의 글로벌 동향 분석」 전체 모습." width="1697" height="2400" loading="lazy" decoding="async"></div>
-          <figcaption><span class="no">그림 8.1</span>수상 포스터(A2)<span class="src">「Vision-Language-Action 기반 로봇 연구의 글로벌 동향 분석」</span></figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="figs full">
-      <div><b>488<small>편</small></b><span>분석 논문<br>2021–2026</span></div>
-      <div><b>7.47<small>배</small></b><span>논문 수 증가<br>2024→2025</span></div>
-      <div><b>2.70</b><span>FWCI<br>세계 평균의 2.7배</span></div>
-      <div><b>47.2<small>%</small></b><span>상위 10편의<br>인용 비중</span></div>
-    </div>
-
-    <aside class="link"><h3>정리</h3><p>모방학습·VLA·로봇 데이터셋의 흐름을 데이터로 정리했고, 시뮬레이션과 실제 로봇 사이의 간극이 핵심 과제임을 확인한 분석.</p></aside>
-  </div>
-</article>
-
+</section>
 
 <section class="end" aria-labelledby="end-t">
   <div class="wrap">
-    <header class="ch-h">
-      <div class="cl" aria-hidden="true">9</div>
+    <header class="ch-h no-cl">
+      
       <div class="ttl"><h2 id="end-t">수상과 활동</h2></div>
     </header>
     <div class="end-b">
@@ -680,10 +128,10 @@
         </figure>
         <ul class="awards">
           <li><b>대상</b><span>2026 Advantech AIoT Innoworks<small>Co-UV 순찰 로봇 · 인하대학교 총장상 · 2026.12.17</small></span></li>
-<li><b>금상</b><span>에어로텍 트랙 경진대회<small>Co-UV 화재 순찰 로봇 · 팀 성과 · 2026.10</small></span></li>
-<li><b>장려상</b><span>2026-2 연구동향분석 포스터 경진대회<small>VLA 로봇 연구 분석 · 단독</small></span></li>
-<li><b>수행</b><span>한이음 드림업(ICT멘토링)<small>캠퍼스 자율 배송 로봇 · 2026.04–10</small></span></li>
-<li><b>참가</b><span>2026 대학생 AI·SW 모빌리티 경진대회<small>KATRI · THE GIGACHA · 2026.10.30–31</small></span></li>
+          <li><b>금상</b><span>에어로텍 트랙 경진대회<small>Co-UV 화재 순찰 로봇 · 팀 성과 · 2026.10</small></span></li>
+          <li><b>장려상</b><span>2026-2 연구동향분석 포스터 경진대회<small>VLA 로봇 연구 분석 · 단독</small></span></li>
+          <li><b>수행</b><span>한이음 드림업(ICT멘토링)<small>캠퍼스 자율 배송 로봇 · 2026.04–10</small></span></li>
+          <li><b>참가</b><span>2026 대학생 AI·SW 모빌리티 경진대회<small>KATRI · THE GIGACHA · 2026.10.30–31</small></span></li>
         </ul>
       </div>
       <div class="colophon">

@@ -4,9 +4,10 @@ https://ohyejun1805.github.io/
 
 | 페이지 | 주소 |
 |---|---|
-| 전체 | https://ohyejun1805.github.io/ |
-| 로보틱스 | https://ohyejun1805.github.io/robotics/ |
-| 자율주행 | https://ohyejun1805.github.io/driving/ |
-| AI | https://ohyejun1805.github.io/ai/ |
+| 홈 | https://ohyejun1805.github.io/ |
+| Vision | https://ohyejun1805.github.io/vision/ |
+| 로보틱스·자율주행 | https://ohyejun1805.github.io/robotics/ |
+| ML·AI | https://ohyejun1805.github.io/ai/ |
 
-`src/`의 장 원본과 스타일을 `build.py`가 조립해 `docs/`로 내보내고, GitHub Pages가 `docs/`를 게시합니다.
+분야별 원고는 `src/content.py`, 도식은 `src/diagrams/`, 스타일은 `src/site.css`에 있습니다.
+`python build.py`가 `docs/`로 조립하고, GitHub Pages가 `docs/`를 게시합니다.

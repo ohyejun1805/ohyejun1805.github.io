@@ -140,6 +140,7 @@ td.n a:hover, .ref a:hover { text-decoration-color: var(--navy); }
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .scroll:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .scroll > table { min-width: 36rem; }
+.scroll > table.t-res { min-width: 0; }
 .swipe { display: none; font-size: var(--fs-xs); color: var(--ink-3); margin-top: 0.35rem; }
 
 /* ── 그림 ─────────────────────────────────────── */
@@ -294,6 +295,80 @@ figcaption .src { display: block; font-weight: 400; color: var(--ink-3); font-si
   .ch-body.rev { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .ch-body.rev > .ch-md { order: -1; }
   .end-b { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); column-gap: 4rem; align-items: stretch; }
+}
+
+/* ── 분야 페이지 ─────────────────────────────────── */
+.intro { font-size: var(--fs-lead); line-height: 1.7; font-weight: 500; color: var(--ink-2); max-width: 42rem; margin-top: 1.5rem; }
+.hero-b .intro { margin-top: 0; }
+.also { font-size: var(--fs-s); color: var(--ink-3); }
+.also a { color: var(--navy); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--navy-ink); }
+.also a:hover { text-decoration-color: var(--navy); }
+.role { color: var(--ink-2); margin-bottom: 1.1rem; }
+.ch-h.no-cl { grid-template-columns: 1fr; }
+.ch-h.no-cl ~ .end-b { margin-left: 0; }
+
+/* 짧은 이름은 좁은 화면에서만 */
+.nl-l { display: none; }
+@media (min-width: 640px) { .nl-l { display: inline; } .nl-s { display: none; } }
+
+/* ── 홈 ─────────────────────────────────────────── */
+.hero.home { border-bottom: 0; }
+.who-row { margin-top: 2.5rem; }
+.sec { padding: clamp(3rem, 7vw, 5rem) 0; border-top: var(--w-strong) solid var(--navy); }
+.sec-t { font-size: var(--fs-h2); line-height: 1.2; font-weight: 800; letter-spacing: -0.025em; color: var(--navy); }
+.sec-d { color: var(--ink-2); margin-top: 0.6rem; max-width: 46rem; }
+.sec .scroll { margin-top: 1.75rem; }
+
+.strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.9rem; margin-top: 1.75rem; }
+.strip figcaption { font-size: 0.9375rem; font-weight: 700; }
+.strip .ph img { transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1); }
+.strip a:hover .ph img { transform: scale(1.035); }
+@media (prefers-reduced-motion: reduce) { .strip .ph img { transition: none; } }
+
+.fields { list-style: none; margin-top: 1.75rem; border-top: var(--w-mid) solid var(--navy); }
+.fields a { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; column-gap: 0.75rem; row-gap: 0.4rem; align-items: baseline; padding: 1.5rem 0; border-bottom: var(--w-hair) solid var(--hair); }
+.fields .no { font-size: 1.25rem; margin: 0; }
+.fields .f-name { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: var(--navy); text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 6px; transition: text-decoration-color 160ms ease-out; }
+.fields .f-desc { grid-column: 2; font-size: 1rem; line-height: 1.6; }
+.fields .f-desc small { display: block; font-size: var(--fs-s); color: var(--ink-3); margin-top: 0.3rem; }
+.fields .f-desc em { display: block; font-style: normal; font-size: var(--fs-s); color: var(--ink-2); margin-top: 0.45rem; }
+.fields .go { grid-column: 3; grid-row: 1; font-family: var(--f-din); font-weight: 600; font-size: 1.25rem; color: var(--navy); transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.fields a:hover .f-name { text-decoration-color: var(--navy); }
+.fields a:hover .go { transform: translateX(4px); }
+
+.matrix-wrap { margin-top: 1.75rem; }
+@media (max-width: 719px) {
+  .matrix thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .matrix, .matrix tbody, .matrix tr, .matrix td { display: block; width: auto; }
+  .matrix { border-top: var(--w-strong) solid var(--navy); }
+  .matrix tr { padding: 0.75rem 0 0.85rem; border-bottom: var(--w-hair) solid var(--hair); }
+  .matrix tbody tr:last-child { border-bottom: var(--w-strong) solid var(--navy); }
+  .matrix tbody td, .matrix tbody tr:last-child td { border: 0; padding: 0.15rem 0; }
+  .matrix td.k { width: auto; margin-bottom: 0.35rem; }
+  .matrix td[data-label] { display: grid; grid-template-columns: 7.5rem 1fr; column-gap: 0.75rem; align-items: baseline; }
+  .matrix td[data-label]::before { content: attr(data-label); font-size: var(--fs-xs); font-weight: 700; color: var(--ink-3); }
+  .matrix td.none { display: none; }
+}
+.matrix thead th { font-size: var(--fs-s); }
+.matrix thead th a { color: var(--navy); }
+.matrix td { font-size: 0.9375rem; }
+.matrix td.k { width: 15rem; white-space: normal; }
+.matrix td.k small { display: block; font-weight: 400; font-size: var(--fs-xs); color: var(--ink-3); margin-top: 0.1rem; }
+.matrix td a { color: var(--navy); font-weight: 600; text-decoration: underline; text-decoration-color: var(--navy-ink); text-underline-offset: 3px; }
+.matrix td a:hover { text-decoration-color: var(--navy); }
+.matrix td.none { color: var(--ink-3); }
+
+@media (min-width: 720px) {
+  .who-row { margin-left: var(--indent); }
+  .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+}
+@media (min-width: 1000px) {
+  .who-row { grid-template-columns: auto minmax(0, 1.5fr) auto minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 1rem; }
+  .who-row dt, .who-row dd { border-bottom: 0; }
+  .fields a { grid-template-columns: 2.5rem 16rem minmax(0, 1fr) 2rem; column-gap: 1rem; padding: 1.75rem 0; }
+  .fields .f-desc { grid-column: 3; }
+  .fields .go { grid-column: 4; }
+  .ch-body.solo { grid-template-columns: minmax(0, 46rem); }
 }
 
 @media print {
