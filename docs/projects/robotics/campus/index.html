@@ -43,7 +43,7 @@
 <div class="media"><figure><div class="ph dark" style="--ar: 1196 / 560; --pos: 50% 50%;"><img src="../../../photos/r4-costmap-path.jpg" alt="왼쪽은 전방 카메라 영상, 오른쪽은 0에서 100 사이 값의 Costmap 위에 파란 선으로 그린 지역 경로." width="1196" height="560" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>융합 Costmap과 지역 경로<span class="src">오른쪽: 0–100 Costmap 위 지역 경로(파란 선), 출처: 결과보고서</span></figcaption></figure></div>
 <section class="sec sec-tight" aria-labelledby="rl-role">
   <h2 id="rl-role">맡은 일</h2>
-  <p class="measure">Free Path 영역을 비전 모델로 학습시키고, 20 cm SRE 격자 비용을 설계해 분할 결과와 Costmap을 융합한 뒤, 주행 가능도를 입력으로 지역 경로계획까지 이어지는 파이프라인을 구상했습니다.</p>
+  <p class="measure">Free Path 영역을 비전 모델로 학습시키고, 20 cm SRE 격자 비용을 설계해 분할 결과와 Costmap을 융합한 뒤, 셀별 주행 가능도를 입력으로 지역 경로계획(local path planning)까지 구현했습니다.</p>
   <ul class="keys measure"><li>Free Path로 분류된 셀은 비용을 ×0.6으로 낮추고, 장애물 셀은 최댓값으로 올림</li><li>전방 5 m × 4 m를 25×20 셀, 0–100 주행 가능도로 표현</li><li>이 Costmap을 지역 경로계획의 입력으로 연결</li></ul>
 </section>
 <section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/vision/campus/"><span>Vision</span><b>캠퍼스 노면 주행 가능 영역 분할</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/ai/campus/"><span>ML/AI</span><b>분할 모델 미세조정과 엣지 가속</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
