@@ -177,6 +177,8 @@ input, textarea { caret-color: var(--accent); }
 .results dt small { font-size: .9375rem; font-weight: 600; margin-left: .2rem; color: var(--ink-2); }
 .results dd { font-size: .9375rem; line-height: 1.6; }
 .results dd span { display: block; color: var(--ink-3); font-size: .875rem; }
+.results-text dt { font-size: 1.0625rem; letter-spacing: -0.01em; }
+.results-text dd { font-size: 1rem; line-height: 1.75; max-width: 40rem; }
 @media (min-width: 46rem) {
   .results > div { grid-template-columns: 12rem minmax(0, 1fr); gap: 2rem; align-items: baseline; }
 }

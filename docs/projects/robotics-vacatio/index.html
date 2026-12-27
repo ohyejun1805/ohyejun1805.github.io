@@ -1,62 +1,7 @@
 <!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>로보틱스/자율주행 포트폴리오 - 오예준</title>
-<meta name="description" content="LiDAR 지도와 측위, Nav2 경로계획, ROS 2–MCU 통신, 순찰 로봇과 실차 시험 경험.">
-<meta name="author" content="오예준">
-<meta name="theme-color" content="#FFFFFF">
-<link rel="canonical" href="https://ohyejun1805.github.io/projects/robotics-vacatio/">
-<meta property="og:type" content="website">
-<meta property="og:title" content="로보틱스/자율주행 포트폴리오 - 오예준">
-<meta property="og:description" content="LiDAR 지도와 측위, Nav2 경로계획, ROS 2–MCU 통신, 순찰 로봇과 실차 시험 경험.">
-<meta property="og:url" content="https://ohyejun1805.github.io/projects/robotics-vacatio/">
-<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
-<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/site.css">
-<script src="../../assets/site.js" defer></script>
-</head>
-<body class="">
-<a class="skip" href="#main">본문 바로가기</a>
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-  <defs>
-    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
-  </defs>
-</svg>
-<header class="mast">
-  <div class="page mast-in">
-    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../projects/" style="view-transition-name: vt-projects">프로젝트</a></nav>
-    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/" aria-current="true">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
-  </div>
-</header>
-<main id="main">
-<div class="page doc">
-<header class="tb">
-  <h1><span class="vt" style="view-transition-name: vt-sec-robotics">로보틱스/자율주행</span></h1>
-  <p class="abstract">4륜 독립조향 플랫폼, 화재 순찰 로봇, 모래 지형 로버, 1/5 스케일 배송 로봇에서 SLAM, 센서 융합, Nav2 경로계획과 ROS 2–MCU 통신을 프로젝트별로 구현했습니다.</p>
-  <dl class="byline"><div><dt>프로젝트</dt><dd>7개</dd></div><div><dt>대표 결과</dt><dd>Co-UV, 웨이포인트 순찰 후 출발점 복귀, <b>9 / 9</b></dd></div><div><dt>주요 기술</dt><dd>ROS 2, Nav2, FAST-LIO2, RTAB-Map, ESKF, UART</dd></div></dl>
-</header>
-<ol class="contents contents-img">
-  <li><a class="row has-img" href="../robotics/couv/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-robotics-couv">Co-UV 화재 순찰 로봇</span></span><span class="row-m">인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</span><span class="row-d">정해진 경로를 순찰하다 화재를 감지하면 멈추고 관제에 알리는 순찰 로봇을 만들었습니다.</span><span class="row-a">수상: Advantech AIoT 대상, 에어로텍 트랙 금상</span></span><span class="row-img"><img src="../../photos/r1-couv-robot.jpg" alt="" style="object-position: 50% 50%" width="708" height="944" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row has-img" href="../robotics/alm/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-robotics-alm">ALM 4륜 독립조향 실내 자율주행</span></span><span class="row-m">ALM 4륜 독립조향, 자율주행 팀장, 2026.06–08</span><span class="row-d">GNSS 수신이 어려운 실내에서 FAST-LIO2로 생성한 3D 지도를 Nav2에 연결하고, 주행 명령을 UART로 STM32에 전달했습니다.</span></span><span class="row-img"><img src="../../photos/p2-alm-robot.jpg" alt="" style="object-position: 50% 32%" width="1035" height="979" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row has-img" href="../robotics/campus/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-robotics-campus">배송 로봇 Costmap 융합</span></span><span class="row-m">캠퍼스 자율 배송 로봇, 한이음 드림업, 기가차, 5인 팀, 2026.04–10</span><span class="row-d">영상 분할 모델이 추정한 주행 가능 영역을 깊이 기반 격자에 투영하고 셀별 비용을 갱신해 지역 경로계획에 연결했습니다.</span></span><span class="row-img"><img src="../../photos/r4-costmap-path.jpg" alt="" style="object-position: 50% 50%" width="1196" height="560" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row has-img" href="../robotics/gigacha/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-robotics-gigacha">HL만도 1/5 스케일카 실차 디버깅</span></span><span class="row-m">기가차 자율주행 동아리, HL만도 1/5 스케일카, KATRI 경진대회, 2026</span><span class="row-d">실차에서 센서 입력부터 조향까지 한 단계씩 확인했습니다.</span></span><span class="row-img"><img src="../../photos/p5-hlmando-car.jpg" alt="" style="object-position: 50% 82%" width="1100" height="1467" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="../robotics/lab/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-robotics-lab">PX4 드론 Offboard 제어</span></span><span class="row-m">학부연구생, 지형 분할, PX4, ROS2, OpenVINS</span><span class="row-d">ROS 2에서 드론에 직접 명령을 보내 정해진 궤적으로 날리는 코드를 작성했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row has-img" href="../robotics/uavugv/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-robotics-uavugv">드론–지상 로봇 지도 통합</span></span><span class="row-m">UAV–UGV 3D 지도 정합, 알파프로젝트(VIP), 4인 팀, 2026-2</span><span class="row-d">드론과 지상 로봇이 따로 만든 지도를 하나의 좌표계로 합쳐, 바닥과 벽이 모두 담긴 공통 지도를 만들었습니다.</span></span><span class="row-img"><img src="../../photos/r3-platforms.jpg" alt="" style="object-position: 50% 50%" width="756" height="1021" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row has-img" href="../robotics/roverx/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-robotics-roverx">ROVER-X 모래 지형 측위</span></span><span class="row-m">ROVER-X 모래 지형 로버, 캡스톤디자인, 6인 팀, 2026-2</span><span class="row-d">고슬립 구간에서 휠 오도메트리는 9.2 m, 시각 오도메트리는 5.8 m의 이동 거리를 추정했습니다. 이 차이를 바탕으로 슬립에 따라 센서별 가중치를 조절하는 오차 상태 칼만 필터(ESKF)를 설계했습니다.</span></span><span class="row-img"><img src="../../photos/r2-rover-sand.jpg" alt="" style="object-position: 50% 55%" width="700" height="871" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
-</ol>
-<section class="sec sec-tight" aria-labelledby="st-t">
-  <h2 id="st-t">이 분야에서 쓴 기술</h2>
-  <dl class="list list-tools"><div><dt>로봇</dt><dd>ROS 2 Humble, Nav2, TurtleBot3</dd></div><div><dt>지도, 측위</dt><dd>FAST-LIO2, RTAB-Map, ICP, ESKF</dd></div><div><dt>센서</dt><dd>Livox MID-360, RGB-D, IMU</dd></div><div><dt>장치</dt><dd>Jetson Orin Nano, STM32(UART)</dd></div><div><dt>시뮬레이션</dt><dd>Gazebo, MORAI</dd></div><div><dt>언어</dt><dd>Python, C++</dd></div></dl>
-</section>
-<nav class="also" aria-label="다른 분야"><span>다른 분야</span><a href="../../projects/vision/">Vision</a><a href="../../projects/ai/">ML/AI</a><a href="../../projects/process/">공정 자동화</a></nav>
-</div>
-</main>
-<footer class="foot">
-  <div class="page foot-in">
-    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
-    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
-    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
-  </div>
-</footer>
-
-</body>
-</html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>로보틱스/자율주행(으)로 이동 - 오예준</title>
+<meta http-equiv="refresh" content="0; url=/projects/vacatio/">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/vacatio/">
+<meta name="robots" content="noindex">
+</head><body><p><a href="/projects/vacatio/">로보틱스/자율주행(으)로 이동</a></p></body></html>

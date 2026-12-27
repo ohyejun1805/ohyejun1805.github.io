@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Co-UV 화재 순찰 로봇 - 오예준</title>
+<meta name="description" content="정해진 경로를 순찰하다 화재를 감지하면 멈추고 관제에 알리는 순찰 로봇을 만들었습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/vacatio/couv/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Co-UV 화재 순찰 로봇 - 오예준">
+<meta property="og:description" content="정해진 경로를 순찰하다 화재를 감지하면 멈추고 관제에 알리는 순찰 로봇을 만들었습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/vacatio/couv/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vacatio/" style="view-transition-name: vt-sec-robotics">로보틱스/자율주행</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-robotics-couv">Co-UV 화재 순찰 로봇</span></h1>
+  <p class="abstract">정해진 경로를 순찰하다 화재를 감지하면 멈추고 관제에 알리는 순찰 로봇을 만들었습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>Co-UV 화재 순찰 로봇</dd></div><div><dt>활동</dt><dd>인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</dd></div><div><dt>분야</dt><dd>로보틱스/자율주행</dd></div><div><dt>수상</dt><dd>Advantech AIoT 대상, 에어로텍 트랙 금상</dd></div></dl>
+</header>
+<div class="media"><figure><div class="ph" style="--ar: 4 / 5; --pos: 50% 50%;"><img src="../../../photos/r1-couv-robot.jpg" alt="Co-UV 순찰 로봇 실차. TurtleBot3 구동부 위에 카메라와 센서를 얹은 노란 외피의 소형 로봇." width="708" height="944" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>Co-UV 순찰 로봇 실차<span class="src">TurtleBot3 Burger, MIC-711ON, 자체 설계 외피</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results results-text"><div><dt>Waypoint 순찰</dt><dd>LiDAR 지도(0.05 m 격자)에서 RViz로 순찰 지점과 도착 방향을 지정하고, AMCL 측위와 Nav2(NavFn, DWB)로 순찰한 뒤 출발점으로 돌아오게 했습니다. 실험실(21.1 × 17.0 m) 시험에서 10개 지점에 모두 도달했고, 한 바퀴에 2분 18초, 도착 오차는 0.11~0.19 m로 허용 오차 0.20 m 안에 들었습니다. 복구 동작은 한 번도 필요하지 않았습니다.</dd></div><div><dt>화재 감지 시 순찰 정지</dt><dd>위험도 R ≥ 0.9가 3프레임 이어지면 순찰 목표를 취소하고 멈추게 했습니다. 순찰 중 정지 시험 4회에서 모두 멈췄고, 정지 결정부터 정지 메시지까지 0.40~0.48초, 정지 명령부터 실제 정지까지 0.30~0.80초가 걸렸습니다.</dd></div><div><dt>관제 알림</dt><dd>WISE-IoTSuite에 MQTT/TLS로 위험도, 열화상 최고와 평균 온도, CO 농도, 로봇 위치를 2초마다 보냈습니다. RGB와 열화상 사진은 평소 10초마다, R ≥ 0.9이면 즉시 보냅니다. 관제 화면에서 위험도 추이, 최근 영상, 지도 위 로봇 위치를 함께 확인합니다.</dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">팀장으로 Jetson의 ROS 2 환경 구축, 센서 캘리브레이션, SLAM 기반 지도 작성, Nav2 순찰과 IoT 관제 연동을 맡았습니다.</p>
+  <ul class="keys measure"><li>TurtleBot3 구동부 위에 RGB-D, 열화상, CO 센서와 MIC-711ON(Jetson Orin Nano)을 올려 ROS 2로 통합</li><li>SLAM으로 지도를 만들고 Nav2 waypoint 순찰 구성, 위험도 R ≥ 0.90이 3프레임 이어지면 순찰 정지</li><li>Gazebo에서 화재 감지 → 관제 알림과 오탐 사례를 검증한 뒤 실차 시험</li></ul>
+</section>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/fire0.webp"><img src="../../../photos/fire0.webp" alt="Gazebo에 구성한 작업장과 순찰 경로 주변의 장애물" width="2136" height="1247" loading="lazy" decoding="async"></a><figcaption><b>가상 순찰 환경</b>Gazebo에 구성한 작업장과 순찰 경로 주변의 장애물</figcaption></figure></div></section>
+<nav class="pn" aria-label="로보틱스/자율주행의 다른 프로젝트"><span></span><a class="pn-next" href="../../../projects/vacatio/alm/"><small>다음</small><span>ALM 4륜 독립조향 실내 자율주행</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

@@ -33,7 +33,7 @@ FONTS = PROFILE / "assets" / "fonts"
 PRETENDARD = HERE / "tools" / "node_modules" / "pretendard"
 sys.path.insert(0, str(SRC))
 sys.path.insert(0, str(HERE))
-from content import ENTRIES, PROJECTS, SECTORS  # noqa: E402
+from content import ENTRIES, PROJECTS, SECTORS, VARIANTS  # noqa: E402
 from gallery import GALLERIES  # noqa: E402
 import study as S  # noqa: E402
 
@@ -43,10 +43,6 @@ GITHUB = "https://github.com/ohyejun1805"
 UPDATED = "2026년 12월"
 SECTOR_ORDER = ["vision", "robotics", "ai", "process"]
 PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "dispensing", "uavugv", "gigacha", "lab", "bdd", "vla"]
-# 지원처에 따로 보낼 분야 페이지 사본. 내용은 같고 프로젝트 순서만 다르다.
-SECTOR_VARIANTS = {
-    "robotics-vacatio": ("robotics", ["couv", "alm", "campus", "gigacha", "lab", "uavugv", "roverx"]),
-}
 SECTOR_THUMB = {"vision": "p5-morai-detection.jpg", "robotics": "p2-alm-robot.jpg",
                 "ai": "r1-fire-real.jpg", "process": "disp0.webp"}
 SECTOR_THUMB_POS = {"robotics": "50% 30%"}
@@ -399,30 +395,34 @@ def projects_index() -> str:
                  desc="오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야로 나눠 정리했습니다.")
 
 
-def sector_page(key: str, order: list[str] | None = None, path: str | None = None) -> str:
-    """order와 path를 주면 같은 분야를 다른 순서로 보여 주는 지원용 사본을 만든다(목록에는 링크하지 않음)."""
+def variant_entries(v: dict) -> list[dict]:
+    """지원처 사본의 프로젝트 목록: 정한 순서대로, 프로젝트별 덮어쓰기를 적용한 복사본."""
+    by_id = {e["id"]: e for e in ENTRIES[v["sector"]]}
+    assert sorted(v["order"]) == sorted(by_id), "variant order must list every project of its sector once"
+    return [{**by_id[i], **v.get("overrides", {}).get(i, {})} for i in v["order"]]
+
+
+def sector_page(key: str, entries: list[dict] | None = None, path: str | None = None, highlight: bool = True) -> str:
+    """entries와 path를 주면 지원처별 사본(사이트에 링크하지 않는 주소)을 만든다."""
     s = SECTORS[key]
     depth, root = 2, "../../"
-    entries = ENTRIES[key]
-    if order:
-        by_id = {e["id"]: e for e in entries}
-        assert sorted(order) == sorted(by_id), f"{path}: order must list every {key} project once"
-        entries = [by_id[i] for i in order]
-    base = f"../{key}/" if path else ""
+    entries = entries or ENTRIES[key]
     rows = []
     for e in entries:
         pname, pmeta = PROJECTS[e["id"]]
         meta = pmeta if e["title"] == pname else f"{pname}, {pmeta}"
         thumb, pos = entry_thumb(key, e)
         award = f'<span class="row-a">수상: {e["award"]}</span>' if e.get("award") else ""
-        rows.append(row(f'{base}{e["id"]}/', e["title"], f'vt-p-{key}-{e["id"]}', meta=meta, desc=plain(e["lead"]),
+        rows.append(row(f'{e["id"]}/', e["title"], f'vt-p-{key}-{e["id"]}', meta=meta, desc=plain(e["lead"]),
                         thumb=thumb, pos=pos, root=root, extra=award))
     pid, experiment, result = s["highlight"]
     stack = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in s["stack"])
     others = "".join(f'<a href="{rel("projects/" + k, depth)}">{SECTORS[k]["name"]}</a>' for k in SECTOR_ORDER if k != key)
-    tb = title_block(s["name"], f"vt-sec-{key}", s["intro"],
-                     [("프로젝트", f"{len(ENTRIES[key])}개"), ("대표 결과", f"{experiment}, <b>{result}</b>"),
-                      ("주요 기술", s["keywords"])])
+    facts = [("프로젝트", f"{len(entries)}개")]
+    if highlight:
+        facts.append(("대표 결과", f"{experiment}, <b>{result}</b>"))
+    facts.append(("주요 기술", s["keywords"]))
+    tb = title_block(s["name"], f"vt-sec-{key}", s["intro"], facts)
     body = f"""<div class="page doc">
 {tb}
 <ol class="contents contents-img">
@@ -436,6 +436,12 @@ def sector_page(key: str, order: list[str] | None = None, path: str | None = Non
 </div>"""
     return shell(title=s["title"], path=path or f"projects/{key}/", depth=depth, body=body,
                  trail=[("projects", "프로젝트", "vt-projects")], section="projects", desc=s["desc"])
+
+
+def outcomes_html(items) -> str:
+    rows = "".join(f"<div><dt>{h}</dt><dd>{d}</dd></div>" for h, d in items)
+    return (f'<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2>'
+            f'<dl class="results results-text">{rows}</dl></section>')
 
 
 def results_html(figs) -> str:
@@ -476,9 +482,11 @@ def pn_nav(prev, nxt, label: str) -> str:
     return f'<nav class="pn" aria-label="{label}">{out}</nav>'
 
 
-def project_page(key: str, i: int) -> str:
+def project_page(key: str, i: int, entries: list[dict] | None = None, base: str | None = None) -> str:
+    """base: 지원처 사본의 분야 경로(예: projects/vacatio). 사본에서는 다른 분야로 나가는 링크를 두지 않는다."""
     s = SECTORS[key]
-    entries = ENTRIES[key]
+    entries = entries or ENTRIES[key]
+    base = base or f"projects/{key}"
     e = entries[i]
     pid = e["id"]
     depth, root = 3, "../../../"
@@ -489,7 +497,7 @@ def project_page(key: str, i: int) -> str:
     note = f'<p class="cond"><b>조건</b>{e["note"]}</p>' if e.get("note") else ""
     related = []
     for k in SECTOR_ORDER:
-        if k == key:
+        if k == key or base != f"projects/{key}":
             continue
         for item in ENTRIES[k]:
             if item["id"] == pid:
@@ -499,8 +507,8 @@ def project_page(key: str, i: int) -> str:
                 f'<ul class="related">{"".join(related)}</ul></section>') if related else ""
     prev_e = entries[i - 1] if i > 0 else None
     next_e = entries[i + 1] if i + 1 < len(entries) else None
-    prev = (rel(f"projects/{key}/{prev_e['id']}", depth), prev_e["title"]) if prev_e else None
-    nxt = (rel(f"projects/{key}/{next_e['id']}", depth), next_e["title"]) if next_e else None
+    prev = (rel(f"{base}/{prev_e['id']}", depth), prev_e["title"]) if prev_e else None
+    nxt = (rel(f"{base}/{next_e['id']}", depth), next_e["title"]) if next_e else None
     pn = pn_nav(prev, nxt, f"{s['name']}의 다른 프로젝트")
     byline = [("프로젝트", pname), ("활동", pmeta), ("분야", s["name"])]
     if e.get("award"):
@@ -511,7 +519,7 @@ def project_page(key: str, i: int) -> str:
     body = f"""<article class="page doc project">
 {tb}
 {media_html}
-{results_html(e.get("figs"))}
+{outcomes_html(e["outcomes"]) if e.get("outcomes") else results_html(e.get("figs"))}
 <section class="sec sec-tight" aria-labelledby="rl-role">
   <h2 id="rl-role">맡은 일</h2>
   <p class="measure">{e["role"]}</p>
@@ -525,8 +533,8 @@ def project_page(key: str, i: int) -> str:
 </article>"""
     body = fill_numbers(fill_diagrams(body, pid)).replace("{root}", root)
     body = re.sub(r"\n\s*\n", "\n", body)
-    return shell(title=f'{e["title"]} - 오예준', path=f"projects/{key}/{pid}/", depth=depth, body=body,
-                 trail=[("projects", "프로젝트", "vt-projects"), (f"projects/{key}", s["name"], f"vt-sec-{key}")],
+    return shell(title=f'{e["title"]} - 오예준', path=f"{base}/{pid}/", depth=depth, body=body,
+                 trail=[("projects", "프로젝트", "vt-projects"), (base, s["name"], f"vt-sec-{key}")],
                  section="projects", viewer=True, desc=plain(e["lead"]))
 
 
@@ -775,9 +783,12 @@ def main() -> None:
         pages[OUT / "projects" / key] = sector_page(key)
         for i, e in enumerate(ENTRIES[key]):
             pages[OUT / "projects" / key / e["id"]] = project_page(key, i)
-    # 지원처별 정렬 사본: projects/<slug>/ (목록에 링크하지 않는 주소)
-    for slug, (key, order) in SECTOR_VARIANTS.items():
-        pages[OUT / "projects" / slug] = sector_page(key, order, f"projects/{slug}/")
+    # 지원처별 사본: projects/<slug>/ 와 그 아래 프로젝트 페이지 (사이트에 링크하지 않는 주소)
+    for slug, v in VARIANTS.items():
+        ves = variant_entries(v)
+        pages[OUT / "projects" / slug] = sector_page(v["sector"], ves, f"projects/{slug}/", v.get("highlight", True))
+        for i, e in enumerate(ves):
+            pages[OUT / "projects" / slug / e["id"]] = project_page(v["sector"], i, ves, f"projects/{slug}")
     pages[OUT / "study"] = study_index(notes)
     for key, ns in notes.items():
         pages[OUT / "study" / key] = topic_page(key, ns)
@@ -832,6 +843,8 @@ def main() -> None:
         for slug in slugs:
             redirects[OUT / "knowledge" / folder / slug] = redirect_page(
                 f"study/{folder}/{slug}/" if slug in topic_slugs else base, "기술 공부")
+    # 잠깐 공개했던 정렬 사본 주소
+    redirects[OUT / "projects" / "robotics-vacatio"] = redirect_page("projects/vacatio/", "로보틱스/자율주행")
     for out_dir, html in redirects.items():
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "index.html").write_text(html, encoding="utf-8")

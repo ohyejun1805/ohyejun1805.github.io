@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALM 4륜 독립조향 실내 자율주행 - 오예준</title>
+<meta name="description" content="GNSS 수신이 어려운 실내에서 FAST-LIO2로 생성한 3D 지도를 Nav2에 연결하고, 주행 명령을 UART로 STM32에 전달했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/vacatio/alm/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ALM 4륜 독립조향 실내 자율주행 - 오예준">
+<meta property="og:description" content="GNSS 수신이 어려운 실내에서 FAST-LIO2로 생성한 3D 지도를 Nav2에 연결하고, 주행 명령을 UART로 STM32에 전달했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/vacatio/alm/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vacatio/" style="view-transition-name: vt-sec-robotics">로보틱스/자율주행</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-robotics-alm">ALM 4륜 독립조향 실내 자율주행</span></h1>
+  <p class="abstract">GNSS 수신이 어려운 실내에서 FAST-LIO2로 생성한 3D 지도를 Nav2에 연결하고, 주행 명령을 UART로 STM32에 전달했습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>ALM 4륜 독립조향</dd></div><div><dt>활동</dt><dd>자율주행 팀장, 2026.06–08</dd></div><div><dt>분야</dt><dd>로보틱스/자율주행</dd></div></dl>
+</header>
+<div class="media"><figure><div class="ph" style="--ar: 4 / 3; --pos: 50% 32%;"><img src="../../../photos/p2-alm-robot.jpg" alt="ALM 4륜 독립조향 로봇. 네 바퀴가 각각 조향되는 실내 주행 플랫폼." width="1035" height="979" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>ALM 4륜 독립조향 로봇</figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>162<small>만 점</small></dt><dd>FAST-LIO2 3D 지도</dd></div><div><dt>0.05<small>m</small></dt><dd>Nav2 격자지도 해상도</dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">자율주행 팀장으로 소프트웨어를 맡아, 회로, 기구설계, 제어팀과 센서 배치, 제어기 연결, 시험 조건을 협의했습니다.</p>
+  <ul class="keys measure"><li>2D 지도의 한계로 FAST-LIO2 3D 지도를 만들고, 높이 조건으로 투영한 0.05 m 격자지도를 Nav2에 연결</li><li>점검 단계를 센서 입력 → 좌표계 → 주행 명령으로 나눠 차례로 확인</li><li>상위 명령 형식을 MCU 펌웨어 규격과 대조해 UART 규격을 수정하고 송신 체인 확인</li></ul>
+</section>
+<div class="media"><figure><div class="scroll" tabindex="0" role="region" aria-label="자율주행 토픽 흐름 도식" style="--dg-min: 50rem;"><svg class="dg" viewBox="0 0 243 43" role="img" aria-labelledby="alm-alm-flow">
+          <title id="alm-alm-flow">ALM 자율주행 토픽 흐름. Livox MID-360의 점군과 IMU가 UDP로 Jetson에 들어와 FAST-LIO2, 측위, Nav2를 거치고, /cmd_vel이 cmd_arbiter, command_manager, mcu_bridge를 지나 UART로 STM32에 전달된다.</title>
+          <path class="zone" d="M2,7.4 V5.8 H24 V7.4"/><text class="t-zone" x="2" y="4.3">센서</text>
+          <path class="zone" d="M38,7.4 V5.8 H213 V7.4"/><text class="t-zone" x="38" y="4.3">Jetson Orin Nano, ROS2 Humble</text>
+          <path class="zone" d="M223,7.4 V5.8 H241 V7.4"/><text class="t-zone" x="241" y="4.3" text-anchor="end">협업팀 하위 제어</text>
+          <path class="line" d="M60,19 L66,25 V31 L70,35 H96 L100,31 V25 L106,19"/>
+          <use href="#st-n" x="83" y="35"/>
+          <text class="t-sub" x="83" y="40.4" text-anchor="middle">3D 지도 → 높이 조건 투영 → 2D 점유격자</text>
+          <path class="line" d="M130,36.2 V25 L136,19"/>
+          <path class="term ink" d="M128.4,36.2 h3.2"/>
+          <text class="t-sub" x="130" y="40.4" text-anchor="middle">수동 명령</text>
+          <path class="line main" d="M10,19 H234"/>
+          <text class="t-edge" x="31" y="17.2" text-anchor="middle">UDP</text>
+          <text class="t-edge" x="125" y="17.2" text-anchor="middle">/cmd_vel</text>
+          <text class="t-edge" x="219" y="17.2" text-anchor="middle">UART</text>
+          <use href="#st-n" x="10" y="19"/><use href="#st-n" x="50" y="19"/><use href="#st-n" x="82" y="19"/><use href="#st-n" x="114" y="19"/>
+          <use href="#st-n" x="146" y="19"/><use href="#st-n" x="176" y="19"/><use href="#st-n" x="204" y="19"/><use href="#st-n" x="234" y="19"/>
+          <text class="t-name" x="6" y="25.6">Livox MID-360</text><text class="t-sub" x="6" y="28.9">3D LiDAR, 내장 IMU</text>
+          <text class="t-name" x="50" y="25.6" text-anchor="middle">FAST-LIO2</text><text class="t-sub" x="50" y="28.9" text-anchor="middle">3D 지도 생성</text>
+          <text class="t-name" x="82" y="25.6" text-anchor="middle">측위</text><text class="t-sub" x="82" y="28.9" text-anchor="middle">재측위, 추적</text>
+          <text class="t-name" x="114" y="25.6" text-anchor="middle">Nav2</text><text class="t-sub" x="114" y="28.9" text-anchor="middle">Hybrid-A*, MPPI</text>
+          <text class="t-code" x="146" y="25.6" text-anchor="middle">cmd_arbiter</text><text class="t-sub" x="146" y="28.9" text-anchor="middle">자율, 수동 명령 중재</text>
+          <text class="t-code" x="176" y="25.6" text-anchor="middle">command_manager</text><text class="t-sub" x="176" y="28.9" text-anchor="middle">안전 조건 적용</text>
+          <text class="t-code" x="204" y="25.6" text-anchor="middle">mcu_bridge</text><text class="t-sub" x="204" y="28.9" text-anchor="middle">MCU 통신 노드</text>
+          <text class="t-name" x="241" y="25.6" text-anchor="end">STM32</text><text class="t-sub" x="241" y="28.9" text-anchor="end">역기구학, 모터 제어</text>
+        </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 2</span>자율주행 토픽 흐름<span class="src">Livox MID-360 → FAST-LIO2 → Nav2 → mcu_bridge → STM32, 출처: ALM 최종보고서를 재구성</span></figcaption></figure></div>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/map0.webp"><img src="../../../photos/map0.webp" alt="복도와 교차 구간의 벽면을 높이에 따라 색으로 구분한 3D 점군" width="1000" height="991" loading="lazy" decoding="async"></a><figcaption><b>FAST-LIO2 실내 점군 지도</b>복도와 교차 구간의 벽면을 높이에 따라 색으로 구분한 3D 점군</figcaption></figure><figure><a class="zoom" href="../../../photos/map1.webp"><img src="../../../photos/map1.webp" alt="점군 지도를 위에서 내려다본 교차로와 벽면 경계" width="993" height="987" loading="lazy" decoding="async"></a><figcaption><b>평면 지도 변환</b>점군 지도를 위에서 내려다본 교차로와 벽면 경계</figcaption></figure><figure><a class="zoom" href="../../../photos/map3.webp"><img src="../../../photos/map3.webp" alt="실내 점유격자 위에 표시한 출발 자세와 목표 지점까지의 경로" width="898" height="743" loading="lazy" decoding="async"></a><figcaption><b>Hybrid A* 전역 경로</b>실내 점유격자 위에 표시한 출발 자세와 목표 지점까지의 경로</figcaption></figure><figure><a class="zoom" href="../../../photos/map4.webp"><img src="../../../photos/map4.webp" alt="장애물 인플레이션 영역과 곡선 경로를 따라 배치한 자세 벡터" width="898" height="743" loading="lazy" decoding="async"></a><figcaption><b>비용지도와 경로 자세</b>장애물 인플레이션 영역과 곡선 경로를 따라 배치한 자세 벡터</figcaption></figure><figure><a class="zoom" href="../../../photos/alm5.webp"><img src="../../../photos/alm5.webp" alt="실차 조립 전 LiDAR와 Jetson을 휴대하고 수집한 실내 점군" width="1691" height="786" loading="lazy" decoding="async"></a><figcaption><b>도보 매핑 사전 시험</b>실차 조립 전 LiDAR와 Jetson을 휴대하고 수집한 실내 점군</figcaption></figure></div></section>
+<nav class="pn" aria-label="로보틱스/자율주행의 다른 프로젝트"><a class="pn-prev" href="../../../projects/vacatio/couv/"><small>이전</small><span>Co-UV 화재 순찰 로봇</span></a><a class="pn-next" href="../../../projects/vacatio/campus/"><small>다음</small><span>배송 로봇 Costmap 융합</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>
