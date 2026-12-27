@@ -43,6 +43,10 @@ GITHUB = "https://github.com/ohyejun1805"
 UPDATED = "2026년 12월"
 SECTOR_ORDER = ["vision", "robotics", "ai", "process"]
 PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "dispensing", "uavugv", "gigacha", "lab", "bdd", "vla"]
+# 지원처에 따로 보낼 분야 페이지 사본. 내용은 같고 프로젝트 순서만 다르다.
+SECTOR_VARIANTS = {
+    "robotics-vacatio": ("robotics", ["couv", "alm", "campus", "gigacha", "lab", "uavugv", "roverx"]),
+}
 SECTOR_THUMB = {"vision": "p5-morai-detection.jpg", "robotics": "p2-alm-robot.jpg",
                 "ai": "r1-fire-real.jpg", "process": "disp0.webp"}
 SECTOR_THUMB_POS = {"robotics": "50% 30%"}
@@ -395,16 +399,23 @@ def projects_index() -> str:
                  desc="오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야로 나눠 정리했습니다.")
 
 
-def sector_page(key: str) -> str:
+def sector_page(key: str, order: list[str] | None = None, path: str | None = None) -> str:
+    """order와 path를 주면 같은 분야를 다른 순서로 보여 주는 지원용 사본을 만든다(목록에는 링크하지 않음)."""
     s = SECTORS[key]
     depth, root = 2, "../../"
+    entries = ENTRIES[key]
+    if order:
+        by_id = {e["id"]: e for e in entries}
+        assert sorted(order) == sorted(by_id), f"{path}: order must list every {key} project once"
+        entries = [by_id[i] for i in order]
+    base = f"../{key}/" if path else ""
     rows = []
-    for e in ENTRIES[key]:
+    for e in entries:
         pname, pmeta = PROJECTS[e["id"]]
         meta = pmeta if e["title"] == pname else f"{pname}, {pmeta}"
         thumb, pos = entry_thumb(key, e)
         award = f'<span class="row-a">수상: {e["award"]}</span>' if e.get("award") else ""
-        rows.append(row(f'{e["id"]}/', e["title"], f'vt-p-{key}-{e["id"]}', meta=meta, desc=plain(e["lead"]),
+        rows.append(row(f'{base}{e["id"]}/', e["title"], f'vt-p-{key}-{e["id"]}', meta=meta, desc=plain(e["lead"]),
                         thumb=thumb, pos=pos, root=root, extra=award))
     pid, experiment, result = s["highlight"]
     stack = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in s["stack"])
@@ -423,7 +434,7 @@ def sector_page(key: str) -> str:
 </section>
 <nav class="also" aria-label="다른 분야"><span>다른 분야</span>{others}</nav>
 </div>"""
-    return shell(title=s["title"], path=f"projects/{key}/", depth=depth, body=body,
+    return shell(title=s["title"], path=path or f"projects/{key}/", depth=depth, body=body,
                  trail=[("projects", "프로젝트", "vt-projects")], section="projects", desc=s["desc"])
 
 
@@ -764,6 +775,9 @@ def main() -> None:
         pages[OUT / "projects" / key] = sector_page(key)
         for i, e in enumerate(ENTRIES[key]):
             pages[OUT / "projects" / key / e["id"]] = project_page(key, i)
+    # 지원처별 정렬 사본: projects/<slug>/ (목록에 링크하지 않는 주소)
+    for slug, (key, order) in SECTOR_VARIANTS.items():
+        pages[OUT / "projects" / slug] = sector_page(key, order, f"projects/{slug}/")
     pages[OUT / "study"] = study_index(notes)
     for key, ns in notes.items():
         pages[OUT / "study" / key] = topic_page(key, ns)
