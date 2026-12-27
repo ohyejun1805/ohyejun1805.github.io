@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>시각 오도메트리 기반 휠 슬립 예측 - 오예준</title>
+<meta name="description" content="카메라가 본 앞 지형으로 바퀴 슬립을 미리 예측하는 회귀 모델을, 수작업 라벨 없이 학습했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/rapportlabs/roverx/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="시각 오도메트리 기반 휠 슬립 예측 - 오예준">
+<meta property="og:description" content="카메라가 본 앞 지형으로 바퀴 슬립을 미리 예측하는 회귀 모델을, 수작업 라벨 없이 학습했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/rapportlabs/roverx/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><span class="tr-name">오예준</span><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/rapportlabs/" style="view-transition-name: vt-sec-ai">ML/AI</a></nav>
+    <nav class="sections" aria-label="사이트"></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-ai-roverx">시각 오도메트리 기반 휠 슬립 예측</span></h1>
+  <p class="abstract">카메라가 본 앞 지형으로 바퀴 슬립을 미리 예측하는 회귀 모델을, 수작업 라벨 없이 학습했습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>ROVER-X 모래 지형 로버</dd></div><div><dt>활동</dt><dd>캡스톤디자인, 6인 팀, 2026-2</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
+</header>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>7,342</dt><dd>자동 생성한<span>슬립 라벨</span></dd></div><div><dt>13,226</dt><dd>RGB-D 프레임</dd></div><div><dt>3.7<small>초</small></dt><dd>1 m 앞 지형의<span>선행 시간</span></dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">ROVER-X에서 시간 동기화와 VO 기반 슬립 라벨 생성, ResNet18 학습, 평가를 맡았습니다.</p>
+  <ul class="keys measure"><li>VO 이동량과 바퀴 이동량을 비교해 프록시 슬립 라벨 s ≈ 1 − Δd(VO) / Δd(바퀴)를 자동 생성</li><li>0.5–2.0 m 앞 지형 영상을, 나중에 바퀴가 그 지점에 닿는 시점의 슬립과 짝지어 ResNet18 회귀 학습</li><li>인접 프레임이 섞이지 않게 주행 단위로 나누고, 3개 시드 평균을 상수 예측 기준선과 비교</li><li>파일럿 예측기는 아직 기준선을 넘지 못해, 독립 변위 기준과 라벨 개선을 다음 실험으로 설정</li></ul>
+</section>
+<div class="media"><figure><div class="scroll" tabindex="0" role="region" aria-label="데이터 수집부터 슬립 예측까지 도식" style="--dg-min: 52rem;"><svg class="dg" viewBox="0 0 251 27" role="img" aria-labelledby="roverx-roverx-pipe">
+          <title id="roverx-roverx-pipe">ROVER-X 처리 구조. 수행한 단계: RGB-D와 바퀴 로그를 시간 정렬하고, RGB-D 시각 오도메트리로 이동량을 구해 바퀴 이동량과 비교한 프록시 슬립 라벨을 만들고, 앞 지형 영상을 나중의 바퀴 접촉 시점과 연결해 ResNet18 회귀로 슬립을 예측한다. 설계 단계: 예측 슬립으로 바퀴 속도를 보정하고, 적응형 ESKF가 IMU, VO, 바퀴 측정의 신뢰도를 조정한다.</title>
+          <path class="zone" d="M4,6.4 V4.8 H186 V6.4"/><text class="t-zone" x="4" y="3.3">파일럿 수행</text>
+          <path class="zone" d="M196,6.4 V4.8 H247 V6.4"/><text class="t-zone" x="247" y="3.3" text-anchor="end">설계</text>
+          <path class="line main" d="M6,14 H186"/>
+          <path class="line" d="M186,14 H245"/>
+          <path class="term" d="M6,11.8 v4.4"/>
+          <use href="#st-n" x="42" y="14"/><use href="#st-n" x="78" y="14"/><use href="#st-n" x="114" y="14"/><use href="#st-n" x="150" y="14"/><use href="#st-n" x="186" y="14"/><use href="#st-n" x="216" y="14"/><use href="#st-n" x="245" y="14"/>
+          <text class="t-name" x="3.5" y="11.4">RGB-D, 바퀴 로그</text><text class="t-sub" x="3.5" y="19.6">8회 주행</text>
+          <text class="t-name" x="42" y="11.4" text-anchor="middle">시간 정렬</text><text class="t-sub" x="42" y="19.6" text-anchor="middle">바퀴–카메라 −40~−60 ms</text><text class="t-sub" x="42" y="23.2" text-anchor="middle">주행별 상관 0.84–0.97</text>
+          <text class="t-name" x="78" y="11.4" text-anchor="middle">RGB-D VO</text><text class="t-sub" x="78" y="19.6" text-anchor="middle">ORB, PnP RANSAC</text><text class="t-sub" x="78" y="23.2" text-anchor="middle">품질 게이트</text>
+          <text class="t-name" x="114" y="11.4" text-anchor="middle">프록시 슬립 라벨</text><text class="t-sub" x="114" y="19.6" text-anchor="middle">s ≈ 1 − Δd(VO) / Δd(바퀴)</text>
+          <text class="t-name" x="150" y="11.4" text-anchor="middle">앞 지형 연결</text><text class="t-sub" x="150" y="19.6" text-anchor="middle">D = 0.5–2.0 m 앞</text><text class="t-sub" x="150" y="23.2" text-anchor="middle">1 m에서 3.7초 선행</text>
+          <text class="t-name" x="186" y="11.4" text-anchor="middle">ResNet18 회귀</text><text class="t-sub" x="186" y="19.6" text-anchor="middle">슬립 예측 ŝ</text>
+          <text class="t-name" x="216" y="11.4" text-anchor="middle">바퀴 속도 보정</text><text class="t-sub" x="216" y="19.6" text-anchor="middle">v(1 − ŝ)</text>
+          <text class="t-name" x="249" y="11.4" text-anchor="end">적응형 ESKF</text><text class="t-sub" x="249" y="19.6" text-anchor="end">IMU, VO, 바퀴</text><text class="t-sub" x="249" y="23.2" text-anchor="end">신뢰도 조정</text>
+        </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 1</span>데이터 수집부터 슬립 예측까지<span class="src">시간 정렬 → VO → 프록시 라벨 → 앞 지형 연결 → ResNet18</span></figcaption></figure></div>
+<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/campus/"><small>이전</small><span>분할 모델 미세조정과 엣지 가속</span></a><a class="pn-next" href="../../../projects/rapportlabs/vla/"><small>다음</small><span>VLA 로봇 연구동향 분석</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

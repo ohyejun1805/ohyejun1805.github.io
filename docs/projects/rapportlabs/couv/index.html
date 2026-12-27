@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>멀티모달 화재 위험도 모델 - 오예준</title>
+<meta name="description" content="RGB 영상과 열화상, CO 농도를 융합해 화재 위험도 R을 0–1 범위로 추정하는 시계열 모델을 학습했습니다. Jetson에서 추론 시간 중앙값은 33 ms였습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/rapportlabs/couv/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="멀티모달 화재 위험도 모델 - 오예준">
+<meta property="og:description" content="RGB 영상과 열화상, CO 농도를 융합해 화재 위험도 R을 0–1 범위로 추정하는 시계열 모델을 학습했습니다. Jetson에서 추론 시간 중앙값은 33 ms였습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/rapportlabs/couv/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><span class="tr-name">오예준</span><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/rapportlabs/" style="view-transition-name: vt-sec-ai">ML/AI</a></nav>
+    <nav class="sections" aria-label="사이트"></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-ai-couv">멀티모달 화재 위험도 모델</span></h1>
+  <p class="abstract">RGB 영상과 열화상, CO 농도를 융합해 화재 위험도 R을 0–1 범위로 추정하는 시계열 모델을 학습했습니다. Jetson에서 추론 시간 중앙값은 33 ms였습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>Co-UV 화재 순찰 로봇</dd></div><div><dt>활동</dt><dd>인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div><div><dt>수상</dt><dd>Advantech AIoT 대상</dd></div></dl>
+</header>
+<div class="media"><figure><div class="pair"><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>R 0.995</b>실제 불꽃</span></div><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-screen.jpg" alt="태블릿 화면에 띄운 불꽃 영상. 위험도 0.000." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>R 0.000</b>화면 속 불꽃</span></div></div><figcaption><span class="no">그림 1</span>같은 불꽃 외형, 다른 판단<span class="src">녹화 센서 데이터를 Jetson에서 재생해 추론</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>1.03<small>M</small></dt><dd>모델 파라미터</dd></div><div><dt>33<small>ms</small></dt><dd>Jetson 추론 중앙값</dd></div><div><dt>0.0277</dt><dd>미학습 1,370구간<span>평균 절대오차</span></dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">AIoT 단계에서 위험도 모델 학습과 TensorRT 배포를 맡았습니다.</p>
+  <ul class="keys measure"><li>실제 순찰 rosbag에 가상 화원, 오탐 장면을 합성하고, 위험 단계별 R로 라벨링해 학습</li><li>ONNX를 거쳐 TensorRT 엔진으로 변환하고, PC 출력과의 최대 차이가 8e-7 이내인지 확인한 뒤 배포</li><li>학습에 쓰지 않은 1,370개 구간에서 평균 절대오차 0.0277 확인</li></ul>
+</section>
+<div class="media"><figure><div class="scroll" tabindex="0" role="region" aria-label="위험도 추정 네트워크 구조 도식" style="--dg-min: 40rem;"><svg class="dg" viewBox="0 0 187 37" role="img" aria-labelledby="couv-couv-risk">
+          <title id="couv-couv-risk">위험도 추정 네트워크 구조. RGB는 MobileNetV3-Small, 열화상은 열화상 인코더를 거쳐 Depth와 TF로 만든 14×14 정합 격자에서 만난다. 공간 융합 단계에서 CO 특징이 더해지고, GRU가 최근 10프레임을 묶어 0에서 1 사이의 위험도 R을 낸다. R이 0.90 이상으로 3프레임 이어지면 순찰을 멈춘다.</title>
+          <path class="line" d="M4,7 H64 L76,19"/>
+          <path class="line" d="M4,19 H76"/>
+          <path class="line" d="M4,31 H110 L122,19"/>
+          <path class="line main" d="M76,19 H184"/>
+          <path class="term" d="M4,4.8 v4.4"/><path class="term" d="M4,16.8 v4.4"/><path class="term" d="M4,28.8 v4.4"/>
+          <use href="#st-n" x="44" y="7"/><use href="#st-n" x="44" y="19"/><use href="#st-n" x="44" y="31"/>
+          <use href="#st-n" x="84" y="19"/><use href="#st-n" x="122" y="19"/><use href="#st-n" x="146" y="19"/><use href="#st-n" x="168" y="19"/>
+          <path class="term" d="M184,16.8 v4.4"/>
+          <text class="t-name" x="6.6" y="5.6">RGB</text><text class="t-sub" x="6.6" y="11.6">320×240, 10프레임</text>
+          <text class="t-name" x="6.6" y="17.6">열화상</text><text class="t-sub" x="6.6" y="23.6">32×24 원시 온도</text>
+          <text class="t-name" x="6.6" y="29.6">CO</text><text class="t-sub" x="6.6" y="35.6">최근 10초 이력</text>
+          <text class="t-code" x="44" y="4.4" text-anchor="middle">MobileNetV3-Small</text>
+          <text class="t-sub" x="44" y="16.4" text-anchor="middle">열화상 인코더</text>
+          <text class="t-sub" x="44" y="28.4" text-anchor="middle">1D conv</text>
+          <text class="t-name" x="79" y="11.6">정합 격자</text><text class="t-sub" x="79" y="15.6">14×14, Depth, TF</text>
+          <text class="t-name" x="122" y="11.6" text-anchor="middle">공간 융합</text><text class="t-sub" x="122" y="15.6" text-anchor="middle">attention, + CO</text>
+          <text class="t-name" x="146" y="11.6" text-anchor="middle">GRU</text><text class="t-sub" x="146" y="15.6" text-anchor="middle">10프레임 ≈ 2초</text>
+          <text class="t-name" x="168" y="11.6" text-anchor="middle">위험도 R</text><text class="t-sub" x="168" y="15.6" text-anchor="middle">0–1 연속 점수</text>
+          <text class="t-name" x="186" y="25.4" text-anchor="end">순찰 정지</text><text class="t-sub" x="186" y="29.2" text-anchor="end">R ≥ 0.90, 3프레임</text>
+        </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 2</span>위험도 추정 네트워크 구조<span class="src">MobileNetV3-Small, 열화상 인코더, 1D conv → 공간 융합 → GRU, 출처: Co-UV 판넬</span></figcaption></figure></div>
+<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/lab/"><small>이전</small><span>지형 분할 학습과 라벨 정의 수정</span></a><a class="pn-next" href="../../../projects/rapportlabs/campus/"><small>다음</small><span>분할 모델 미세조정과 엣지 가속</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

@@ -387,4 +387,10 @@ VARIANTS = {
         highlight=False,
         overrides={},
     ),
+    "rapportlabs": dict(
+        sector="ai",
+        order=["gigacha", "lab", "couv", "campus", "roverx", "vla", "dispensing"],
+        highlight=True,
+        overrides={},
+    ),
 }

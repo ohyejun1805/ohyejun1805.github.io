@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분할 모델 미세조정과 엣지 가속 - 오예준</title>
+<meta name="description" content="주행 영상으로 YOLOv8n-seg를 미세조정하고 TensorRT FP16을 적용해 추론 지연 시간을 38.5 ms에서 11.2 ms로 단축했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/rapportlabs/campus/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="분할 모델 미세조정과 엣지 가속 - 오예준">
+<meta property="og:description" content="주행 영상으로 YOLOv8n-seg를 미세조정하고 TensorRT FP16을 적용해 추론 지연 시간을 38.5 ms에서 11.2 ms로 단축했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/rapportlabs/campus/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><span class="tr-name">오예준</span><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/rapportlabs/" style="view-transition-name: vt-sec-ai">ML/AI</a></nav>
+    <nav class="sections" aria-label="사이트"></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-ai-campus">분할 모델 미세조정과 엣지 가속</span></h1>
+  <p class="abstract">주행 영상으로 YOLOv8n-seg를 미세조정하고 TensorRT FP16을 적용해 추론 지연 시간을 38.5 ms에서 11.2 ms로 단축했습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>캠퍼스 자율 배송 로봇</dd></div><div><dt>활동</dt><dd>한이음 드림업, 기가차, 5인 팀, 2026.04–10</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
+</header>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>476<small>장</small></dt><dd>Free Path 데이터셋</dd></div><div><dt>0.612</dt><dd>Mask mAP@0.5</dd></div><div><dt>3.4<small>배</small></dt><dd>TensorRT FP16 가속<span>38.5 → 11.2 ms</span></dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">캠퍼스 배송 로봇에서 Free Path 데이터셋 구축, YOLOv8n-seg 미세조정, 검증, 추론 가속을 맡았습니다.</p>
+  <ul class="keys measure"><li>rosbag 300장에서 유사 프레임 110여 장을 빼고 증강해 476장(Train 429, Val 29) 구성</li><li>YOLOv8n-seg 미세조정, Mask mAP@0.5 0.612</li><li>ONNX Runtime으로 바꾸자 Costmap 발행 주기가 13.5% 떨어져, TensorRT FP16으로 전환</li></ul>
+</section>
+<div class="media"><figure><div class="scroll" tabindex="0" role="region" aria-label="데이터셋에서 Costmap까지 도식" style="--dg-min: 40rem;"><svg class="dg" viewBox="0 0 187 37" role="img" aria-labelledby="campus-campus-pipe">
+          <title id="campus-campus-pipe">주행 가능도 산출 구조. 캠퍼스 주행 rosbag에서 만든 Free Path 데이터셋으로 YOLOv8n-seg를 미세조정하고, 분할 결과를 Depth 기반 SRE 격자 비용과 융합해 25×20 셀, 0에서 100 사이의 주행 가능도 Costmap을 만든다. 이 Costmap이 지역 경로계획의 입력이 된다.</title>
+          <path class="line" d="M4,7 H100 L112,19"/>
+          <path class="line" d="M4,31 H100 L112,19"/>
+          <path class="line main" d="M112,19 H184"/>
+          <path class="term" d="M4,4.8 v4.4"/><path class="term" d="M4,28.8 v4.4"/>
+          <use href="#st-n" x="44" y="7"/><use href="#st-n" x="80" y="7"/><use href="#st-n" x="62" y="31"/>
+          <use href="#st-n" x="124" y="19"/><use href="#st-n" x="154" y="19"/>
+          <path class="term" d="M184,16.8 v4.4"/>
+          <text class="t-name" x="6.6" y="5.6">rosbag</text><text class="t-sub" x="6.6" y="11.6">캠퍼스 실주행</text>
+          <text class="t-name" x="44" y="4.4" text-anchor="middle">정제, 증강</text><text class="t-sub" x="44" y="11.6" text-anchor="middle">300 → 190 → 476장</text>
+          <text class="t-code" x="80" y="4.4" text-anchor="middle">YOLOv8n-seg</text><text class="t-sub" x="80" y="11.6" text-anchor="middle">Free Path 미세조정</text>
+          <text class="t-name" x="6.6" y="29.6">Depth</text><text class="t-sub" x="6.6" y="35.6">D455 점군</text>
+          <text class="t-name" x="62" y="28.4" text-anchor="middle">SRE 격자 비용</text><text class="t-sub" x="62" y="35.6" text-anchor="middle">20 cm, 팀원 설계</text>
+          <text class="t-name" x="124" y="11.6" text-anchor="middle">Costmap 융합</text><text class="t-sub" x="124" y="15.6" text-anchor="middle">Free Path ×0.6</text>
+          <text class="t-name" x="154" y="11.6" text-anchor="middle">주행 가능도</text><text class="t-sub" x="154" y="15.6" text-anchor="middle">25×20 셀, 0–100</text>
+          <text class="t-name" x="186" y="25.4" text-anchor="end">지역 경로계획</text><text class="t-sub" x="186" y="29.2" text-anchor="end">A*, 팀원 담당</text>
+        </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 1</span>데이터셋에서 Costmap까지<span class="src">SRE 격자 설계와 A* 경로계획은 팀원 담당, 출처: 결과보고서를 재구성</span></figcaption></figure></div>
+<p class="cond"><b>조건</b>TensorRT FP16 추론 시간은 Jetson AGX Orin급 환경 기준이며, 정확도 손실은 0.5% 이내입니다.</p>
+<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/couv/"><small>이전</small><span>멀티모달 화재 위험도 모델</span></a><a class="pn-next" href="../../../projects/rapportlabs/roverx/"><small>다음</small><span>시각 오도메트리 기반 휠 슬립 예측</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

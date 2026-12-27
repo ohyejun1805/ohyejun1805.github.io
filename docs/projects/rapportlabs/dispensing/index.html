@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>접착제 도포 폭 측정 모델 비교 - 오예준</title>
+<meta name="description" content="도포 폭의 평균 절대 오차(MAE)는 HSV가 0.083 mm로 U-Net보다 0.006 mm 작았습니다. 반면 최대 오차는 HSV가 2.56 mm, U-Net이 0.22 mm였습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/rapportlabs/dispensing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="접착제 도포 폭 측정 모델 비교 - 오예준">
+<meta property="og:description" content="도포 폭의 평균 절대 오차(MAE)는 HSV가 0.083 mm로 U-Net보다 0.006 mm 작았습니다. 반면 최대 오차는 HSV가 2.56 mm, U-Net이 0.22 mm였습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/rapportlabs/dispensing/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><span class="tr-name">오예준</span><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/rapportlabs/" style="view-transition-name: vt-sec-ai">ML/AI</a></nav>
+    <nav class="sections" aria-label="사이트"></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-ai-dispensing">접착제 도포 폭 측정 모델 비교</span></h1>
+  <p class="abstract">도포 폭의 평균 절대 오차(MAE)는 HSV가 0.083 mm로 U-Net보다 0.006 mm 작았습니다. 반면 최대 오차는 HSV가 2.56 mm, U-Net이 0.22 mm였습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>접착제 도포 시뮬레이터</dd></div><div><dt>활동</dt><dd>가상 설비, 합성 영상 기반 검증</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
+</header>
+<div class="media"><section><p class="cap"><span class="no">표 1</span>합성 영상 평가, 폭 보정 전</p><div class="scroll" tabindex="0" role="region" aria-label="합성 영상 평가, 폭 보정 전"><table class="t-res"><thead><tr><th>지표</th><th class="n">HSV</th><th class="n">U-Net</th></tr></thead><tbody><tr><td class="k">mIoU</td><td class="n">0.837</td><td class="n after">0.978</td></tr><tr><td class="k">폭 MAE (mm)</td><td class="n">0.083</td><td class="n after">0.089</td></tr><tr><td class="k">폭 RMSE (mm)</td><td class="n">0.390</td><td class="n after">0.107</td></tr><tr><td class="k">최대 오차 (mm)</td><td class="n">2.56</td><td class="n after">0.22</td></tr></tbody></table></div></section></div>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">가상 카메라로 영상과 정답 마스크를 함께 생성하고, 경량 U-Net과 OpenCV 채도 임계값 방식을 동일한 합성 시험 영상 70장으로 평가했습니다.</p>
+  <ul class="keys measure"><li>벨트와 제품, 접착제를 픽셀 단위로 구분해 도포 폭과 끊김 길이를 계산</li><li>그림자 때문에 접착제 경계를 놓치는 경우를 확인하고 큰 오차에 민감한 RMSE를 함께 비교</li><li>U-Net을 ONNX로 변환한 뒤 변환 전후 픽셀 판정이 일치하는지 확인</li></ul>
+</section>
+<p class="cond"><b>조건</b>실제 설비 영상은 학습과 평가에 사용하지 않았습니다.</p>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/disp2.webp"><img src="../../../photos/disp2.webp" alt="제품 색상과 조명, 접착제 형상 및 끊김 조건을 달리한 가상 영상" width="1920" height="810" loading="lazy" decoding="async"></a><figcaption><b>합성 학습 데이터</b>제품 색상과 조명, 접착제 형상 및 끊김 조건을 달리한 가상 영상</figcaption></figure><figure><a class="zoom" href="../../../photos/disp3.webp"><img src="../../../photos/disp3.webp" alt="에포크별 학습 및 검증 손실과 검증 IoU의 변화" width="1210" height="440" loading="lazy" decoding="async"></a><figcaption><b>U-Net 학습 곡선</b>에포크별 학습 및 검증 손실과 검증 IoU의 변화</figcaption></figure><figure><a class="zoom" href="../../../photos/disp4.webp"><img src="../../../photos/disp4.webp" alt="왼쪽부터 원본, 정답, HSV, 적응형 기법, U-Net의 분할 결과" width="1920" height="864" loading="lazy" decoding="async"></a><figcaption><b>분할 알고리즘 비교</b>왼쪽부터 원본, 정답, HSV, 적응형 기법, U-Net의 분할 결과</figcaption></figure><figure><a class="zoom" href="../../../photos/disp5.webp"><img src="../../../photos/disp5.webp" alt="어두운 배경에서의 오검출과 반사광에 의한 접착제 영역 누락" width="1920" height="540" loading="lazy" decoding="async"></a><figcaption><b>HSV 임계값 방식의 오류</b>어두운 배경에서의 오검출과 반사광에 의한 접착제 영역 누락</figcaption></figure><figure><a class="zoom" href="../../../photos/disp6.webp"><img src="../../../photos/disp6.webp" alt="저조도 도포 영상과 정답, HSV, U-Net의 경계 추정 결과" width="1200" height="400" loading="lazy" decoding="async"></a><figcaption><b>그림자 구간의 경계 검출</b>저조도 도포 영상과 정답, HSV, U-Net의 경계 추정 결과</figcaption></figure></div></section>
+<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/vla/"><small>이전</small><span>VLA 로봇 연구동향 분석</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>
