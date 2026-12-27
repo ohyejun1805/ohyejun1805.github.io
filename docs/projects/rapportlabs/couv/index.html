@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>멀티모달 화재 위험도 모델 - 오예준</title>
-<meta name="description" content="RGB 영상과 열화상, CO 농도를 융합해 화재 위험도 R을 0–1 범위로 추정하는 시계열 모델을 학습했습니다. Jetson에서 추론 시간 중앙값은 33 ms였습니다.">
+<meta name="description" content="RGB 영상, 열화상, CO 농도 시계열을 융합해 0–1 위험도를 예측하는 모델을 학습하고, 학습에 쓰지 않은 1,370개 구간에서 따로 평가했습니다.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/rapportlabs/couv/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="멀티모달 화재 위험도 모델 - 오예준">
-<meta property="og:description" content="RGB 영상과 열화상, CO 농도를 융합해 화재 위험도 R을 0–1 범위로 추정하는 시계열 모델을 학습했습니다. Jetson에서 추론 시간 중앙값은 33 ms였습니다.">
+<meta property="og:description" content="RGB 영상, 열화상, CO 농도 시계열을 융합해 0–1 위험도를 예측하는 모델을 학습하고, 학습에 쓰지 않은 1,370개 구간에서 따로 평가했습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/rapportlabs/couv/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -37,7 +37,7 @@
 <article class="page doc project">
 <header class="tb">
   <h1><span class="vt" style="view-transition-name: vt-p-ai-couv">멀티모달 화재 위험도 모델</span></h1>
-  <p class="abstract">RGB 영상과 열화상, CO 농도를 융합해 화재 위험도 R을 0–1 범위로 추정하는 시계열 모델을 학습했습니다. Jetson에서 추론 시간 중앙값은 33 ms였습니다.</p>
+  <p class="abstract">RGB 영상, 열화상, CO 농도 시계열을 융합해 0–1 위험도를 예측하는 모델을 학습하고, 학습에 쓰지 않은 1,370개 구간에서 따로 평가했습니다.</p>
   <dl class="byline"><div><dt>프로젝트</dt><dd>Co-UV 화재 순찰 로봇</dd></div><div><dt>활동</dt><dd>인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div><div><dt>수상</dt><dd>Advantech AIoT 대상</dd></div></dl>
 </header>
 <div class="media"><figure><div class="pair"><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>R 0.995</b>실제 불꽃</span></div><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-screen.jpg" alt="태블릿 화면에 띄운 불꽃 영상. 위험도 0.000." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>R 0.000</b>화면 속 불꽃</span></div></div><figcaption><span class="no">그림 1</span>같은 불꽃 외형, 다른 판단<span class="src">녹화 센서 데이터를 Jetson에서 재생해 추론</span></figcaption></figure></div>
@@ -45,7 +45,7 @@
 <section class="sec sec-tight" aria-labelledby="rl-role">
   <h2 id="rl-role">맡은 일</h2>
   <p class="measure">AIoT 단계에서 위험도 모델 학습과 TensorRT 배포를 맡았습니다.</p>
-  <ul class="keys measure"><li>실제 순찰 rosbag에 가상 화원, 오탐 장면을 합성하고, 위험 단계별 R로 라벨링해 학습</li><li>ONNX를 거쳐 TensorRT 엔진으로 변환하고, PC 출력과의 최대 차이가 8e-7 이내인지 확인한 뒤 배포</li><li>학습에 쓰지 않은 1,370개 구간에서 평균 절대오차 0.0277 확인</li></ul>
+  <ul class="keys measure"><li>실제 순찰 데이터에 가상 화원과 헷갈리기 쉬운 장면(핫팩, 화면 속 불꽃, 손전등)을 합성해 학습</li><li>학습에 쓰지 않은 1,370개 구간에서 평균 절대오차 0.0277</li><li>ONNX, TensorRT로 변환한 뒤 원래 모델과의 출력 차이가 8e-7 이내인지 확인하고 배포</li></ul>
 </section>
 <div class="media"><figure><div class="scroll" tabindex="0" role="region" aria-label="위험도 추정 네트워크 구조 도식" style="--dg-min: 40rem;"><svg class="dg" viewBox="0 0 187 37" role="img" aria-labelledby="couv-couv-risk">
           <title id="couv-couv-risk">위험도 추정 네트워크 구조. RGB는 MobileNetV3-Small, 열화상은 열화상 인코더를 거쳐 Depth와 TF로 만든 14×14 정합 격자에서 만난다. 공간 융합 단계에서 CO 특징이 더해지고, GRU가 최근 10프레임을 묶어 0에서 1 사이의 위험도 R을 낸다. R이 0.90 이상으로 3프레임 이어지면 순찰을 멈춘다.</title>
@@ -70,7 +70,7 @@
           <text class="t-name" x="186" y="25.4" text-anchor="end">순찰 정지</text><text class="t-sub" x="186" y="29.2" text-anchor="end">R ≥ 0.90, 3프레임</text>
         </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 2</span>위험도 추정 네트워크 구조<span class="src">MobileNetV3-Small, 열화상 인코더, 1D conv → 공간 융합 → GRU, 출처: Co-UV 판넬</span></figcaption></figure></div>
 <section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/couv-test-lighter.webp"><img src="../../../photos/couv-test-lighter.webp" alt="실제 불꽃은 위험도 1.000" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>라이터 불꽃</b>실제 불꽃은 위험도 1.000</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-test-torch.webp"><img src="../../../photos/couv-test-torch.webp" alt="실제 불꽃은 위험도 1.000" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>토치 불꽃</b>실제 불꽃은 위험도 1.000</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-test-hotpack.webp"><img src="../../../photos/couv-test-hotpack.webp" alt="뜨겁지만 불꽃이 아닌 열원은 위험도 0.352" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>핫팩</b>뜨겁지만 불꽃이 아닌 열원은 위험도 0.352</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-test-screen.webp"><img src="../../../photos/couv-test-screen.webp" alt="노트북 화면에 띄운 불꽃 영상은 위험도 0.000" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>화면 속 불꽃</b>노트북 화면에 띄운 불꽃 영상은 위험도 0.000</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-test-flashlight.webp"><img src="../../../photos/couv-test-flashlight.webp" alt="밝은 빛만 있는 장면은 위험도 0.000" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>손전등</b>밝은 빛만 있는 장면은 위험도 0.000</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-test-hand.webp"><img src="../../../photos/couv-test-hand.webp" alt="체온 정도의 열원은 위험도 0.000" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>손</b>체온 정도의 열원은 위험도 0.000</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-timeseries.webp"><img src="../../../photos/couv-timeseries.webp" alt="위에서부터 위험도, 최고 온도, CO, 이동, 열화상 프레임. 빨간 선이 정지 시점" width="1200" height="1028" loading="lazy" decoding="async"></a><figcaption><b>순찰 4회차 시계열</b>위에서부터 위험도, 최고 온도, CO, 이동, 열화상 프레임. 빨간 선이 정지 시점</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-model-arch.webp"><img src="../../../photos/couv-model-arch.webp" alt="센서별 인코더, 열화상 기준 공간 융합, 시간 집계 후 위험도 출력" width="1071" height="509" loading="lazy" decoding="async"></a><figcaption><b>모델 구조</b>센서별 인코더, 열화상 기준 공간 융합, 시간 집계 후 위험도 출력</figcaption></figure><figure><a class="zoom" href="../../../photos/p4-rgb-thermal.jpg"><img src="../../../photos/p4-rgb-thermal.jpg" alt="RGB 영상 위에 열화상 온도를 겹친 화면" width="1230" height="785" loading="lazy" decoding="async"></a><figcaption><b>RGB와 열화상 정합</b>RGB 영상 위에 열화상 온도를 겹친 화면</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-real-stop.webp"><img src="../../../photos/couv-real-stop.webp" alt="주행 중 라이터 불꽃을 감지해 순찰을 멈춘 화면" width="776" height="546" loading="lazy" decoding="async"></a><figcaption><b>실차에서 순찰 정지</b>주행 중 라이터 불꽃을 감지해 순찰을 멈춘 화면</figcaption></figure></div></section>
-<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/lab/"><small>이전</small><span>지형 분할 학습과 라벨 정의 수정</span></a><a class="pn-next" href="../../../projects/rapportlabs/campus/"><small>다음</small><span>분할 모델 미세조정과 엣지 가속</span></a></nav>
+<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/lab/"><small>이전</small><span>라벨 노이즈 진단과 클래스 재정의</span></a><a class="pn-next" href="../../../projects/rapportlabs/campus/"><small>다음</small><span>분할 모델 미세조정과 배포 후 재측정</span></a></nav>
 </article>
 </main>
 <footer class="foot">

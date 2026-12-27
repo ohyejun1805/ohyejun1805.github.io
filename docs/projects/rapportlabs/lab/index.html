@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>지형 분할 학습과 라벨 정의 수정 - 오예준</title>
-<meta name="description" content="성능이 낮은 원인을 모델 구조가 아니라 라벨 정의에서 찾았습니다.">
+<title>라벨 노이즈 진단과 클래스 재정의 - 오예준</title>
+<meta name="description" content="흙길 클래스만 IoU가 0.06으로 낮았습니다. 혼동 행렬로 원인을 추적해 모델이 아니라 라벨 정의에서 찾았습니다.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/rapportlabs/lab/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="지형 분할 학습과 라벨 정의 수정 - 오예준">
-<meta property="og:description" content="성능이 낮은 원인을 모델 구조가 아니라 라벨 정의에서 찾았습니다.">
+<meta property="og:title" content="라벨 노이즈 진단과 클래스 재정의 - 오예준">
+<meta property="og:description" content="흙길 클래스만 IoU가 0.06으로 낮았습니다. 혼동 행렬로 원인을 추적해 모델이 아니라 라벨 정의에서 찾았습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/rapportlabs/lab/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -36,9 +36,9 @@
 <main id="main">
 <article class="page doc project">
 <header class="tb">
-  <h1><span class="vt" style="view-transition-name: vt-p-ai-lab">지형 분할 학습과 라벨 정의 수정</span></h1>
-  <p class="abstract">성능이 낮은 원인을 모델 구조가 아니라 라벨 정의에서 찾았습니다.</p>
-  <dl class="byline"><div><dt>프로젝트</dt><dd>학부연구생</dd></div><div><dt>활동</dt><dd>지형 분할, PX4, ROS2, OpenVINS</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
+  <h1><span class="vt" style="view-transition-name: vt-p-ai-lab">라벨 노이즈 진단과 클래스 재정의</span></h1>
+  <p class="abstract">흙길 클래스만 IoU가 0.06으로 낮았습니다. 혼동 행렬로 원인을 추적해 모델이 아니라 라벨 정의에서 찾았습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>인하대학교 CORA Lab 학부연구생</dd></div><div><dt>활동</dt><dd>지형 분할, GOOSE 데이터셋, 2026.01–09</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
 </header>
 <div class="media"><figure><div class="ph" style="--ar: 1111 / 1108; --pos: 50% 50%;"><img src="../../../photos/p6-terrain-compare.png" alt="지형 분할 결과 세 장면. 왼쪽부터 원본 영상, 정답 라벨, 모델 예측." width="1111" height="1108" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>원본, 정답 라벨, 예측 비교<span class="src">흙길과 자갈길이 섞여 보이는 구간</span></figcaption></figure></div>
 <section class="sec sec-tight" aria-labelledby="rl-role">
@@ -47,7 +47,7 @@
   <ul class="keys measure"><li>클래스별 IoU에서 dirt만 0.06으로 낮은 것을 확인</li><li>혼동 분석으로 실제 dirt의 44%가 gravel로 예측되는 것을 찾고, 원본 영상에서 라벨이 섞인 원인 확인</li><li>gravel의 다져진 흙길을 dirt로 통합하고 목표 돌길을 rocky_road로 새로 정의</li></ul>
 </section>
 <section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/terrain0.webp"><img src="../../../photos/terrain0.webp" alt="숲길과 흙길의 RGB 원본과 클래스별 분할 마스크 비교" width="1266" height="2390" loading="lazy" decoding="async"></a><figcaption><b>노면 유형별 분할 결과</b>숲길과 흙길의 RGB 원본과 클래스별 분할 마스크 비교</figcaption></figure><figure><a class="zoom" href="../../../photos/terrain1.webp"><img src="../../../photos/terrain1.webp" alt="포장도로, 식생, 흙길과 장애물의 분할 결과를 원본 영상에 중첩" width="1489" height="1897" loading="lazy" decoding="async"></a><figcaption><b>주행 장면의 마스크 투영</b>포장도로, 식생, 흙길과 장애물의 분할 결과를 원본 영상에 중첩</figcaption></figure></div></section>
-<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/gigacha/"><small>이전</small><span>검출 모델 데이터 보강과 평가 설계</span></a><a class="pn-next" href="../../../projects/rapportlabs/couv/"><small>다음</small><span>멀티모달 화재 위험도 모델</span></a></nav>
+<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/gigacha/"><small>이전</small><span>데이터 분포 분석과 보강</span></a><a class="pn-next" href="../../../projects/rapportlabs/couv/"><small>다음</small><span>멀티모달 화재 위험도 모델</span></a></nav>
 </article>
 </main>
 <footer class="foot">

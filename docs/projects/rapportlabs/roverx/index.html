@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>시각 오도메트리 기반 휠 슬립 예측 - 오예준</title>
-<meta name="description" content="카메라가 본 앞 지형으로 바퀴 슬립을 미리 예측하는 회귀 모델을, 수작업 라벨 없이 학습했습니다.">
+<title>자동 생성 라벨로 슬립 회귀 학습 - 오예준</title>
+<meta name="description" content="사람이 라벨을 달 수 없는 바퀴 슬립을, 시각 오도메트리로 라벨을 자동 생성해 회귀 모델로 학습하고 상수 예측 기준선과 비교했습니다.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/rapportlabs/roverx/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="시각 오도메트리 기반 휠 슬립 예측 - 오예준">
-<meta property="og:description" content="카메라가 본 앞 지형으로 바퀴 슬립을 미리 예측하는 회귀 모델을, 수작업 라벨 없이 학습했습니다.">
+<meta property="og:title" content="자동 생성 라벨로 슬립 회귀 학습 - 오예준">
+<meta property="og:description" content="사람이 라벨을 달 수 없는 바퀴 슬립을, 시각 오도메트리로 라벨을 자동 생성해 회귀 모델로 학습하고 상수 예측 기준선과 비교했습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/rapportlabs/roverx/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -36,8 +36,8 @@
 <main id="main">
 <article class="page doc project">
 <header class="tb">
-  <h1><span class="vt" style="view-transition-name: vt-p-ai-roverx">시각 오도메트리 기반 휠 슬립 예측</span></h1>
-  <p class="abstract">카메라가 본 앞 지형으로 바퀴 슬립을 미리 예측하는 회귀 모델을, 수작업 라벨 없이 학습했습니다.</p>
+  <h1><span class="vt" style="view-transition-name: vt-p-ai-roverx">자동 생성 라벨로 슬립 회귀 학습</span></h1>
+  <p class="abstract">사람이 라벨을 달 수 없는 바퀴 슬립을, 시각 오도메트리로 라벨을 자동 생성해 회귀 모델로 학습하고 상수 예측 기준선과 비교했습니다.</p>
   <dl class="byline"><div><dt>프로젝트</dt><dd>ROVER-X 모래 지형 로버</dd></div><div><dt>활동</dt><dd>캡스톤디자인, 6인 팀, 2026-2</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
 </header>
 <div class="media"><figure><div class="pair"><div><div class="ph" style="--ar: 700 / 871;"><img src="../../../photos/r2-rover-day.jpg" alt="주간 모래 지형을 달리는 Leo Rover." width="700" height="871" loading="lazy" decoding="async"></div><span class="tag">주간 주행</span></div><div><div class="ph" style="--ar: 700 / 871;"><img src="../../../photos/r2-rover-dusk.jpg" alt="저조도 조건의 모래 지형 주행." width="700" height="871" loading="lazy" decoding="async"></div><span class="tag">저조도 주행</span></div></div><figcaption><span class="no">그림 1</span>데이터를 모은 모래 지형 주행</figcaption></figure></div>
@@ -65,7 +65,7 @@
           <text class="t-name" x="249" y="11.4" text-anchor="end">적응형 ESKF</text><text class="t-sub" x="249" y="19.6" text-anchor="end">IMU, VO, 바퀴</text><text class="t-sub" x="249" y="23.2" text-anchor="end">신뢰도 조정</text>
         </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 2</span>데이터 수집부터 슬립 예측까지<span class="src">시간 정렬 → VO → 프록시 라벨 → 앞 지형 연결 → ResNet18</span></figcaption></figure></div>
 <section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/r2-rover-sand.jpg"><img src="../../../photos/r2-rover-sand.jpg" alt="슬립이 생기는 고슬립 구간" width="700" height="871" loading="lazy" decoding="async"></a><figcaption><b>바퀴 자국이 남은 모래</b>슬립이 생기는 고슬립 구간</figcaption></figure></div></section>
-<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/campus/"><small>이전</small><span>분할 모델 미세조정과 엣지 가속</span></a><a class="pn-next" href="../../../projects/rapportlabs/vla/"><small>다음</small><span>VLA 로봇 연구동향 분석</span></a></nav>
+<nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/campus/"><small>이전</small><span>분할 모델 미세조정과 배포 후 재측정</span></a><a class="pn-next" href="../../../projects/rapportlabs/dispensing/"><small>다음</small><span>합성 데이터로 분할 모델 평가</span></a></nav>
 </article>
 </main>
 <footer class="foot">

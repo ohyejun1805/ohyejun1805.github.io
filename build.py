@@ -405,14 +405,15 @@ def variant_entries(v: dict) -> list[dict]:
     return [{**by_id[i], **v.get("overrides", {}).get(i, {})} for i in v["order"]]
 
 
-def sector_page(key: str, entries: list[dict] | None = None, path: str | None = None, highlight: bool = True) -> str:
-    """entries와 path를 주면 지원처별 사본(사이트에 링크하지 않는 주소)을 만든다."""
-    s = SECTORS[key]
+def sector_page(key: str, entries: list[dict] | None = None, path: str | None = None, highlight: bool = True,
+                sector_over: dict | None = None) -> str:
+    """entries와 path를 주면 지원처별 사본(사이트에 링크하지 않는 주소)을 만든다. sector_over는 분야 소개 문구를 바꾼다."""
+    s = {**SECTORS[key], **(sector_over or {})}
     depth, root = 2, "../../"
     entries = entries or ENTRIES[key]
     rows = []
     for e in entries:
-        pname, pmeta = PROJECTS[e["id"]]
+        pname, pmeta = e.get("proj") or PROJECTS[e["id"]]
         meta = pmeta if e["title"] == pname else f"{pname}, {pmeta}"
         thumb, pos = entry_thumb(key, e)
         award = f'<span class="row-a">수상: {e["award"]}</span>' if e.get("award") else ""
@@ -496,7 +497,7 @@ def project_page(key: str, i: int, entries: list[dict] | None = None, base: str 
     e = entries[i]
     pid = e["id"]
     depth, root = 3, "../../../"
-    pname, pmeta = PROJECTS[pid]
+    pname, pmeta = e.get("proj") or PROJECTS[pid]
     keys = "".join(f"<li>{k}</li>" for k in e["keys"])
     media = "".join(e.get("media") or [])
     wide = e.get("wide") or ""
@@ -793,7 +794,7 @@ def main() -> None:
     # 지원처별 사본: projects/<slug>/ 와 그 아래 프로젝트 페이지 (사이트에 링크하지 않는 주소)
     for slug, v in VARIANTS.items():
         ves = variant_entries(v)
-        pages[OUT / "projects" / slug] = sector_page(v["sector"], ves, f"projects/{slug}/", v.get("highlight", True))
+        pages[OUT / "projects" / slug] = sector_page(v["sector"], ves, f"projects/{slug}/", v.get("highlight", True), v.get("sector_over"))
         for i, e in enumerate(ves):
             pages[OUT / "projects" / slug / e["id"]] = project_page(v["sector"], i, ves, f"projects/{slug}")
     pages[OUT / "study"] = study_index(notes)
