@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제어와 상태 추정 - 오예준 기술 공부</title>
+<meta name="description" content="칼만 필터, 쿼터니언, 단일 루프와 이중 루프 PID.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/control/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="제어와 상태 추정 - 오예준 기술 공부">
+<meta property="og:description" content="칼만 필터, 쿼터니언, 단일 루프와 이중 루프 PID.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/control/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../study/" style="view-transition-name: vt-study">기술 공부</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/" aria-current="true">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-topic-control">제어와 상태 추정</span></h1>
+  <p class="abstract">칼만 필터, 쿼터니언, 단일 루프와 이중 루프 PID.</p>
+  <dl class="byline"><div><dt>노트</dt><dd>4편</dd></div></dl>
+</header>
+<ol class="contents"><li><a class="row" href="kalman-filter/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-control-kalman-filter">칼만 필터와 칼만 게인</span></span><span class="row-m">개념, 자율주행 동아리</span><span class="row-d">예측과 측정 중 어느 쪽을 더 믿을지 정하는 칼만 게인을 스칼라 식과 행렬 식으로 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="quaternion/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-control-quaternion">쿼터니언으로 회전 표현하기</span></span><span class="row-m">개념, 자율주행 동아리</span><span class="row-d">쿼터니언의 네 값이 회전축과 회전각을 어떻게 담는지 정리하고 자주 쓰는 회전 값을 표로 모았습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="single-pid/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-control-single-pid">Single-loop PID 제어</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">드론 자세 제어 강의를 따라 P, I, D 세 항의 역할과 derivative kick, integral windup 대처법을 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="double-pid/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-control-double-pid">Double-loop PID 제어</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">각도 루프 안에 각속도 루프를 넣은 이중 루프 PID가 single-loop의 진동과 처짐을 어떻게 줄이는지 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ol>
+</div>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

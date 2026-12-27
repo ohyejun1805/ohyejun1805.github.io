@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiDAR 객체 추적 전체 흐름 - 오예준 기술 공부</title>
+<meta name="description" content="점군을 물체 단위로 묶고 상자를 맞춘 뒤, 이전 프레임의 track과 짝지어 EKF로 갱신하는 추적 흐름을 한눈에 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/tracking/pipeline/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LiDAR 객체 추적 전체 흐름 - 오예준 기술 공부">
+<meta property="og:description" content="점군을 물체 단위로 묶고 상자를 맞춘 뒤, 이전 프레임의 track과 짝지어 EKF로 갱신하는 추적 흐름을 한눈에 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/tracking/pipeline/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/tracking/" style="view-transition-name: vt-topic-tracking">LiDAR 인지와 추적</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-tracking-pipeline">LiDAR 객체 추적 전체 흐름</span></h1>
+  <p class="abstract">점군을 물체 단위로 묶고 상자를 맞춘 뒤, 이전 프레임의 track과 짝지어 EKF로 갱신하는 추적 흐름을 한눈에 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>구현 기록</dd></div><div><dt>출처</dt><dd>자율주행 동아리</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/gigacha/">기가차 자율주행 동아리</a></dd></div><div><dt>핵심어</dt><dd>LiDAR, 다중 객체 추적, 데이터 연관, MORAI</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p>자율주행차가 주변 차를 피하거나 따라가려면 물체가 지금 어디 있는지뿐 아니라 어느 방향으로 얼마나 빨리 움직이는지 알아야 합니다. LiDAR는 매 프레임 점의 집합만 주므로, 점을 물체 단위로 묶고 프레임 사이에서 같은 물체를 이어 붙여야 속도와 방향을 구할 수 있습니다. 자율주행 동아리 기가차(THE GIGACHA)에서 MORAI 시뮬레이터의 LiDAR 데이터로 이 과정을 공부하고 추적 코드에 적용했습니다.</p>
+<blockquote>
+<p>한 프레임 안에서는 어떤 점들이 한 물체인지를, 프레임 사이에서는 이 물체가 아까 본 그 물체인지를 풉니다.</p>
+</blockquote>
+<h2 id="전체-흐름">전체 흐름</h2>
+<p>추적은 네 단계로 나뉩니다. 앞의 두 단계는 한 프레임 안에서 물체를 찾고, 뒤의 두 단계는 프레임 사이에서 같은 물체를 이어 상태를 추정합니다. 이 주제의 노트들도 이 순서대로 이어집니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>쓰는 방법</th>
+<th>관련 노트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>군집화</td>
+<td>가까운 점끼리 묶어 물체 후보를 만듭니다</td>
+<td>KD-tree로 이웃 점 탐색</td>
+<td>KD-tree와 이웃 점 탐색</td>
+</tr>
+<tr>
+<td>상자 맞추기</td>
+<td>군집마다 중심, 크기, 방향(yaw)을 구합니다</td>
+<td>L-shape fitting</td>
+<td>L-shape fitting으로 상자와 방향 구하기</td>
+</tr>
+<tr>
+<td>데이터 연관</td>
+<td>기존 track과 새 detection의 짝을 정합니다</td>
+<td>Mahalanobis 거리, Hungarian 알고리즘</td>
+<td>Mahalanobis 거리와 게이팅, Hungarian 알고리즘으로 짝 정하기</td>
+</tr>
+<tr>
+<td>상태 추정</td>
+<td>짝이 정해진 track의 위치, 속도, 방향을 갱신합니다</td>
+<td>EKF, CTRV 모델</td>
+<td>EKF와 CTRV 모델로 객체 추적</td>
+</tr>
+</tbody>
+</table></div>
+<p>여기서 track은 여러 프레임에 걸쳐 따라가고 있는 물체 하나의 기록이고, detection은 이번 프레임에서 새로 찾은 물체 상자입니다. 데이터 연관은 결국 어느 detection이 어느 track의 다음 모습인지 정하는 문제입니다.</p>
+<h2 id="한-프레임의-처리-순서">한 프레임의 처리 순서</h2>
+<p>동아리 코드는 군집화 코드와 추적 노드가 나뉘어 있습니다. 추적 노드(ROS 1, C++)는 상자 목록을 <code>vision_msgs/Detection3DArray</code> 메시지로 받아 아래 순서로 처리합니다.</p>
+<ol>
+<li><strong>측정값 꺼내기</strong>: detection마다 상자 중심(<code>getCenter</code>)과, 상자 방향 quaternion에서 뽑은 yaw(<code>getYawFromQuaternion</code>)를 측정값으로 씁니다.</li>
+<li><strong>예측</strong>: 모든 track의 EKF를 지난 처리 이후 흐른 시간 dt만큼 앞으로 굴려, 이번 프레임에 있을 위치와 그 불확실성(공분산)을 구합니다.</li>
+<li><strong>비용 행렬</strong>: track(행)과 detection(열)의 모든 쌍에 대해 예측 위치와 detection 중심 사이의 Mahalanobis 거리를 계산합니다. 문턱(<code>gating_threshold_</code>)을 넘는 쌍은 비용을 1e6으로 둬 사실상 후보에서 뺍니다.</li>
+<li><strong>할당</strong>: Hungarian 알고리즘으로 비용 합이 가장 작은 짝을 고르고, 고른 짝이라도 거리가 <code>max_mahalanobis_distance_</code>보다 크면 취소합니다.</li>
+<li><strong>갱신</strong>: 짝이 정해진 track은 detection의 중심과 yaw로 EKF를 갱신합니다.</li>
+<li><strong>track 관리</strong>: 짝이 없는 detection은 새 track의 후보가 되고, 짝을 찾지 못한 track은 놓친 프레임 수(<code>disappeared_count</code>)가 쌓입니다. 놓쳐도 되는 프레임 수의 상한은 <code>max_disappeared_frames_</code>로 둡니다.</li>
+<li><strong>출력</strong>: 추적 결과와 RViz 표시용 marker를 발행합니다.</li>
+</ol>
+<p>예측, 연관, 갱신이 매 프레임 한 묶음으로 돕니다. 연관 단계가 EKF의 예측 위치와 공분산을 그대로 쓰기 때문에, 예측이 좋아야 짝도 잘 맞습니다.</p>
+<h2 id="단계-사이를-오가는-데이터">단계 사이를 오가는 데이터</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>입력</th>
+<th>출력</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>군집화</td>
+<td>한 프레임의 점군</td>
+<td>물체별 점 묶음(cluster)</td>
+</tr>
+<tr>
+<td>상자 맞추기</td>
+<td>cluster 하나</td>
+<td>중심 x, y, z와 길이, 폭, 높이, yaw (<code>BoxInfo</code>)</td>
+</tr>
+<tr>
+<td>데이터 연관</td>
+<td>예측된 track 목록, detection 목록</td>
+<td>track별 짝 detection 번호(없으면 -1), 짝 없는 detection 목록</td>
+</tr>
+<tr>
+<td>상태 추정</td>
+<td>짝이 된 detection의 중심과 yaw</td>
+<td>위치, 속력, yaw, yaw rate 추정값과 공분산</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="코드에서-보기">코드에서 보기</h2>
+<p>동아리 추적 노드(<code>GigachaLidarTracking</code>)에서 track 하나가 들고 있는 정보입니다. 원래 추적 코드에서 track마다 들고 있던 필터를 EKF로 바꿨습니다.</p>
+<div class="code"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">Track</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">track_id</span><span class="p">;</span><span class="w">                        </span><span class="c1">// track 고유 번호</span>
+<span class="w">    </span><span class="n">ExtendedKalmanFilter</span><span class="w"> </span><span class="n">kf</span><span class="p">;</span><span class="w">             </span><span class="c1">// 상태 추정기 (기존 필터를 EKF로 교체)</span>
+<span class="w">    </span><span class="n">vision_msgs</span><span class="o">::</span><span class="n">Detection3D</span><span class="w"> </span><span class="n">detection</span><span class="p">;</span><span class="w">  </span><span class="c1">// 마지막으로 짝지은 detection</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">disappeared_count</span><span class="p">;</span><span class="w">               </span><span class="c1">// 연속으로 짝을 못 찾은 프레임 수</span>
+<span class="w">    </span><span class="n">ros</span><span class="o">::</span><span class="n">Time</span><span class="w"> </span><span class="n">last_seen</span><span class="p">;</span><span class="w">                 </span><span class="c1">// 마지막으로 관측된 시각</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">age</span><span class="p">;</span><span class="w">                             </span><span class="c1">// track의 나이</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h2 id="적용한-곳">적용한 곳</h2>
+<ul>
+<li>원래 추적 코드의 필터를 확장 칼만 필터로 바꾸고, 움직이는 물체와 정지 물체를 나눠 추적했습니다. 정지 물체는 속력과 yaw rate를 0으로 맞춥니다.</li>
+<li>같은 수정에서 내 차 속도를 받는 odometry 구독(<code>odom_sub_</code>)과 <code>my_car_velocity_</code> 변수를 추가했습니다.</li>
+<li>Hungarian 부분은 0이 여러 개 겹칠 때 어느 짝을 골라야 할지 정하지 못하는 간이 구현이라는 점을 확인하고, 다음 개선 과제로 남겼습니다.</li>
+</ul>
+<h2 id="정리">정리</h2>
+<ul>
+<li>추적은 군집화, 상자 맞추기, 데이터 연관, 상태 추정의 네 단계로 이어집니다.</li>
+<li>앞의 두 단계는 한 프레임 안의 일이고, 뒤의 두 단계는 프레임 사이를 잇는 일입니다.</li>
+<li>데이터 연관은 EKF가 예측한 위치와 공분산으로 Mahalanobis 거리를 재고, Hungarian 알고리즘으로 짝을 정합니다.</li>
+<li>동아리 코드에서는 track마다 EKF를 두고, 정지 물체는 속도 상태를 0으로 고정했습니다.</li>
+</ul>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#전체-흐름">전체 흐름</a></li><li><a href="#한-프레임의-처리-순서">한 프레임의 처리 순서</a></li><li><a href="#단계-사이를-오가는-데이터">단계 사이를 오가는 데이터</a></li><li><a href="#코드에서-보기">코드에서 보기</a></li><li><a href="#적용한-곳">적용한 곳</a></li><li><a href="#정리">정리</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="LiDAR 인지와 추적의 다른 노트"><span></span><a class="pn-next" href="../../../study/tracking/kd-tree/"><small>다음</small><span>KD-tree와 이웃 점 탐색</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

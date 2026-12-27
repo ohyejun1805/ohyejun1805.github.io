@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캠퍼스 노면 주행 가능 영역 분할 - 오예준</title>
+<meta name="description" content="고가 3D LiDAR 없이 RGB-D 카메라 하나로, 보도블록, 연석, 잔디가 섞인 캠퍼스 노면에서 달릴 수 있는 영역을 픽셀 단위로 나눴습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/vision/campus/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="캠퍼스 노면 주행 가능 영역 분할 - 오예준">
+<meta property="og:description" content="고가 3D LiDAR 없이 RGB-D 카메라 하나로, 보도블록, 연석, 잔디가 섞인 캠퍼스 노면에서 달릴 수 있는 영역을 픽셀 단위로 나눴습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/vision/campus/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vision/" style="view-transition-name: vt-sec-vision">Vision</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-vision-campus">캠퍼스 노면 주행 가능 영역 분할</span></h1>
+  <p class="abstract">고가 3D LiDAR 없이 RGB-D 카메라 하나로, 보도블록, 연석, 잔디가 섞인 캠퍼스 노면에서 달릴 수 있는 영역을 픽셀 단위로 나눴습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>캠퍼스 자율 배송 로봇</dd></div><div><dt>활동</dt><dd>한이음 드림업, 기가차, 5인 팀, 2026.04–10</dd></div><div><dt>분야</dt><dd>Vision</dd></div></dl>
+</header>
+<div class="media"><figure><div class="pair" style="grid-template-columns: 228fr 529fr;"><div><div class="ph" style="--ar: 228 / 305;"><img src="../../../photos/r4-delivery-car.jpg" alt="RealSense 카메라와 적재함을 단 1/5 스케일 배송 로봇." width="228" height="305" loading="lazy" decoding="async"></div><span class="tag">RealSense D455 장착</span></div><div><div class="ph dark" style="--ar: 529 / 305;"><img src="../../../photos/r4-freepath.jpg" alt="캠퍼스 보행로 영상 위에 주행 가능 영역을 분홍색으로 칠한 분할 결과." width="529" height="305" loading="lazy" decoding="async"></div><span class="tag">분홍: 주행 가능 영역</span></div></div><figcaption><span class="no">그림 1</span>배송 로봇과 Free Path 분할 결과<span class="src">출처: 한이음 드림업 결과보고서</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>0.612</dt><dd>Mask mAP@0.5<span>분할 모델 검증</span></dd></div><div><dt>476<small>장</small></dt><dd>Free Path 데이터<span>Train 429, Val 29</span></dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">Free Path(주행 가능 영역) 데이터셋을 만들고 YOLOv8n-seg 분할 모델을 미세조정, 검증했습니다.</p>
+  <ul class="keys measure"><li>실제 캠퍼스 주행 rosbag에서 프레임을 뽑아 Free Path 라벨 구성</li><li>유사 프레임을 빼고 반전, 밝기, 노출, 블러로 증강해 476장 구성</li><li>분할 결과를 Depth 기반 격자에 올려 경로계획이 쓰는 비용으로 연결</li></ul>
+</section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/robotics/campus/"><span>로보틱스/자율주행</span><b>배송 로봇 Costmap 융합</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/ai/campus/"><span>ML/AI</span><b>분할 모델 미세조정과 엣지 가속</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<nav class="pn" aria-label="Vision의 다른 프로젝트"><a class="pn-prev" href="../../../projects/vision/gigacha/"><small>이전</small><span>MORAI 근거리 정적 장애물 검출</span></a><a class="pn-next" href="../../../projects/vision/lab/"><small>다음</small><span>지형 분할 오분류 분석</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

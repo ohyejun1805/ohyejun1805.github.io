@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rejectWithF와 기본 행렬 RANSAC - 오예준 기술 공부</title>
+<meta name="description" content="VINS-Mono가 KLT로 추적한 점 가운데 기하 조건을 어긴 점을 기본 행렬 RANSAC으로 지우는 과정을 코드로 따라갔습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/vision/reject-with-f/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="rejectWithF와 기본 행렬 RANSAC - 오예준 기술 공부">
+<meta property="og:description" content="VINS-Mono가 KLT로 추적한 점 가운데 기하 조건을 어긴 점을 기본 행렬 RANSAC으로 지우는 과정을 코드로 따라갔습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/vision/reject-with-f/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/vision/" style="view-transition-name: vt-topic-vision">비전과 센서 보정</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-vision-reject-with-f">rejectWithF와 기본 행렬 RANSAC</span></h1>
+  <p class="abstract">VINS-Mono가 KLT로 추적한 점 가운데 기하 조건을 어긴 점을 기본 행렬 RANSAC으로 지우는 과정을 코드로 따라갔습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>코드 읽기</dd></div><div><dt>출처</dt><dd>학부연구생</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/lab/">학부연구생</a></dd></div><div><dt>핵심어</dt><dd>기본 행렬, RANSAC, 핀홀 카메라, VINS-Mono</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p><code>rejectWithF()</code>는 VINS-Mono의 특징점 추적기(FeatureTracker)에서 KLT로 따라간 점 가운데 잘못 추적된 점을 지우는 함수입니다. 이전 프레임과 현재 프레임 사이의 기본 행렬(fundamental matrix)을 RANSAC으로 추정하고, 이 행렬과 맞지 않는 점을 이상치(outlier)로 봅니다. 잘못된 대응점이 뒤쪽 최적화에 들어가면 위치 추정 전체가 틀어지므로, 영상 처리 단계에서 미리 걸러 냅니다.</p>
+<h2 id="핵심-아이디어">핵심 아이디어</h2>
+<h3 id="에피폴라-제약">에피폴라 제약</h3>
+<p>카메라가 움직이면서 정지한 점을 두 번 찍으면, 두 이미지의 대응점은 에피폴라 제약(epipolar constraint)을 만족합니다. 이전 프레임의 점(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4444em;"></span><span class="mord mathbf">x</span></span></span></span>)과 현재 프레임의 대응점(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathbf">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span>)을 동차 좌표(homogeneous coordinates)로 쓰면 다음 식이 성립합니다.</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8991em;"></span><span class="mord"><span class="mord mathbf">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span><span class="mord mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathbf">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></span></div>
+<p>기본 행렬은 3x3 행렬이고, 두 프레임 사이의 회전(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span></span></span></span>)과 이동(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6349em;"></span><span class="mord mathbf">t</span></span></span></span>), 카메라 내부 파라미터 행렬(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span>)로 정해집니다.</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1491em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">[</span><span class="mord mathbf">t</span><span class="mclose"><span class="mclose">]</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2583em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">×</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2083em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.0077em;">R</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span></span></span></span></span></div>
+<p>이전 점에 기본 행렬을 곱한 값(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord mathbf">x</span></span></span></span>)은 현재 이미지 위의 직선, 즉 에피폴라 선(epipolar line)입니다. 올바른 대응점은 이 선 위에 놓입니다. 선에서 멀리 떨어진 점은 KLT가 잘못 따라갔거나, 움직이는 물체 위에 있어 카메라 움직임만으로 설명되지 않는 점입니다.</p>
+<p>기본 행렬은 크기(scale)와 rank 2 조건을 빼면 자유도가 7이고, 선형으로 풀려면 대응점 8개가 필요합니다(8-point algorithm). OpenCV의 <code>FM_RANSAC</code>도 점 8개 이상을 요구하므로, 코드는 대응점이 8개 이상일 때만 실행됩니다.</p>
+<h3 id="ransac으로-이상치-고르기">RANSAC으로 이상치 고르기</h3>
+<p>모든 점을 한꺼번에 넣어 기본 행렬을 풀면 틀린 점 몇 개 때문에 결과 전체가 틀어집니다. RANSAC(RANdom SAmple Consensus)은 다음 과정을 반복해 이 문제를 피합니다.</p>
+<ol>
+<li>대응점 몇 개를 무작위로 뽑아 기본 행렬 후보를 만듭니다.</li>
+<li>나머지 점마다 에피폴라 선까지의 거리를 재고, 임계값(<code>F_THRESHOLD</code>) 이내인 점을 inlier로 셉니다.</li>
+<li>inlier가 가장 많은 후보를 고르고, 그 후보에서 벗어난 점을 outlier로 표시합니다.</li>
+</ol>
+<p>반복 횟수는 신뢰도로 정합니다. 신뢰도(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>)가 0.99이면 이상치가 섞이지 않은 표본을 한 번 이상 뽑을 확률이 99%가 되도록 반복합니다. inlier 비율(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span>)이 높고 한 번에 뽑는 점 수(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">s</span></span></span></span>)가 적을수록 필요한 반복 횟수(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>)가 줄어듭니다.</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.5904em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">s</span></span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+<h3 id="가상-핀홀-카메라에-다시-투영하는-이유">가상 핀홀 카메라에 다시 투영하는 이유</h3>
+<blockquote>
+<p>에피폴라 제약은 왜곡 없는 핀홀 카메라에서만 성립하므로, RANSAC 전에 모든 점을 이상적인 카메라의 픽셀로 옮겨 둡니다.</p>
+</blockquote>
+<p>실제 렌즈는 방사 왜곡(radial distortion) 때문에 직선을 휘게 찍습니다. 원래 픽셀 좌표로 기본 행렬을 구하면 맞는 점도 제약을 벗어나므로, 코드는 점마다 두 단계를 거칩니다.</p>
+<ol>
+<li><code>liftProjective()</code>: 픽셀 좌표에서 내부 파라미터와 렌즈 왜곡을 걷어 내고, 카메라 중심에서 나가는 3D 광선(ray)으로 바꿉니다. 깊이는 모르므로 방향만 정해집니다.</li>
+<li>이 광선을 초점거리와 중심이 고정된 가상의 핀홀 카메라에 다시 투영합니다.</li>
+</ol>
+<p>두 번째 단계가 핀홀 투영식입니다. 광선의 성분이 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span><span class="mclose">)</span></span></span></span> 일 때 가상 카메라의 픽셀 좌표는 다음과 같습니다.</p>
+<div class="math"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8019em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.9963em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8019em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span></div>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>식의 기호</th>
+<th>코드</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">Z</span></span></span></span></td>
+<td><code>tmp_p.x()</code>, <code>tmp_p.y()</code>, <code>tmp_p.z()</code></td>
+<td>왜곡을 지운 광선</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span></td>
+<td><code>FOCAL_LENGTH</code></td>
+<td>460으로 고정</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">x</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td><code>COL / 2.0</code></td>
+<td>영상 너비의 절반</td>
+</tr>
+<tr>
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">y</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></td>
+<td><code>ROW / 2.0</code></td>
+<td>영상 높이의 절반</td>
+</tr>
+</tbody>
+</table></div>
+<p>핀홀 모델의 광선은 z 성분이 1이지만, VINS-Mono가 지원하는 등거리(equidistant) 어안 모델은 단위 벡터를 돌려주어 z가 1이 아닙니다. 그래서 카메라 모델과 상관없이 z로 나눠 맞춥니다.</p>
+<p>초점거리를 고정하는 이유는 RANSAC 임계값 때문입니다. <code>F_THRESHOLD</code>는 픽셀 단위(EuRoC 설정에서 1.0)인데, 카메라마다 초점거리가 다르면 같은 1픽셀도 실제 각도로는 크기가 다릅니다. 모든 점을 초점거리 460의 가상 카메라로 옮기면 1픽셀이 늘 약 1/460 rad(약 0.12도)를 뜻하게 되어, 어떤 렌즈를 쓰든 임계값의 의미가 같아집니다. OpenVINS는 가상 카메라를 만드는 대신, 정규화 좌표에서 임계값을 2픽셀에 해당하는 값(<code>2.0 / 초점거리</code>)으로 바꿔 같은 효과를 냅니다.</p>
+<h2 id="동작-순서">동작 순서</h2>
+<p>이 함수는 <code>readImage()</code>에서 KLT 추적(<code>cv::calcOpticalFlowPyrLK</code>)과 영상 경계 검사를 마친 뒤, 새 코너를 뽑기 전에 호출됩니다. 결과를 내보낼 프레임(<code>PUB_THIS_FRAME</code>)에서만 실행합니다.</p>
+<ol>
+<li>대응점이 8개 미만이면 아무것도 하지 않습니다.</li>
+<li>이전 프레임 점(<code>cur_pts</code>)과 현재 프레임 점(<code>forw_pts</code>)을 모두 왜곡 없는 가상 카메라 좌표로 바꿉니다.</li>
+<li><code>cv::findFundamentalMat()</code>을 <code>FM_RANSAC</code>으로 호출해 점마다 inlier(1)인지 outlier(0)인지 <code>status</code>에 받습니다.</li>
+<li><code>reduceVector()</code>로 status가 0인 점을 모든 배열에서 지웁니다.</li>
+</ol>
+<p><code>reduceVector()</code>는 status가 1인 원소만 앞으로 당겨 담고 길이를 줄입니다. 점 좌표, ID, 추적 횟수 배열을 같은 status로 함께 줄이므로 i번째 원소는 계속 같은 특징점을 가리킵니다.</p>
+<h2 id="코드에서-보기">코드에서 보기</h2>
+<p>출처: VINS-Mono <code>feature_tracker/src/feature_tracker.cpp</code> (HKUST Aerial Robotics, GPL-3.0), 로그 출력과 시간 측정 줄은 생략</p>
+<div class="code"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">FeatureTracker::rejectWithF</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">forw_pts</span><span class="p">.</span><span class="n">size</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">8</span><span class="p">)</span><span class="w">  </span><span class="c1">// 기본 행렬 RANSAC은 대응점 8개 이상 필요</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="n">vector</span><span class="o">&lt;</span><span class="n">cv</span><span class="o">::</span><span class="n">Point2f</span><span class="o">&gt;</span><span class="w"> </span><span class="n">un_cur_pts</span><span class="p">(</span><span class="n">cur_pts</span><span class="p">.</span><span class="n">size</span><span class="p">()),</span><span class="w"> </span><span class="n">un_forw_pts</span><span class="p">(</span><span class="n">forw_pts</span><span class="p">.</span><span class="n">size</span><span class="p">());</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">unsigned</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">cur_pts</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">            </span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector3d</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">;</span>
+<span class="w">            </span><span class="c1">// 이전 프레임 점: 픽셀 -&gt; 왜곡을 지운 3D 광선 (깊이는 모름)</span>
+<span class="w">            </span><span class="n">m_camera</span><span class="o">-&gt;</span><span class="n">liftProjective</span><span class="p">(</span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector2d</span><span class="p">(</span><span class="n">cur_pts</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">cur_pts</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">);</span>
+<span class="w">            </span><span class="c1">// 광선을 초점거리 FOCAL_LENGTH, 중심 (COL/2, ROW/2)인 가상 핀홀 카메라에 투영</span>
+<span class="w">            </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">x</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FOCAL_LENGTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">x</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">z</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">COL</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">;</span>
+<span class="w">            </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">y</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FOCAL_LENGTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">y</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">z</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ROW</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">;</span>
+<span class="w">            </span><span class="n">un_cur_pts</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cv</span><span class="o">::</span><span class="n">Point2f</span><span class="p">(</span><span class="n">tmp_p</span><span class="p">.</span><span class="n">x</span><span class="p">(),</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">y</span><span class="p">());</span>
+
+<span class="w">            </span><span class="c1">// 현재 프레임 점도 같은 방법으로 변환</span>
+<span class="w">            </span><span class="n">m_camera</span><span class="o">-&gt;</span><span class="n">liftProjective</span><span class="p">(</span><span class="n">Eigen</span><span class="o">::</span><span class="n">Vector2d</span><span class="p">(</span><span class="n">forw_pts</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">forw_pts</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">y</span><span class="p">),</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">);</span>
+<span class="w">            </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">x</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FOCAL_LENGTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">x</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">z</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">COL</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">;</span>
+<span class="w">            </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">y</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">FOCAL_LENGTH</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">y</span><span class="p">()</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">z</span><span class="p">()</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">ROW</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mf">2.0</span><span class="p">;</span>
+<span class="w">            </span><span class="n">un_forw_pts</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cv</span><span class="o">::</span><span class="n">Point2f</span><span class="p">(</span><span class="n">tmp_p</span><span class="p">.</span><span class="n">x</span><span class="p">(),</span><span class="w"> </span><span class="n">tmp_p</span><span class="p">.</span><span class="n">y</span><span class="p">());</span>
+<span class="w">        </span><span class="p">}</span>
+
+<span class="w">        </span><span class="c1">// status[i]: 1이면 inlier, 0이면 outlier</span>
+<span class="w">        </span><span class="n">vector</span><span class="o">&lt;</span><span class="n">uchar</span><span class="o">&gt;</span><span class="w"> </span><span class="n">status</span><span class="p">;</span>
+<span class="w">        </span><span class="n">cv</span><span class="o">::</span><span class="n">findFundamentalMat</span><span class="p">(</span><span class="n">un_cur_pts</span><span class="p">,</span><span class="w"> </span><span class="n">un_forw_pts</span><span class="p">,</span><span class="w"> </span><span class="n">cv</span><span class="o">::</span><span class="n">FM_RANSAC</span><span class="p">,</span><span class="w"> </span><span class="n">F_THRESHOLD</span><span class="p">,</span><span class="w"> </span><span class="mf">0.99</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+
+<span class="w">        </span><span class="c1">// outlier를 모든 배열에서 같은 위치로 지워 인덱스를 맞춤</span>
+<span class="w">        </span><span class="n">reduceVector</span><span class="p">(</span><span class="n">prev_pts</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">        </span><span class="n">reduceVector</span><span class="p">(</span><span class="n">cur_pts</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">        </span><span class="n">reduceVector</span><span class="p">(</span><span class="n">forw_pts</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">        </span><span class="n">reduceVector</span><span class="p">(</span><span class="n">cur_un_pts</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">        </span><span class="n">reduceVector</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">        </span><span class="n">reduceVector</span><span class="p">(</span><span class="n">track_cnt</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h2 id="공부한-맥락">공부한 맥락</h2>
+<p>학부연구생으로 드론 VIO를 공부하며 VINS-Mono 논문을 읽고, 영상 처리 단계의 이상치 제거가 코드에서 어떻게 구현되는지 따라가며 주석을 달았습니다. 특히 RANSAC 전에 왜곡을 지우고 가상 카메라에 다시 투영하는 부분을 핀홀 투영식과 맞춰 보았습니다.</p>
+<h2 id="정리">정리</h2>
+<ul>
+<li>대응점이 8개 이상일 때만 기본 행렬 RANSAC을 돌립니다.</li>
+<li>에피폴라 제약은 핀홀 모델을 전제로 하므로 먼저 렌즈 왜곡을 지웁니다.</li>
+<li>초점거리 460의 가상 카메라로 다시 투영해 픽셀 임계값의 의미를 카메라와 무관하게 만듭니다.</li>
+<li>에피폴라 선에서 임계값보다 먼 점은 잘못 추적됐거나 움직이는 물체 위의 점으로 보고 지웁니다.</li>
+<li>지울 때는 모든 배열을 같은 status로 줄여 인덱스를 맞춥니다.</li>
+</ul>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#핵심-아이디어">핵심 아이디어</a></li><li><a href="#동작-순서">동작 순서</a></li><li><a href="#코드에서-보기">코드에서 보기</a></li><li><a href="#공부한-맥락">공부한 맥락</a></li><li><a href="#정리">정리</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="비전과 센서 보정의 다른 노트"><a class="pn-prev" href="../../../study/vision/klt/"><small>이전</small><span>KLT 특징점 추적</span></a><a class="pn-next" href="../../../study/vision/camera-lidar-calibration/"><small>다음</small><span>카메라와 LiDAR 외부 보정</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

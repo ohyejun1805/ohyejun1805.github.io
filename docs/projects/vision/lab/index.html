@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>지형 분할 오분류 분석 - 오예준</title>
+<meta name="description" content="픽셀 단위 혼동 분석에서 흙길의 44%가 자갈길로 분류됐습니다. 원본 영상과 라벨을 대조해 두 클래스의 정의가 겹치는 구간을 찾았습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/vision/lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="지형 분할 오분류 분석 - 오예준">
+<meta property="og:description" content="픽셀 단위 혼동 분석에서 흙길의 44%가 자갈길로 분류됐습니다. 원본 영상과 라벨을 대조해 두 클래스의 정의가 겹치는 구간을 찾았습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/vision/lab/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vision/" style="view-transition-name: vt-sec-vision">Vision</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-vision-lab">지형 분할 오분류 분석</span></h1>
+  <p class="abstract">픽셀 단위 혼동 분석에서 흙길의 44%가 자갈길로 분류됐습니다. 원본 영상과 라벨을 대조해 두 클래스의 정의가 겹치는 구간을 찾았습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>학부연구생</dd></div><div><dt>활동</dt><dd>지형 분할, PX4, ROS2, OpenVINS</dd></div><div><dt>분야</dt><dd>Vision</dd></div></dl>
+</header>
+<div class="media"><figure><div class="plate-head" aria-hidden="true"><span>원본</span><span>정답</span><span>예측</span></div><img class="plate" src="../../../photos/p6-terrain-compare.png" alt="지형 분할 결과 세 장면. 왼쪽부터 원본 영상, 정답 라벨, 모델 예측." width="1111" height="1108" loading="lazy" decoding="async"><figcaption><span class="no">그림 1</span>지형 분할 원본, 정답, 예측<span class="src">학습 결과 중 세 장면 발췌</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>0.06</dt><dd>dirt IoU<span>수정 전</span></dd></div><div><dt>44<small>%</small></dt><dd>gravel로 분류된<span>실제 dirt</span></dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">학부연구생으로 카메라 영상의 지형을 분할해 주행 비용으로 연결하는 연구에 참여했습니다.</p>
+  <ul class="keys measure"><li>dirt의 IoU 0.06, 실제 dirt 픽셀의 44%가 gravel로 분류되는 것을 확인</li><li>원본 영상을 보니 gravel 라벨에 다져진 흙길이 섞여, 겉모습이 같은 노면이 두 클래스로 나뉘어 있었음</li><li>다져진 흙길은 dirt로 합치고, 목표인 돌길은 rocky_road로 따로 정의</li></ul>
+</section>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/terrain0.webp"><img src="../../../photos/terrain0.webp" alt="숲길과 흙길의 RGB 원본과 클래스별 분할 마스크 비교" width="1266" height="2390" loading="lazy" decoding="async"></a><figcaption><b>노면 유형별 분할 결과</b>숲길과 흙길의 RGB 원본과 클래스별 분할 마스크 비교</figcaption></figure><figure><a class="zoom" href="../../../photos/terrain1.webp"><img src="../../../photos/terrain1.webp" alt="포장도로, 식생, 흙길과 장애물의 분할 결과를 원본 영상에 중첩" width="1489" height="1897" loading="lazy" decoding="async"></a><figcaption><b>주행 장면의 마스크 투영</b>포장도로, 식생, 흙길과 장애물의 분할 결과를 원본 영상에 중첩</figcaption></figure></div></section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/robotics/lab/"><span>로보틱스/자율주행</span><b>PX4 드론 Offboard 제어</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/ai/lab/"><span>ML/AI</span><b>지형 분할 학습과 라벨 정의 수정</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<nav class="pn" aria-label="Vision의 다른 프로젝트"><a class="pn-prev" href="../../../projects/vision/campus/"><small>이전</small><span>캠퍼스 노면 주행 가능 영역 분할</span></a><a class="pn-next" href="../../../projects/vision/couv/"><small>다음</small><span>RGB–열화상 정합과 화재 판별</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

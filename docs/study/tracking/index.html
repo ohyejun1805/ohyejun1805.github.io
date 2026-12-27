@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiDAR 인지와 추적 - 오예준 기술 공부</title>
+<meta name="description" content="점군에서 물체를 찾고 프레임마다 같은 물체를 이어 붙이는 과정. 자율주행 동아리에서 쓴 알고리즘.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/tracking/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LiDAR 인지와 추적 - 오예준 기술 공부">
+<meta property="og:description" content="점군에서 물체를 찾고 프레임마다 같은 물체를 이어 붙이는 과정. 자율주행 동아리에서 쓴 알고리즘.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/tracking/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../study/" style="view-transition-name: vt-study">기술 공부</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/" aria-current="true">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-topic-tracking">LiDAR 인지와 추적</span></h1>
+  <p class="abstract">점군에서 물체를 찾고 프레임마다 같은 물체를 이어 붙이는 과정. 자율주행 동아리에서 쓴 알고리즘.</p>
+  <dl class="byline"><div><dt>노트</dt><dd>6편</dd></div></dl>
+</header>
+<ol class="contents"><li><a class="row" href="pipeline/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-tracking-pipeline">LiDAR 객체 추적 전체 흐름</span></span><span class="row-m">구현 기록, 자율주행 동아리</span><span class="row-d">점군을 물체 단위로 묶고 상자를 맞춘 뒤, 이전 프레임의 track과 짝지어 EKF로 갱신하는 추적 흐름을 한눈에 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="kd-tree/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-tracking-kd-tree">KD-tree와 이웃 점 탐색</span></span><span class="row-m">알고리즘, 자율주행 동아리</span><span class="row-d">좌표축을 번갈아 기준으로 삼아 점을 나눠 담는 KD-tree의 구성 방법과, 점군 군집화에서 이웃 탐색이 빨라지는 이유를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="l-shape-fitting/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-tracking-l-shape-fitting">L-shape fitting으로 상자와 방향 구하기</span></span><span class="row-m">알고리즘, 자율주행 동아리</span><span class="row-d">군집 점들을 1도씩 돌려 가며 넓이가 가장 작은 상자를 찾아, 물체의 중심과 크기, 방향(yaw)을 구하는 코드를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="mahalanobis/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-tracking-mahalanobis">Mahalanobis 거리와 게이팅</span></span><span class="row-m">개념, 자율주행 동아리</span><span class="row-d">방향마다 다른 불확실성을 반영해 거리를 재는 Mahalanobis 거리의 원리와, 추적 코드에서 게이팅과 짝짓기 비용으로 쓴 방법을 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="hungarian/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-tracking-hungarian">Hungarian 알고리즘으로 짝 정하기</span></span><span class="row-m">알고리즘, 자율주행 동아리</span><span class="row-d">track과 detection 사이의 거리로 비용 행렬을 만들고, 비용 합이 가장 작은 짝을 찾는 Hungarian 알고리즘의 원리와 추적 코드의 연관 함수를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="ekf-ctrv/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-tracking-ekf-ctrv">EKF와 CTRV 모델로 객체 추적</span></span><span class="row-m">적용 기록, 자율주행 동아리</span><span class="row-d">속도와 회전율이 일정하다고 보는 CTRV 모델에 확장 칼만 필터를 적용해 LiDAR 객체를 추적한 코드를, 상태, 예측, 자코비안, 갱신 순서로 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ol>
+</div>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

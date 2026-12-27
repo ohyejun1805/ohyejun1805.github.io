@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경로 계획 - 오예준 기술 공부</title>
+<meta name="description" content="RRT와 RRT*의 원리와 코드, 드론 적용, 불확실성 아래의 계획.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/planning/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="경로 계획 - 오예준 기술 공부">
+<meta property="og:description" content="RRT와 RRT*의 원리와 코드, 드론 적용, 불확실성 아래의 계획.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/planning/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../study/" style="view-transition-name: vt-study">기술 공부</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/" aria-current="true">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-topic-planning">경로 계획</span></h1>
+  <p class="abstract">RRT와 RRT*의 원리와 코드, 드론 적용, 불확실성 아래의 계획.</p>
+  <dl class="byline"><div><dt>노트</dt><dd>3편</dd></div></dl>
+</header>
+<ol class="contents"><li><a class="row" href="rrt-and-rrt-star/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-planning-rrt-and-rrt-star">RRT와 RRT*의 원리</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">무작위 샘플로 트리를 키워 경로를 찾는 RRT와, 찾은 경로를 반복할수록 짧게 다듬는 RRT*의 원리를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="rrt-star-px4/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-planning-rrt-star-px4">RRT*를 PX4 드론에 적용하기</span></span><span class="row-m">적용 기록, 학부연구생</span><span class="row-d">RRT*로 찾은 경로를 ROS 2 노드에서 RViz로 보여 주고 PX4의 TrajectorySetpoint로 보내 드론을 비행시킨 코드와, 반복할수록 경로 에너지가 줄어든 결과를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="uncertainty-mdp/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-planning-uncertainty-mdp">불확실성 아래의 경로 계획과 MDP</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">로봇이 계획대로 움직이지 않을 때를 계획 단계에서 다루는 방법으로, 마르코프 성질에서 MDP, 정책, 불확실성을 품은 트리 RRBT까지 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ol>
+</div>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

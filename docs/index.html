@@ -3,186 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오예준 기술 포트폴리오</title>
-<meta name="description" content="인하대학교 전기전자공학과 오예준. Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야별 프로젝트 포트폴리오.">
+<title>오예준 포트폴리오</title>
+<meta name="description" content="인하대학교 전기전자공학과 오예준. 자기소개, 분야별 프로젝트, 기술 공부 노트, 논문 분석.">
 <meta name="author" content="오예준">
-<meta name="theme-color" content="#1B2F55">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="오예준 기술 포트폴리오">
-<meta property="og:description" content="로봇 인지와 자율주행, 머신비전 기반 공정 제어">
+<meta property="og:title" content="오예준 포트폴리오">
+<meta property="og:description" content="인하대학교 전기전자공학과 오예준. 자기소개, 분야별 프로젝트, 기술 공부 노트, 논문 분석.">
 <meta property="og:url" content="https://ohyejun1805.github.io/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
 </head>
-<body>
+<body class="is-home">
 <a class="skip" href="#main">본문 바로가기</a>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
 </svg>
-<header class="bar">
-  <div class="wrap">
-    <a class="brand" href="./"><b>오예준</b><span>기술 포트폴리오</span></a>
-    <nav aria-label="사이트">
-      <ul class="nav">
-        <li><a href="./" aria-current="page">홈</a></li>
-        <li><a href="projects/">프로젝트</a></li>
-        <li><a href="knowledge/">기술 지식</a></li>
-      </ul>
-    </nav>
-  </div>
-</header>
 
 <main id="main">
-<section class="hero home" aria-labelledby="thesis">
-  <div class="wrap overview">
-    <div class="o-text">
-      <h1 id="thesis">로봇 인지와 자율주행,<br>머신비전 기반 공정 제어</h1>
-      <p class="intro">인하대학교 전기전자공학과 오예준입니다. 카메라 영상으로 주행 가능 영역을 분할하고, LiDAR로 구축한 지도에서 로봇의 위치를 추정합니다. 접착제 도포 시뮬레이터에서는 영상으로 측정한 도포 폭을 펌프 제어에 활용했습니다.</p>
-      <div class="jump"><a href="#folders-t">폴더로 둘러보기 ↓</a><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></div>
-    </div>
-    <figure class="o-photo">
-      <div class="ph" style="--ar: 708 / 944;"><img src="photos/r1-couv-robot.jpg" alt="Co-UV 화재 순찰 로봇 실차. TurtleBot3 구동부 위에 카메라와 센서를 얹은 노란 외피의 소형 로봇." width="708" height="944" loading="eager" decoding="async"></div>
-      <figcaption>Co-UV 화재 순찰 로봇, 2026 Advantech AIoT Innoworks 대상</figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="folders-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="folders-t">폴더로 둘러보기</h2>
-    <p class="sec-d">직접 한 프로젝트와 공부하며 정리한 기술 노트를 폴더로 나눴습니다.</p>
-    <ul class="folders big">
-      <li><a class="folder" href="projects/"><span class="f-top"><b class="f-n">프로젝트</b><span class="f-c">10개</span></span><p class="f-d">분야별로 나눈 프로젝트와 실험 결과</p><ul class="f-items"><li>Vision (7)</li><li>로보틱스/자율주행 (7)</li><li>ML/AI (7)</li><li>공정 자동화 (1)</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
-      <li><a class="folder" href="knowledge/"><span class="f-top"><b class="f-n">기술 지식</b><span class="f-c">노트 32개</span></span><p class="f-d">SLAM, 자율주행 인지, 제어, 경로 계획 공부 기록</p><ul class="f-items"><li>SLAM, 측위 (8)</li><li>자율주행 LiDAR 인지, 추적 (4)</li><li>비전, 센서 보정 (3)</li><li>제어, 상태 추정 (4)</li><li>경로 계획 (4)</li><li class="more">외 3개</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
-    </ul>
-  </div>
-</section>
-
-<section class="sec feature" aria-labelledby="feature-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="feature-t">불꽃 영상에는 멈추지 않는 순찰 로봇</h2>
-    <p class="sec-d">Co-UV는 정해진 경로를 순찰하다 화재를 감지하면 멈추고 관제에 알립니다. 팀장으로 Jetson, ROS 2 환경, SLAM, Nav2 순찰, RGB–열화상 정합, 위험도 모델 학습과 TensorRT 배포를 맡았습니다.</p>
-    <div class="feat-b">
-      <figure>
-        <div class="pair">
-          <div><div class="ph dark" style="--ar: 640 / 382;"><img src="photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995." width="640" height="382" loading="eager" decoding="async"></div><span class="tag"><b>0.995</b>실제 라이터 불꽃</span></div>
-          <div><div class="ph dark" style="--ar: 640 / 382;"><img src="photos/r1-fire-screen.jpg" alt="태블릿 화면에 띄운 불꽃 영상. 위험도 0.000." width="640" height="382" loading="eager" decoding="async"></div><span class="tag"><b>0.000</b>태블릿 화면 속 불꽃</span></div>
-        </div>
-        <figcaption>모양은 같아도 열이 없는 불꽃은 위험도 0으로 판단<span class="src">녹화 센서 데이터를 Jetson에서 재생해 추론</span></figcaption>
-      </figure>
-      <div class="figs" style="--n: 3;"><div><b>9/9</b><span>웨이포인트 순찰 후<br>출발점 복귀</span></div><div><b>0.0277</b><span>학습에 쓰지 않은 1,370구간<br>위험도 평균 절대오차</span></div><div><b>33<small>ms</small></b><span>Jetson 위험도 추론<br>중앙값</span></div></div>
-    </div>
-    <nav class="related" aria-label="Co-UV 분야별 기록"><a href="vision/#couv"><b>Vision</b>RGB–열화상 정합과 화재 판별 →</a><a href="robotics/#couv"><b>로보틱스/자율주행</b>Co-UV 화재 순찰 로봇 →</a><a href="ai/#couv"><b>ML/AI</b>멀티모달 화재 위험도 모델 →</a></nav>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="fields-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="fields-t">분야별 대표 실험</h2>
-    <p class="sec-d">같은 프로젝트라도 분야마다 그 분야의 이야기만 따로 정리했습니다.</p>
-    <ol class="fields">
-          <li><a href="vision/#gigacha">
-            <span class="f-name">Vision</span>
-            <span class="f-desc">MORAI, 0–15 m 정적 장애물 재현율<small>분할, 검출, RGB–열화상 정합, 시각 오도메트리, 점군 정합</small></span>
-            <strong>58.2 → 75.9%</strong>
-            <span class="go" aria-hidden="true">→</span>
-          </a></li>
-          <li><a href="robotics/#couv">
-            <span class="f-name">로보틱스/자율주행</span>
-            <span class="f-desc">Co-UV, 웨이포인트 순찰 후 출발점 복귀<small>ROS 2, Nav2, FAST-LIO2, RTAB-Map, ESKF, UART</small></span>
-            <strong>9 / 9</strong>
-            <span class="go" aria-hidden="true">→</span>
-          </a></li>
-          <li><a href="ai/#campus">
-            <span class="f-name">ML/AI</span>
-            <span class="f-desc">배송 로봇, TensorRT FP16 적용 전후 추론 시간<small>PyTorch, 데이터셋, 라벨, 평가 설계, ONNX, TensorRT</small></span>
-            <strong>38.5 → 11.2 ms</strong>
-            <span class="go" aria-hidden="true">→</span>
-          </a></li>
-          <li><a href="process/#dispensing">
-            <span class="f-name">공정 자동화</span>
-            <span class="f-desc">도포 폭 평균 오차, 고정 출력 대비 적응 제어 시뮬레이션<small>피드포워드, PI 제어, 지연 보상, 머신비전, 공정능력지수</small></span>
-            <strong>2.02 → 0.17 mm</strong>
-            <span class="go" aria-hidden="true">→</span>
-          </a></li>
+<div class="page home">
+  <header class="home-tb">
+    <h1 class="home-name"><span class="vt" style="view-transition-name: vt-home">오예준</span></h1>
+    <p class="home-line">로봇이 보고 판단하고 움직이는 기술, 그리고 그 기술로 공장을 더 정확하게 돌리는 일에 관심이 있습니다.</p>
+    <dl class="byline">
+      <div><dt>소속</dt><dd>인하대학교 전기전자공학과 3학년</dd></div>
+      <div><dt>관심 분야</dt><dd>Vision, 로보틱스, 자율주행, ML/AI</dd></div>
+      <div><dt>제조 분야</dt><dd>스마트팩토리 공정 자동화, 생산기술, 공정기술, 품질관리</dd></div>
+      <div><dt>연락처</dt><dd><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></dd></div>
+      <div><dt>갱신</dt><dd>2026년 12월</dd></div>
+    </dl>
+  </header>
+  <nav class="home-nav" aria-label="차례">
+    <ol class="contents home-contents">
+      <li><a class="row" href="about/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-about">자기소개</span></span><span class="row-d">관심 분야, 수상, 활동, 학력</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+      <li><a class="row" href="projects/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-projects">프로젝트</span></span><span class="row-d">Vision, 로보틱스/자율주행, ML/AI, 공정 자동화</span></span><span class="row-n">10개</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+      <li><a class="row" href="study/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-study">기술 공부</span></span><span class="row-d">SLAM, LiDAR 추적, 비전, 제어, 경로 계획, ROS 2</span></span><span class="row-n">노트 30편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+      <li><a class="row" href="papers/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-papers">논문 분석</span></span><span class="row-d">점군 장소 인식용 계층형 Transformer, 여러 카메라 영상으로 BEV 지도 만들기, 센서 네트워크용 저전력 Class A/B 증폭기</span></span><span class="row-n">3편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
     </ol>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="robots-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="robots-t">직접 다뤄 본 로봇</h2>
-    <ul class="robots">
-      <li><a href="robotics/#couv"><div class="ph" style="--ar: 4 / 5; --pos: 50% 50%;"><img src="photos/r1-couv-robot.jpg" alt="Co-UV 화재 순찰 로봇" width="708" height="944" loading="eager" decoding="async"></div><b>Co-UV 화재 순찰 로봇</b><span>TurtleBot3, Jetson, 열화상</span></a></li>
-      <li><a href="robotics/#alm"><div class="ph" style="--ar: 4 / 5; --pos: 50% 40%;"><img src="photos/p2-alm-robot.jpg" alt="ALM 4륜 독립조향" width="1035" height="979" loading="eager" decoding="async"></div><b>ALM 4륜 독립조향</b><span>Livox MID-360, Nav2, STM32</span></a></li>
-      <li><a href="robotics/#roverx"><div class="ph" style="--ar: 4 / 5; --pos: 50% 65%;"><img src="photos/r2-rover-day.jpg" alt="ROVER-X 모래 지형 로버" width="700" height="871" loading="eager" decoding="async"></div><b>ROVER-X 모래 지형 로버</b><span>Leo Rover, RGB-D, ESKF</span></a></li>
-      <li><a href="robotics/#gigacha"><div class="ph" style="--ar: 4 / 5; --pos: 50% 80%;"><img src="photos/p5-hlmando-car.jpg" alt="HL만도 1/5 스케일카" width="1100" height="1467" loading="eager" decoding="async"></div><b>HL만도 1/5 스케일카</b><span>기가차 자율주행 동아리</span></a></li>
-    </ul>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="tools-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="tools-t">사용해 본 도구</h2>
-    <dl class="cv tools">
-        <div><dt>로봇 시스템</dt><dd><b>ROS 2 Humble, ROS 1 Noetic, Nav2, AMCL, PX4, Gazebo, MORAI</b><span>Co-UV 순찰, ALM 주행, 드론 Offboard 비행</span></dd></div>
-        <div><dt>SLAM, 측위</dt><dd><b>FAST-LIO2, RTAB-Map, ESKF, OpenVINS, ICP, FPFH</b><span>실내 3D 지도, 센서 융합 설계, 점군 정합</span></dd></div>
-        <div><dt>비전, 학습</dt><dd><b>PyTorch, YOLOv8n-seg, PIDNet-S, MobileNetV3, GRU, U-Net</b><span>주행 영역, 지형 분할, 화재 위험도, 도포 폭 측정</span></dd></div>
-        <div><dt>배포</dt><dd><b>ONNX Runtime, TensorRT FP16, Jetson Orin Nano</b><span>변환 전후 출력 검증, 엣지 추론 시간 측정</span></dd></div>
-        <div><dt>하드웨어</dt><dd><b>Livox MID-360, RealSense D455, 열화상, STM32 UART</b><span>센서 수집, 시간 동기화, 하위 제어기 통신</span></dd></div>
-        <div><dt>언어, 도구</dt><dd><b>Python, C++, Git, rosbag, RViz2, FastAPI, pytest</b><span>기록, 재생, 시각화, 대시보드와 테스트</span></dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="cv-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="cv-t">학력과 경험</h2>
-    <dl class="cv">
-        <div><dt>학력</dt><dd><b>인하대학교 전기전자공학과 3학년 2학기</b><span>미래자동차공학 부전공, 2028.02 졸업 예정</span></dd></div>
-        <div><dt>연구</dt><dd><b>인하대학교 CORA Lab 학부연구생</b><span>2026.01–09, 지형 분할 학습, PX4, ROS 2 드론 제어, OpenVINS 분석</span></dd></div>
-        <div><dt>팀장</dt><dd><b>Co-UV 화재 순찰 로봇, ALM 4륜 독립조향</b><span>인하이브 단계 팀장, ALM 자율주행팀장</span></dd></div>
-        <div><dt>동아리</dt><dd><b>자율주행 동아리 THE GIGACHA</b><span>2025.12–, HL만도 1/5 스케일카, KATRI 경진대회</span></dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="end" aria-labelledby="end-t">
-  <div class="wrap">
-    <header class="ch-h no-cl">
-      
-      <div class="ttl"><h2 id="end-t">수상과 활동</h2></div>
-    </header>
-    <div class="end-b">
-      <div class="awards2">
-        <figure>
-          <div class="ph paper" style="--ar: 1100 / 1416;"><img src="photos/p7-award-advantech.jpg" alt="2026 Advantech Innoworks Project 대상 상장. 팀명 Co-UV, 인하대학교 총장 명의." width="1100" height="1416" loading="lazy" decoding="async"></div>
-          <figcaption><b>대상</b>2026 Advantech AIoT Innoworks, 인하대학교 총장상</figcaption>
-        </figure>
-        <ul class="awards">
-          <li><b>대상</b><span>2026 Advantech AIoT Innoworks<small>Co-UV 순찰 로봇, 인하대학교 총장상, 2026.12.17</small></span></li>
-          <li><b>금상</b><span>에어로텍 트랙 경진대회<small>Co-UV 화재 순찰 로봇, 팀 성과, 2026.10</small></span></li>
-          <li><b>장려상</b><span>2026-2 연구동향분석 포스터 경진대회<small>VLA 로봇 연구 분석, 단독</small></span></li>
-          <li><b>수행</b><span>한이음 드림업(ICT멘토링)<small>캠퍼스 자율 배송 로봇, 2026.04–10</small></span></li>
-          <li><b>참가</b><span>2026 대학생 AI/SW 모빌리티 경진대회<small>KATRI, THE GIGACHA, 2026.10.30–31</small></span></li>
-        </ul>
-      </div>
-      <div class="colophon">
-        <p class="c-thesis">로봇 인지와 자율주행,<br>머신비전 기반 공정 제어</p>
-        <dl>
-          <dt>성명</dt><dd>오예준, 인하대학교 전기전자공학과</dd>
-          <dt>이메일</dt><dd><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></dd>
-          <dt>GitHub</dt><dd><a href="https://github.com/ohyejun1805">github.com/<wbr>ohyejun1805</a></dd>
-        </dl>
-      </div>
-    </div>
-  </div>
-</section>
+  </nav>
+</div>
 </main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    
+  </div>
+</footer>
 
-<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
 </body>
 </html>

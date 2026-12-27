@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MORAI 근거리 정적 장애물 검출 - 오예준</title>
+<meta name="description" content="6 m 전방에서 비스듬히 놓인 상자를 검출하지 못한 사례를 분석했습니다. 근거리와 영상 가장자리 데이터를 보강한 뒤 0–15 m 구간에서 재현율이 58.2%에서 75.9%로 상승했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/vision/gigacha/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MORAI 근거리 정적 장애물 검출 - 오예준">
+<meta property="og:description" content="6 m 전방에서 비스듬히 놓인 상자를 검출하지 못한 사례를 분석했습니다. 근거리와 영상 가장자리 데이터를 보강한 뒤 0–15 m 구간에서 재현율이 58.2%에서 75.9%로 상승했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/vision/gigacha/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vision/" style="view-transition-name: vt-sec-vision">Vision</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-vision-gigacha">MORAI 근거리 정적 장애물 검출</span></h1>
+  <p class="abstract">6 m 전방에서 비스듬히 놓인 상자를 검출하지 못한 사례를 분석했습니다. 근거리와 영상 가장자리 데이터를 보강한 뒤 0–15 m 구간에서 재현율이 58.2%에서 75.9%로 상승했습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>기가차 자율주행 동아리</dd></div><div><dt>활동</dt><dd>HL만도 1/5 스케일카, KATRI 경진대회, 2026</dd></div><div><dt>분야</dt><dd>Vision</dd></div></dl>
+</header>
+<div class="media"><figure><div class="ph dark" style="--ar: 16 / 9; --pos: 50% 50%;"><img src="../../../photos/p5-morai-detection.jpg" alt="MORAI 시뮬레이터 화면 위에 장애물 검출 상자를 그린 결과." width="922" height="521" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>MORAI 시뮬레이션 장애물 검출 화면</figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>75.9<small>%</small></dt><dd>0–15 m 정적 장애물 재현율<span>개선 전 58.2%</span></dd></div><div><dt>80.2<small>%</small></dt><dd>근거리 정밀도<span>개선 전 68.2%</span></dd></div><div><dt>20.7<small>건</small></dt><dd>빈 영상 1,000장당 오검출<span>개선 전 217.8건</span></dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">KATRI 대학생 AI/SW 모빌리티 경진대회를 준비하며 MORAI 시뮬레이션 영상의 정적 장애물 검출을 개선했습니다.</p>
+  <ul class="keys measure"><li>학습 데이터에서 10 m 이내 물체는 23%, 화면 오른쪽 가장자리 물체는 0.6%뿐인 것을 확인</li><li>거리, 방위, 회전 조합으로 장애물 장면을 보강하고, 물체가 없는 빈 영상도 추가</li><li>재현율과 함께 빈 영상 1,000장당 오검출을 따로 세어 오탐 감소까지 확인</li></ul>
+</section>
+<p class="cond"><b>조건</b>외부 시뮬레이션 bag 평가, 근거리 n=6,251, 0–15 m 정적 장애물 n=4,497</p>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/robotics/gigacha/"><span>로보틱스/자율주행</span><b>HL만도 1/5 스케일카 실차 디버깅</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/ai/gigacha/"><span>ML/AI</span><b>검출 모델 데이터 보강과 평가 설계</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<nav class="pn" aria-label="Vision의 다른 프로젝트"><span></span><a class="pn-next" href="../../../projects/vision/campus/"><small>다음</small><span>캠퍼스 노면 주행 가능 영역 분할</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

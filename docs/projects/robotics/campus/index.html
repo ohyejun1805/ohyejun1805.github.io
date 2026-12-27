@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배송 로봇 Costmap 융합 - 오예준</title>
+<meta name="description" content="영상 분할 모델이 추정한 주행 가능 영역을 깊이 기반 격자에 투영하고 셀별 비용을 갱신해 지역 경로계획에 연결했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/robotics/campus/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="배송 로봇 Costmap 융합 - 오예준">
+<meta property="og:description" content="영상 분할 모델이 추정한 주행 가능 영역을 깊이 기반 격자에 투영하고 셀별 비용을 갱신해 지역 경로계획에 연결했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/robotics/campus/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/robotics/" style="view-transition-name: vt-sec-robotics">로보틱스/자율주행</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-robotics-campus">배송 로봇 Costmap 융합</span></h1>
+  <p class="abstract">영상 분할 모델이 추정한 주행 가능 영역을 깊이 기반 격자에 투영하고 셀별 비용을 갱신해 지역 경로계획에 연결했습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>캠퍼스 자율 배송 로봇</dd></div><div><dt>활동</dt><dd>한이음 드림업, 기가차, 5인 팀, 2026.04–10</dd></div><div><dt>분야</dt><dd>로보틱스/자율주행</dd></div></dl>
+</header>
+<div class="media"><figure><div class="ph dark" style="--ar: 1196 / 560; --pos: 50% 50%;"><img src="../../../photos/r4-costmap-path.jpg" alt="왼쪽은 전방 카메라 영상, 오른쪽은 0에서 100 사이 값의 Costmap 위에 파란 선으로 그린 지역 경로." width="1196" height="560" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>융합 Costmap과 지역 경로<span class="src">오른쪽: 0–100 Costmap 위 지역 경로(파란 선), 출처: 결과보고서</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>25×20</dt><dd>Costmap 셀<span>5 m × 4 m</span></dd></div><div><dt>×0.6</dt><dd>Free Path 셀 비용</dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">분할 결과를 팀원이 설계한 20 cm SRE 격자 비용에 합치는 부분을 맡았습니다. 지역 경로계획(A*)은 팀원 담당입니다.</p>
+  <ul class="keys measure"><li>Free Path로 분류된 셀은 비용을 ×0.6으로 낮추고, 장애물 셀은 최댓값으로 올림</li><li>전방 5 m × 4 m를 25×20 셀, 0–100 주행 가능도로 표현</li><li>이 Costmap을 지역 경로계획의 입력으로 연결</li></ul>
+</section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/vision/campus/"><span>Vision</span><b>캠퍼스 노면 주행 가능 영역 분할</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/ai/campus/"><span>ML/AI</span><b>분할 모델 미세조정과 엣지 가속</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<nav class="pn" aria-label="로보틱스/자율주행의 다른 프로젝트"><a class="pn-prev" href="../../../projects/robotics/roverx/"><small>이전</small><span>ROVER-X 모래 지형 측위</span></a><a class="pn-next" href="../../../projects/robotics/uavugv/"><small>다음</small><span>드론–지상 로봇 지도 통합</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

@@ -2,3 +2,4 @@ __pycache__/
 *.tmp
 .taste-skill/
 node_modules/
+.preview/

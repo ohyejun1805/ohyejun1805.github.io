@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이송 지연 보상과 적응형 펌프 제어 - 오예준</title>
+<meta name="description" content="벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/process/dispensing/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="이송 지연 보상과 적응형 펌프 제어 - 오예준">
+<meta property="og:description" content="벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/process/dispensing/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/process/" style="view-transition-name: vt-sec-process">공정 자동화</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-process-dispensing">이송 지연 보상과 적응형 펌프 제어</span></h1>
+  <p class="abstract">벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>접착제 도포 시뮬레이터</dd></div><div><dt>활동</dt><dd>가상 설비, 합성 영상 기반 검증</dd></div><div><dt>분야</dt><dd>공정 자동화</dd></div></dl>
+</header>
+<div class="media"><figure><ul class="errors"><li style="--pct:100.00%"><span>고정 출력</span><b>2.02 mm</b></li><li style="--pct:43.56%"><span>피드포워드</span><b>0.88 mm</b></li><li style="--pct:17.33%"><span>PI 피드백</span><b>0.35 mm</b></li><li style="--pct:11.39%"><span>피드포워드 + PI</span><b>0.23 mm</b></li><li style="--pct:8.91%"><span>피드포워드 + PI + 지연 보상</span><b>0.18 mm</b></li><li style="--pct:8.42%"><span>적응 제어</span><b>0.17 mm</b></li></ul><figcaption><span class="no">그림 1</span>제어 방식별 평균 도포 폭 오차<span class="src">복합 외란 시뮬레이션, 막대가 짧을수록 목표 폭에 가깝습니다.</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">목표 폭을 5 mm, 허용 범위를 4.5–5.5 mm로 정하고 펌프 맥동과 카메라 지연까지 동시에 적용해 제어 방식 6종을 비교했습니다.</p>
+  <ul class="keys measure"><li>벨트 속도로 필요한 펌프 출력을 미리 계산하고, 카메라가 측정한 폭과 목표 폭의 차이를 PI 제어로 보정</li><li>측정 위치에 도달한 접착제를 바를 당시의 펌프 명령을 반영해 평균 오차를 0.23 mm에서 0.18 mm로 축소</li><li>펌프 성능 변화에 맞춰 출력 계산식을 조정하면 오차는 0.17 mm까지 감소. 기포로 인한 순간적인 도포 끊김은 제어만으로 해결하기 어려웠음</li></ul>
+</section>
+<div class="media"><figure><div class="scroll" tabindex="0" role="region" aria-label="도포 폭 제어 루프 도식" style="--dg-min: 45rem;"><svg class="dg" viewBox="0 0 900 232" role="img" aria-labelledby="dispensing-dispensing" text-anchor="middle" font-size="16">
+  <title id="dispensing-dispensing">목표 폭과 측정 폭의 차이에 따라 PI 제어가 피드포워드 출력을 보정한다. 카메라는 노즐에서 제품이 이송된 뒤 도포 폭을 측정한다.</title>
+  <defs>
+    <marker id="dispensing-dispensing-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#1b2f55" d="M0 0L7 3.5L0 7Z"/></marker>
+  </defs>
+  <g fill="#e4e9f2" stroke="#1b2f55" stroke-width="1.5">
+    <rect x="190" y="8" width="170" height="48"/>
+    <rect x="190" y="90" width="170" height="48"/>
+    <rect x="500" y="90" width="140" height="48"/>
+    <rect x="710" y="90" width="166" height="48"/>
+    <rect x="490" y="177" width="160" height="48"/>
+    <rect x="190" y="177" width="170" height="48"/>
+    <circle cx="130" cy="114" r="15" fill="white"/>
+    <circle cx="426" cy="114" r="15" fill="white"/>
+  </g>
+  <g font-weight="700">
+    <text x="275" y="38">피드포워드</text><text x="275" y="120">PI 제어</text>
+    <text x="570" y="120">펌프, 노즐</text><text x="793" y="120">접착제 도포</text>
+    <text x="570" y="207">이송 지연</text><text x="275" y="207">카메라 폭 측정</text>
+    <text x="130" y="120">Σ</text><text x="426" y="120">+</text>
+  </g>
+  <g fill="none" stroke="#1b2f55" stroke-width="2" marker-end="url(#dispensing-dispensing-arrow)">
+    <path d="M112 32H188"/><path d="M360 32H426V97"/><path d="M90 114H113"/>
+    <path d="M145 114H188"/><path d="M360 114H409"/><path d="M441 114H498"/>
+    <path d="M640 114H708"/><path d="M793 138V201H652"/><path d="M490 201H362"/><path d="M190 201H130V131"/>
+  </g>
+  <text x="58" y="38">벨트 속도</text><text x="45" y="120">목표 폭</text>
+  <text x="106" y="102">+</text><text x="114" y="151">−</text>
+  <text x="470" y="103">출력</text><text x="675" y="103">유량</text>
+  <text x="723" y="188">도포 폭</text><text x="63" y="207">측정값</text>
+</svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 2</span>도포 폭 제어 루프<span class="src">목표 폭 5 mm, 카메라 위치까지의 이송 지연을 고려한 피드백</span></figcaption></figure><section><p class="cap"><span class="no">표 1</span>조명과 측정 방식이 도포 품질에 미치는 영향</p><div class="scroll" tabindex="0" role="region" aria-label="조명과 측정 방식이 도포 품질에 미치는 영향"><table class="t-res"><thead><tr><th>실험 조건</th><th class="n">측정 편향</th><th class="n">도포 폭 오차</th></tr></thead><tbody><tr><td class="k">기준 조명, HSV</td><td class="n">−0.001 mm</td><td class="n after">0.135 mm</td></tr><tr><td class="k">어두운 조명, HSV</td><td class="n">−0.336 mm</td><td class="n after">0.336 mm</td></tr><tr><td class="k">어두운 조명, U-Net</td><td class="n">−0.059 mm</td><td class="n after">0.140 mm</td></tr></tbody></table></div><p class="note-s">별도 조명 실험에서 HSV가 폭을 좁게 측정하자 제어기가 펌프 출력을 높였습니다. 이때 카메라 측정값으로 계산한 공정능력지수(Cpk)는 2.25였지만 시뮬레이터 기준값으로는 1.38이었습니다. 측정 신뢰성을 확인할 때까지 품질 판정을 보류하도록 했습니다.</p></section></div>
+<p class="cond"><b>조건</b>펌프와 재료 특성은 가정값이며 실물 설비에서는 검증하지 않았습니다.</p>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/disp0.webp"><img src="../../../photos/disp0.webp" alt="컨베이어와 펌프, 비전 검사 영상, 실시간 도포 폭을 표시한 시뮬레이터" width="1600" height="1250" loading="lazy" decoding="async"></a><figcaption><b>가상 도포 설비</b>컨베이어와 펌프, 비전 검사 영상, 실시간 도포 폭을 표시한 시뮬레이터</figcaption></figure><figure><a class="zoom" href="../../../photos/disp1.webp"><img src="../../../photos/disp1.webp" alt="속도, 점도, 노즐 막힘 등 조건 변화에 따른 도포 폭과 유량 비교" width="1210" height="935" loading="lazy" decoding="async"></a><figcaption><b>복합 외란에 대한 과도 응답</b>속도, 점도, 노즐 막힘 등 조건 변화에 따른 도포 폭과 유량 비교</figcaption></figure><figure><a class="zoom" href="../../../photos/disp7.webp"><img src="../../../photos/disp7.webp" alt="도포 폭 추세, 품질 지표, 이상 진단 이벤트를 표시한 관제 화면" width="1600" height="1900" loading="lazy" decoding="async"></a><figcaption><b>이상 감지와 품질 모니터링</b>도포 폭 추세, 품질 지표, 이상 진단 이벤트를 표시한 관제 화면</figcaption></figure><figure><a class="zoom" href="../../../photos/disp8.webp"><img src="../../../photos/disp8.webp" alt="펌프 출력과 유량의 관계 및 교정 전후의 오차 비교" width="1430" height="495" loading="lazy" decoding="async"></a><figcaption><b>펌프 특성 교정</b>펌프 출력과 유량의 관계 및 교정 전후의 오차 비교</figcaption></figure></div></section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/ai/dispensing/"><span>ML/AI</span><b>접착제 도포 폭 측정 모델 비교</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

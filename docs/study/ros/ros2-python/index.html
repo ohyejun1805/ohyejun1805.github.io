@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rclpy로 토픽과 서비스 다루기 - 오예준 기술 공부</title>
+<meta name="description" content="Python의 rclpy로 노드를 만들어 토픽을 구독하고 발행하는 방법, 서비스 클라이언트를 호출하는 방법, ROS 코드에 자주 나오는 Python 클래스 문법을 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/ros/ros2-python/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="rclpy로 토픽과 서비스 다루기 - 오예준 기술 공부">
+<meta property="og:description" content="Python의 rclpy로 노드를 만들어 토픽을 구독하고 발행하는 방법, 서비스 클라이언트를 호출하는 방법, ROS 코드에 자주 나오는 Python 클래스 문법을 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/ros/ros2-python/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/ros/" style="view-transition-name: vt-topic-ros">ROS 2와 PX4</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-ros-ros2-python">rclpy로 토픽과 서비스 다루기</span></h1>
+  <p class="abstract">Python의 rclpy로 노드를 만들어 토픽을 구독하고 발행하는 방법, 서비스 클라이언트를 호출하는 방법, ROS 코드에 자주 나오는 Python 클래스 문법을 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>강의 정리</dd></div><div><dt>출처</dt><dd>학부연구생</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/lab/">학부연구생</a></dd></div><div><dt>핵심어</dt><dd>rclpy, publisher, subscriber, service client, callback, Python 클래스</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p><a href="../ros2-basics/">ROS 2의 노드와 세 가지 통신</a>에서 터미널 명령으로 해 본 일을 Python 코드로 옮깁니다. rclpy(ROS Client Library for Python)는 노드 생성, 통신 등 Python에서 ROS 2를 쓰는 데 필요한 기능을 모두 담은 기본 라이브러리입니다. 실습은 Jupyter Notebook에서 turtlesim을 띄워 놓고 했습니다.</p>
+<h2 id="토픽-구독하기">토픽 구독하기</h2>
+<p>거북이의 현재 위치를 알려 주는 <code>/turtle1/pose</code>를 구독합니다. 구독하려면 토픽 이름과 메시지 형식(<code>turtlesim/msg/Pose</code>)을 알아야 합니다.</p>
+<div class="code"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">turtlesim.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pose</span>
+
+<span class="n">rp</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>                                   <span class="c1"># rclpy 초기화</span>
+<span class="n">test_node</span> <span class="o">=</span> <span class="n">rp</span><span class="o">.</span><span class="n">create_node</span><span class="p">(</span><span class="s1">'sub_test'</span><span class="p">)</span>      <span class="c1"># 'sub_test'라는 이름의 노드</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">callback</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>                         <span class="c1"># 메시지가 올 때마다 실행</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"X :"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="s2">"Y :"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="s2">"Theta :"</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">theta</span><span class="p">)</span>
+
+<span class="n">test_node</span><span class="o">.</span><span class="n">create_subscription</span><span class="p">(</span><span class="n">Pose</span><span class="p">,</span> <span class="s1">'/turtle1/pose'</span><span class="p">,</span> <span class="n">callback</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">rp</span><span class="o">.</span><span class="n">spin_once</span><span class="p">(</span><span class="n">test_node</span><span class="p">)</span>                     <span class="c1"># 한 번만 처리</span>
+<span class="c1"># rp.spin(test_node)                        # 계속 처리</span>
+</code></pre></div>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>코드</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>create_subscription(형식, 토픽, 콜백, 10)</code></td>
+<td>이 형식의 메시지만 이 토픽에서 받고, 오면 콜백을 실행. 큐에는 최신 10개까지 보관</td>
+</tr>
+<tr>
+<td><code>spin_once</code></td>
+<td>들어온 메시지를 한 번 처리하고 돌아옴</td>
+</tr>
+<tr>
+<td><code>spin</code></td>
+<td>노드가 끝날 때까지 계속 처리</td>
+</tr>
+</tbody>
+</table></div>
+<p>구독에는 반드시 콜백 함수가 있어야 합니다.</p>
+<h3 id="받는-횟수-제한하기">받는 횟수 제한하기</h3>
+<p><code>spin</code>은 멈추지 않으므로, 카운터를 두고 일정 횟수가 넘으면 예외를 던져 빠져나옵니다.</p>
+<div class="code"><pre><span></span><code><span class="n">cnt</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">callback</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">cnt</span>          <span class="c1"># 함수 안에서 전역 변수를 고치려면 global이 필요</span>
+    <span class="n">cnt</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">cnt</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cnt</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s2">"Subscription Stop!"</span><span class="p">)</span>
+</code></pre></div>
+
+<p>C++에서는 전역 변수를 함수 안에서 바로 고칠 수 있지만, Python은 함수 안에서 전역 변수를 읽을 수만 있고 값을 바꾸려면 <code>global</code>로 선언해야 합니다.</p>
+<h2 id="토픽-발행하기">토픽 발행하기</h2>
+<p>거북이에게 속도 명령(<code>Twist</code>)을 보냅니다.</p>
+<div class="code"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">geometry_msgs.msg</span><span class="w"> </span><span class="kn">import</span> <span class="n">Twist</span>
+
+<span class="n">rp</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="n">test_node</span> <span class="o">=</span> <span class="n">rp</span><span class="o">.</span><span class="n">create_node</span><span class="p">(</span><span class="s1">'pub_test'</span><span class="p">)</span>
+
+<span class="n">msg</span> <span class="o">=</span> <span class="n">Twist</span><span class="p">()</span>             <span class="c1"># 모든 값이 0인 빈 메시지</span>
+<span class="n">msg</span><span class="o">.</span><span class="n">linear</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="mf">2.0</span>        <span class="c1"># 앞으로 2 m/s</span>
+<span class="n">msg</span><span class="o">.</span><span class="n">angular</span><span class="o">.</span><span class="n">z</span> <span class="o">=</span> <span class="mf">2.0</span>       <span class="c1"># z축 기준 2 rad/s 회전</span>
+
+<span class="n">pub</span> <span class="o">=</span> <span class="n">test_node</span><span class="o">.</span><span class="n">create_publisher</span><span class="p">(</span><span class="n">Twist</span><span class="p">,</span> <span class="s1">'/turtle1/cmd_vel'</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+
+<span class="n">cnt</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">timer_callback</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">cnt</span>
+    <span class="n">cnt</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">pub</span><span class="o">.</span><span class="n">publish</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">cnt</span> <span class="o">&gt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s2">"Publish Stop!"</span><span class="p">)</span>
+
+<span class="n">timer</span> <span class="o">=</span> <span class="n">test_node</span><span class="o">.</span><span class="n">create_timer</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">timer_callback</span><span class="p">)</span>   <span class="c1"># 1초마다 실행</span>
+<span class="n">rp</span><span class="o">.</span><span class="n">spin</span><span class="p">(</span><span class="n">test_node</span><span class="p">)</span>
+</code></pre></div>
+
+<p><code>create_publisher</code>로 "이 형식의 메시지를 이 토픽으로 보내겠다"고 선언하고, 타이머 콜백에서 1초마다 발행합니다. 거북이는 원을 그리며 움직이다 네 번 만에 멈춥니다.</p>
+<h2 id="서비스-클라이언트">서비스 클라이언트</h2>
+<p><code>/turtle1/teleport_absolute</code> 서비스로 거북이를 순간 이동시킵니다. 이 서비스는 요청에 x, y, theta가 있고 응답은 없습니다.</p>
+<div class="code"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">rclpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rp</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">turtlesim.srv</span><span class="w"> </span><span class="kn">import</span> <span class="n">TeleportAbsolute</span>
+
+<span class="n">rp</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="n">test_node</span> <span class="o">=</span> <span class="n">rp</span><span class="o">.</span><span class="n">create_node</span><span class="p">(</span><span class="s1">'client_test'</span><span class="p">)</span>
+<span class="n">cli</span> <span class="o">=</span> <span class="n">test_node</span><span class="o">.</span><span class="n">create_client</span><span class="p">(</span><span class="n">TeleportAbsolute</span><span class="p">,</span> <span class="s1">'/turtle1/teleport_absolute'</span><span class="p">)</span>
+
+<span class="n">req</span> <span class="o">=</span> <span class="n">TeleportAbsolute</span><span class="o">.</span><span class="n">Request</span><span class="p">()</span>   <span class="c1"># x=0.0, y=0.0, theta=0.0</span>
+<span class="n">req</span><span class="o">.</span><span class="n">x</span> <span class="o">=</span> <span class="mf">3.</span>
+
+<span class="n">cli</span><span class="o">.</span><span class="n">call_async</span><span class="p">(</span><span class="n">req</span><span class="p">)</span>                <span class="c1"># 요청을 비동기로 보냄</span>
+<span class="n">rp</span><span class="o">.</span><span class="n">spin_once</span><span class="p">(</span><span class="n">test_node</span><span class="p">)</span>            <span class="c1"># 실제로 처리되도록 한 번 돌림</span>
+</code></pre></div>
+
+<p><code>create_client</code>의 정확한 인자는 rclpy 공식 문서의 <code>Node</code> 클래스에서 확인했습니다. <code>call_async</code>는 응답을 기다리지 않고 바로 돌아오므로, <code>spin_once</code>로 노드를 돌려야 요청이 처리됩니다.</p>
+<h2 id="ros-코드에-자주-나오는-python-클래스">ROS 코드에 자주 나오는 Python 클래스</h2>
+<p>ROS 2 노드는 보통 <code>Node</code>를 상속한 클래스로 작성합니다. 사인 함수를 그리는 클래스로 문법을 연습했습니다.</p>
+<div class="code"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DrawSin</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">amp</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">bias</span><span class="p">,</span> <span class="n">end_time</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">amp</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">end_time</span> <span class="o">=</span> <span class="n">amp</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">bias</span><span class="p">,</span> <span class="n">end_time</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">calc_sin</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">end_time</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)</span>      <span class="c1"># 0부터 end_time 전까지 0.01 간격</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">amp</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">DrawSinusoidal</span><span class="p">(</span><span class="n">DrawSin</span><span class="p">):</span>                         <span class="c1"># 상속: DrawSin의 기능을 그대로 씀</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">amp</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">bias</span><span class="p">,</span> <span class="n">end_time</span><span class="p">,</span> <span class="n">ts</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">amp</span><span class="p">,</span> <span class="n">freq</span><span class="p">,</span> <span class="n">bias</span><span class="p">,</span> <span class="n">end_time</span><span class="p">)</span>     <span class="c1"># 부모의 초기화를 먼저 실행</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ts</span> <span class="o">=</span> <span class="n">ts</span>                                    <span class="c1"># 새 변수 추가</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">calc_sin</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>                                 <span class="c1"># 오버라이딩: 같은 이름으로 덮어쓰기</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">t</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">end_time</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ts</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">amp</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">freq</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">t</span><span class="p">)</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">bias</span>
+</code></pre></div>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>문법</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__</code>, <code>self</code></td>
+<td>객체를 만들 때 실행되는 초기화. <code>self</code>는 만들어진 객체 자신</td>
+</tr>
+<tr>
+<td><code>obj.__dict__</code></td>
+<td>객체에 어떤 변수가 어떤 값으로 들어 있는지 확인</td>
+</tr>
+<tr>
+<td>상속 <code>class B(A)</code></td>
+<td>A의 변수와 메서드를 B에서 그대로 사용</td>
+</tr>
+<tr>
+<td>오버라이딩</td>
+<td>부모의 메서드를 같은 이름으로 다시 정의해 덮어씀</td>
+</tr>
+<tr>
+<td><code>super().__init__()</code></td>
+<td>자식에서 <code>__init__</code>을 새로 쓰면 부모의 초기화가 사라지므로, 부모 것을 먼저 불러 변수를 살림</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>super()</code> 없이 <code>__init__</code>에 <code>self.ts</code>만 넣으면 <code>__dict__</code>에 <code>ts</code>만 남고 나머지 변수가 사라집니다. 샘플 간격 <code>ts</code>를 0.01로 두면 곡선이 매끄럽고, 0.1로 키우면 각지게 끊겨 보입니다.</p>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#토픽-구독하기">토픽 구독하기</a></li><li><a href="#토픽-발행하기">토픽 발행하기</a></li><li><a href="#서비스-클라이언트">서비스 클라이언트</a></li><li><a href="#ros-코드에-자주-나오는-python-클래스">ROS 코드에 자주 나오는 Python 클래스</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="ROS 2와 PX4의 다른 노트"><a class="pn-prev" href="../../../study/ros/ros2-basics/"><small>이전</small><span>ROS 2의 노드와 세 가지 통신</span></a><a class="pn-next" href="../../../study/ros/px4-offboard/"><small>다음</small><span>PX4 Offboard 제어</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

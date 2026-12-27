@@ -4,103 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>프로젝트 - 오예준</title>
-<meta name="description" content="오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야별 폴더로 정리했습니다.">
+<meta name="description" content="오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야로 나눠 정리했습니다.">
 <meta name="author" content="오예준">
-<meta name="theme-color" content="#1B2F55">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="프로젝트 - 오예준">
-<meta property="og:description" content="분야별 프로젝트 폴더">
+<meta property="og:description" content="오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야로 나눠 정리했습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../assets/fonts/NotoSansKR-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
 </head>
-<body>
+<body class="">
 <a class="skip" href="#main">본문 바로가기</a>
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-  <defs><g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#1B2F55" stroke-width="0.6"/></g></defs>
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
 </svg>
-<header class="bar">
-  <div class="wrap">
-    <a class="brand" href="../"><b>오예준</b><span>기술 포트폴리오</span></a>
-    <nav aria-label="사이트">
-      <ul class="nav">
-        <li><a href="../">홈</a></li>
-        <li><a href="../projects/" aria-current="page">프로젝트</a></li>
-        <li><a href="../knowledge/">기술 지식</a></li>
-      </ul>
-    </nav>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../" style="view-transition-name: vt-home">오예준</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../about/">자기소개</a><a href="../projects/" aria-current="true">프로젝트</a><a href="../study/">기술 공부</a><a href="../papers/">논문 분석</a></nav>
   </div>
 </header>
-
 <main id="main">
-<section class="hero folder-hero" aria-labelledby="pj-t">
-  <div class="wrap">
-    <nav class="crumbs" aria-label="현재 위치"><ol><li><a href="../">홈</a></li><li><span aria-current="page">프로젝트</span></li></ol></nav>
-    <h1 id="pj-t">프로젝트</h1>
-    <p class="intro">같은 프로젝트라도 분야마다 그 분야에서 한 일만 따로 정리했습니다. 지원 분야의 폴더를 열어 보세요.</p>
-    <ul class="folders">
-      <li><a class="folder" href="../vision/"><span class="f-top"><b class="f-n">Vision</b><span class="f-c">프로젝트 7개</span></span><p class="f-d">분할, 검출, RGB–열화상 정합, 시각 오도메트리, 점군 정합</p><ul class="f-items"><li>기가차 자율주행 동아리</li><li>캠퍼스 자율 배송 로봇</li><li>학부연구생</li><li>Co-UV 화재 순찰 로봇</li><li>ROVER-X 모래 지형 로버</li><li class="more">외 2개</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
-      <li><a class="folder" href="../robotics/"><span class="f-top"><b class="f-n">로보틱스/자율주행</b><span class="f-c">프로젝트 7개</span></span><p class="f-d">ROS 2, Nav2, FAST-LIO2, RTAB-Map, ESKF, UART</p><ul class="f-items"><li>ALM 4륜 독립조향</li><li>Co-UV 화재 순찰 로봇</li><li>ROVER-X 모래 지형 로버</li><li>캠퍼스 자율 배송 로봇</li><li>UAV–UGV 3D 지도 정합</li><li class="more">외 2개</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
-      <li><a class="folder" href="../ai/"><span class="f-top"><b class="f-n">ML/AI</b><span class="f-c">프로젝트 7개</span></span><p class="f-d">PyTorch, 데이터셋, 라벨, 평가 설계, ONNX, TensorRT</p><ul class="f-items"><li>Co-UV 화재 순찰 로봇</li><li>ROVER-X 모래 지형 로버</li><li>기가차 자율주행 동아리</li><li>캠퍼스 자율 배송 로봇</li><li>학부연구생</li><li class="more">외 2개</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
-      <li><a class="folder" href="../process/"><span class="f-top"><b class="f-n">공정 자동화</b><span class="f-c">프로젝트 1개</span></span><p class="f-d">피드포워드, PI 제어, 지연 보상, 머신비전, 공정능력지수</p><ul class="f-items"><li>접착제 도포 시뮬레이터</li></ul><span class="f-go" aria-hidden="true">열기 →</span></a></li>
-    </ul>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="list-t">
-  <div class="wrap">
-    <h2 class="sec-t" id="list-t">프로젝트 10개 전체</h2>
-    <ol class="plist">
-        <li><div class="p-name"><h3>Co-UV 화재 순찰 로봇</h3><p>인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</p></div><div class="p-links"><a href="../vision/#couv"><b>Vision</b>RGB–열화상 정합과 화재 판별</a><a href="../robotics/#couv"><b>로보틱스/자율주행</b>Co-UV 화재 순찰 로봇</a><a href="../ai/#couv"><b>ML/AI</b>멀티모달 화재 위험도 모델</a></div></li>
-        <li><div class="p-name"><h3>ROVER-X 모래 지형 로버</h3><p>캡스톤디자인, 6인 팀, 2026-2</p></div><div class="p-links"><a href="../vision/#roverx"><b>Vision</b>모래 위 RGB-D 시각 오도메트리</a><a href="../robotics/#roverx"><b>로보틱스/자율주행</b>ROVER-X 모래 지형 측위</a><a href="../ai/#roverx"><b>ML/AI</b>시각 오도메트리 기반 휠 슬립 예측</a></div></li>
-        <li><div class="p-name"><h3>캠퍼스 자율 배송 로봇</h3><p>한이음 드림업, 기가차, 5인 팀, 2026.04–10</p></div><div class="p-links"><a href="../vision/#campus"><b>Vision</b>캠퍼스 노면 주행 가능 영역 분할</a><a href="../robotics/#campus"><b>로보틱스/자율주행</b>배송 로봇 Costmap 융합</a><a href="../ai/#campus"><b>ML/AI</b>분할 모델 미세조정과 엣지 가속</a></div></li>
-        <li><div class="p-name"><h3>ALM 4륜 독립조향</h3><p>자율주행 팀장, 2026.06–08</p></div><div class="p-links"><a href="../robotics/#alm"><b>로보틱스/자율주행</b>ALM 4륜 독립조향 실내 자율주행</a></div></li>
-        <li><div class="p-name"><h3>접착제 도포 시뮬레이터</h3><p>가상 설비, 합성 영상 기반 검증</p></div><div class="p-links"><a href="../ai/#dispensing"><b>ML/AI</b>접착제 도포 폭 측정 모델 비교</a><a href="../process/#dispensing"><b>공정 자동화</b>이송 지연 보상과 적응형 펌프 제어</a></div></li>
-        <li><div class="p-name"><h3>UAV–UGV 3D 지도 정합</h3><p>알파프로젝트(VIP), 4인 팀, 2026-2</p></div><div class="p-links"><a href="../vision/#uavugv"><b>Vision</b>시점이 다른 3D 점군 정합</a><a href="../robotics/#uavugv"><b>로보틱스/자율주행</b>드론–지상 로봇 지도 통합</a></div></li>
-        <li><div class="p-name"><h3>기가차 자율주행 동아리</h3><p>HL만도 1/5 스케일카, KATRI 경진대회, 2026</p></div><div class="p-links"><a href="../vision/#gigacha"><b>Vision</b>MORAI 근거리 정적 장애물 검출</a><a href="../robotics/#gigacha"><b>로보틱스/자율주행</b>HL만도 1/5 스케일카 실차 디버깅</a><a href="../ai/#gigacha"><b>ML/AI</b>검출 모델 데이터 보강과 평가 설계</a></div></li>
-        <li><div class="p-name"><h3>학부연구생</h3><p>지형 분할, PX4, ROS2, OpenVINS</p></div><div class="p-links"><a href="../vision/#lab"><b>Vision</b>지형 분할 오분류 분석</a><a href="../robotics/#lab"><b>로보틱스/자율주행</b>PX4 드론 Offboard 제어</a><a href="../ai/#lab"><b>ML/AI</b>지형 분할 학습과 라벨 정의 수정</a></div></li>
-        <li><div class="p-name"><h3>BDD100K 도로 장면 분할</h3><p>차량비전 시스템, 수업 프로젝트</p></div><div class="p-links"><a href="../vision/#bdd"><b>Vision</b>BDD100K 도로 장면 분할</a></div></li>
-        <li><div class="p-name"><h3>VLA 로봇 연구동향 분석</h3><p>연구동향분석 포스터, 단독, 2026-2</p></div><div class="p-links"><a href="../ai/#vla"><b>ML/AI</b>VLA 로봇 연구동향 분석</a></div></li>
-    </ol>
-  </div>
-</section>
-
-<section class="end" aria-labelledby="end-t">
-  <div class="wrap">
-    <header class="ch-h no-cl">
-      
-      <div class="ttl"><h2 id="end-t">수상과 활동</h2></div>
-    </header>
-    <div class="end-b">
-      <div class="awards2">
-        <figure>
-          <div class="ph paper" style="--ar: 1100 / 1416;"><img src="../photos/p7-award-advantech.jpg" alt="2026 Advantech Innoworks Project 대상 상장. 팀명 Co-UV, 인하대학교 총장 명의." width="1100" height="1416" loading="lazy" decoding="async"></div>
-          <figcaption><b>대상</b>2026 Advantech AIoT Innoworks, 인하대학교 총장상</figcaption>
-        </figure>
-        <ul class="awards">
-          <li><b>대상</b><span>2026 Advantech AIoT Innoworks<small>Co-UV 순찰 로봇, 인하대학교 총장상, 2026.12.17</small></span></li>
-          <li><b>금상</b><span>에어로텍 트랙 경진대회<small>Co-UV 화재 순찰 로봇, 팀 성과, 2026.10</small></span></li>
-          <li><b>장려상</b><span>2026-2 연구동향분석 포스터 경진대회<small>VLA 로봇 연구 분석, 단독</small></span></li>
-          <li><b>수행</b><span>한이음 드림업(ICT멘토링)<small>캠퍼스 자율 배송 로봇, 2026.04–10</small></span></li>
-          <li><b>참가</b><span>2026 대학생 AI/SW 모빌리티 경진대회<small>KATRI, THE GIGACHA, 2026.10.30–31</small></span></li>
-        </ul>
-      </div>
-      <div class="colophon">
-        <p class="c-thesis">로봇 인지와 자율주행,<br>머신비전 기반 공정 제어</p>
-        <dl>
-          <dt>성명</dt><dd>오예준, 인하대학교 전기전자공학과</dd>
-          <dt>이메일</dt><dd><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a></dd>
-          <dt>GitHub</dt><dd><a href="https://github.com/ohyejun1805">github.com/<wbr>ohyejun1805</a></dd>
-        </dl>
-      </div>
-    </div>
-  </div>
-</section>
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-projects">프로젝트</span></h1>
+  <p class="abstract">같은 프로젝트라도 분야마다 그 분야에서 한 일만 따로 정리했습니다. 지원 직무와 가까운 분야부터 보세요.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>10개</dd></div><div><dt>분야</dt><dd>4개</dd></div><div><dt>기간</dt><dd>2025.12 – 2026.12</dd></div></dl>
+</header>
+<ol class="contents contents-img">
+  <li><a class="row has-img" href="vision/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-sec-vision">Vision</span></span><span class="row-d">카메라 영상 기반 주행 가능 영역 분할, 장애물 검출, 지형 분할, RGB–열화상 정합, 시각 오도메트리, 3D 점군 정합 경험.</span></span><span class="row-n">7개</span><span class="row-img"><img src="../photos/p5-morai-detection.jpg" alt="" style="object-position: 50% 50%" width="922" height="521" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+  <li><a class="row has-img" href="robotics/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-sec-robotics">로보틱스/자율주행</span></span><span class="row-d">LiDAR 지도와 측위, Nav2 경로계획, ROS 2–MCU 통신, 순찰 로봇과 실차 시험 경험.</span></span><span class="row-n">7개</span><span class="row-img"><img src="../photos/p2-alm-robot.jpg" alt="" style="object-position: 50% 30%" width="1035" height="979" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+  <li><a class="row has-img" href="ai/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-sec-ai">ML/AI</span></span><span class="row-d">로봇 데이터로 데이터셋과 라벨을 만들고, 학습, 평가, TensorRT 엣지 배포까지 한 경험.</span></span><span class="row-n">7개</span><span class="row-img"><img src="../photos/r1-fire-real.jpg" alt="" style="object-position: 50% 50%" width="640" height="382" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+  <li><a class="row has-img" href="process/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-sec-process">공정 자동화</span></span><span class="row-d">접착제 도포 시뮬레이터에서 펌프 제어 방식 6종을 비교하고 카메라 측정 편향이 도포 품질에 미치는 영향을 분석했습니다.</span></span><span class="row-n">1개</span><span class="row-img"><img src="../photos/disp0.webp" alt="" style="object-position: 50% 50%" width="1600" height="1250" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+</ol>
+</div>
 </main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../about/">자기소개</a><a href="../projects/">프로젝트</a><a href="../study/">기술 공부</a><a href="../papers/">논문 분석</a></nav>
+  </div>
+</footer>
 
-<footer class="foot"><div class="wrap">© 2026 오예준</div></footer>
 </body>
 </html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RRT*를 PX4 드론에 적용하기 - 오예준 기술 공부</title>
+<meta name="description" content="RRT*로 찾은 경로를 ROS 2 노드에서 RViz로 보여 주고 PX4의 TrajectorySetpoint로 보내 드론을 비행시킨 코드와, 반복할수록 경로 에너지가 줄어든 결과를 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/planning/rrt-star-px4/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RRT*를 PX4 드론에 적용하기 - 오예준 기술 공부">
+<meta property="og:description" content="RRT*로 찾은 경로를 ROS 2 노드에서 RViz로 보여 주고 PX4의 TrajectorySetpoint로 보내 드론을 비행시킨 코드와, 반복할수록 경로 에너지가 줄어든 결과를 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/planning/rrt-star-px4/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/planning/" style="view-transition-name: vt-topic-planning">경로 계획</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-planning-rrt-star-px4">RRT*를 PX4 드론에 적용하기</span></h1>
+  <p class="abstract">RRT*로 찾은 경로를 ROS 2 노드에서 RViz로 보여 주고 PX4의 TrajectorySetpoint로 보내 드론을 비행시킨 코드와, 반복할수록 경로 에너지가 줄어든 결과를 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>적용 기록</dd></div><div><dt>출처</dt><dd>학부연구생</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/lab/">학부연구생</a></dd></div><div><dt>핵심어</dt><dd>RRT*, PX4, ROS 2, Offboard, TrajectorySetpoint, RViz</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p><a href="../rrt-and-rrt-star/">RRT와 RRT*의 원리</a>를 공부한 뒤, PythonRobotics의 RRT* 코드를 ROS 2 노드 하나로 옮겼습니다. 노드가 원형 장애물 사이에서 경로를 찾고, 트리가 자라는 모습을 RViz에 띄우고, 완성된 경로를 PX4 드론(X500)에 보냅니다.</p>
+<h2 id="환경과-드론-설정">환경과 드론 설정</h2>
+<div class="code"><pre><span></span><code><span class="n">DRONE_RADIUS</span> <span class="o">=</span> <span class="mf">0.5</span>        <span class="c1"># X500 드론 크기 + 여유분 (m)</span>
+<span class="n">HOVER_POWER_W</span> <span class="o">=</span> <span class="mf">200.0</span>     <span class="c1"># 호버링 평균 소비 전력 (W)</span>
+<span class="n">AVG_SPEED_MPS</span> <span class="o">=</span> <span class="mf">5.0</span>       <span class="c1"># 평균 비행 속도 (m/s)</span>
+<span class="n">JOULES_PER_METER</span> <span class="o">=</span> <span class="n">HOVER_POWER_W</span> <span class="o">/</span> <span class="n">AVG_SPEED_MPS</span>   <span class="c1"># 1 m 이동당 에너지 (J)</span>
+
+<span class="n">OBSTACLE_LIST</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">5.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">6.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="mf">8.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span>
+                 <span class="p">(</span><span class="mf">7.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">9.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">12.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span> <span class="p">(</span><span class="mf">4.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)]</span>  <span class="c1"># (x, y, 반지름)</span>
+<span class="n">START_POS</span><span class="p">,</span> <span class="n">GOAL_POS</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">],</span> <span class="p">[</span><span class="mf">8.0</span><span class="p">,</span> <span class="mf">13.0</span><span class="p">]</span>
+<span class="n">MAP_BOUNDS</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">,</span> <span class="mi">15</span><span class="p">]</span>
+</code></pre></div>
+
+<ul>
+<li>장애물은 (x, y, 반지름)으로 둔 원기둥 7개입니다.</li>
+<li>충돌 검사에 드론 반지름 0.5 m를 더해, 드론을 점이 아닌 원으로 다룹니다.</li>
+<li>경로의 비용을 에너지로도 보기 위해, 200 W로 5 m/s를 날 때 1 m당 40 J이 든다고 단순화했습니다. 경로 길이에 이 값을 곱하면 예상 에너지가 됩니다.</li>
+</ul>
+<h2 id="한-번에-한-스텝씩-도는-rrt">한 번에 한 스텝씩 도는 RRT*</h2>
+<p>ROS 노드에서는 트리가 자라는 과정을 실시간으로 보여 주려고, 반복 한 번을 <code>plan_one_step</code>으로 떼어 냈습니다.</p>
+<div class="code"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">plan_one_step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">i</span><span class="p">):</span>
+    <span class="c1"># 1. 샘플: 10% 확률로 목표점, 아니면 맵 안의 무작위 점</span>
+    <span class="k">if</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span> <span class="o">&gt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">goal_sample_rate</span><span class="p">:</span>
+        <span class="n">rnd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Node</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">min_rand</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_rand</span><span class="p">),</span>
+                        <span class="n">random</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">min_rand</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_rand</span><span class="p">))</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">rnd</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">Node</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">goal</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">goal</span><span class="o">.</span><span class="n">y</span><span class="p">)</span>
+
+    <span class="n">nearest_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">node_list</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">get_nearest_node_index</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">node_list</span><span class="p">,</span> <span class="n">rnd</span><span class="p">)]</span>   <span class="c1"># 2. 가장 가까운 노드</span>
+    <span class="n">new_node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">steer</span><span class="p">(</span><span class="n">nearest_node</span><span class="p">,</span> <span class="n">rnd</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">expand_dis</span><span class="p">)</span>                         <span class="c1"># 3. 최대 2 m 뻗기</span>
+    <span class="n">new_node</span><span class="o">.</span><span class="n">cost</span> <span class="o">=</span> <span class="n">nearest_node</span><span class="o">.</span><span class="n">cost</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">hypot</span><span class="p">(</span><span class="n">new_node</span><span class="o">.</span><span class="n">x</span> <span class="o">-</span> <span class="n">nearest_node</span><span class="o">.</span><span class="n">x</span><span class="p">,</span>
+                                                   <span class="n">new_node</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">nearest_node</span><span class="o">.</span><span class="n">y</span><span class="p">)</span>        <span class="c1"># 4. 비용</span>
+
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_collision</span><span class="p">(</span><span class="n">new_node</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">obstacle_list</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">robot_radius</span><span class="p">):</span>         <span class="c1"># 5. 충돌 없으면</span>
+        <span class="n">near_inds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">find_near_nodes</span><span class="p">(</span><span class="n">new_node</span><span class="p">)</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">choose_parent</span><span class="p">(</span><span class="n">new_node</span><span class="p">,</span> <span class="n">near_inds</span><span class="p">)</span>      <span class="c1"># RRT*: 더 싼 부모 고르기</span>
+        <span class="k">if</span> <span class="n">node</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">rewire</span><span class="p">(</span><span class="n">node</span><span class="p">,</span> <span class="n">near_inds</span><span class="p">)</span>                     <span class="c1"># RRT*: 이웃의 부모 바꾸기</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">node_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">node</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">node</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">node_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">new_node</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">new_node</span>
+    <span class="k">return</span> <span class="kc">None</span>
+</code></pre></div>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>주요 파라미터</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>샘플</td>
+<td>목표 쪽으로 가끔 치우쳐 뽑기(goal bias)</td>
+<td><code>goal_sample_rate=10</code></td>
+</tr>
+<tr>
+<td>뻗기</td>
+<td>가장 가까운 노드에서 샘플 쪽으로 이동</td>
+<td><code>expand_dis=2.0</code>, <code>path_resolution=0.5</code></td>
+</tr>
+<tr>
+<td>충돌 검사</td>
+<td>드론 반지름을 더한 원과 장애물 원이 겹치는지</td>
+<td><code>robot_radius=0.5</code></td>
+</tr>
+<tr>
+<td>부모 고르기</td>
+<td>반경 안의 이웃 중 비용이 가장 작은 쪽에 연결</td>
+<td><code>connect_circle_dist=50.0</code></td>
+</tr>
+<tr>
+<td>rewire</td>
+<td>새 노드를 거치는 편이 싸면 이웃의 부모를 바꿈</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>steer</code>는 두 노드 사이의 거리와 각도를 구해, 거리가 <code>expand_dis</code>보다 멀면 그만큼만 나아갑니다. 반복은 최대 500번입니다.</p>
+<h2 id="ros-2-노드의-역할">ROS 2 노드의 역할</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>시각화 발행</td>
+<td><code>/visual/rrt_tree</code>(트리), <code>/visual/obstacles</code>(장애물), <code>/visual/best_path</code>(현재 최적 경로)를 <code>MarkerArray</code>로 RViz에 표시</td>
+</tr>
+<tr>
+<td>PX4 연결</td>
+<td><code>px4_msgs</code>의 <code>OffboardControlMode</code>, <code>VehicleCommand</code>, <code>TrajectorySetpoint</code>를 발행하고 <code>VehicleOdometry</code>를 구독</td>
+</tr>
+<tr>
+<td>비행</td>
+<td>완성된 경로점을 차례로 <code>TrajectorySetpoint</code>에 넣어 Offboard 모드로 비행</td>
+</tr>
+</tbody>
+</table></div>
+<p>PX4와 주고받는 QoS 설정, Offboard 모드 진입 순서는 <a href="../../ros/px4-offboard/">PX4 Offboard 제어</a>에 정리했습니다.</p>
+<figure class="fig"><a class="zoom" href="../img/rrt-star-px4-01.webp"><img src="../img/rrt-star-px4-01.webp" alt="RViz에 원기둥 장애물, 파란 RRT* 트리, 초록 최적 경로가 표시되고 옆 터미널에 PX4 통신 로그가 보이는 화면" width="1024" height="573" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">그림 1</span>RViz에서 본 RRT* 트리와 최적 경로</figcaption></figure>
+<h2 id="결과-반복할수록-줄어드는-경로-에너지">결과: 반복할수록 줄어드는 경로 에너지</h2>
+<figure class="fig"><a class="zoom" href="../img/rrt-star-px4-02.webp"><img src="../img/rrt-star-px4-02.webp" alt="반복 횟수에 따라 예상 에너지가 약 1,127 J에서 약 798 J까지 계단식으로 줄어드는 그래프" width="1000" height="600" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">그림 2</span>RRT* 반복에 따른 예상 에너지. 29.2% 감소</figcaption></figure>
+<p>첫 경로를 찾은 뒤에도 반복을 이어 가면, rewire가 더 짧은 우회로를 찾을 때마다 비용이 계단처럼 떨어집니다. 이 실행에서는 약 1,127 J에서 약 798 J로 29.2% 줄었습니다. 1 m당 40 J로 환산했으므로 경로 길이로는 약 28 m에서 약 20 m로 줄어든 셈입니다.</p>
+<blockquote>
+<p>RRT는 처음 찾은 경로에서 멈추지만, RRT*는 시간을 더 줄수록 경로가 짧아집니다. 그래프의 계단 하나하나가 rewire가 지름길을 찾은 순간입니다.</p>
+</blockquote>
+<p>에너지 모델은 호버링 전력과 평균 속도로 만든 단순 환산이라, 실제 비행 에너지와는 다를 수 있습니다. 가속, 고도 변화, 바람은 반영하지 않았습니다.</p>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#환경과-드론-설정">환경과 드론 설정</a></li><li><a href="#한-번에-한-스텝씩-도는-rrt">한 번에 한 스텝씩 도는 RRT*</a></li><li><a href="#ros-2-노드의-역할">ROS 2 노드의 역할</a></li><li><a href="#결과-반복할수록-줄어드는-경로-에너지">결과: 반복할수록 줄어드는 경로 에너지</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="경로 계획의 다른 노트"><a class="pn-prev" href="../../../study/planning/rrt-and-rrt-star/"><small>이전</small><span>RRT와 RRT*의 원리</span></a><a class="pn-next" href="../../../study/planning/uncertainty-mdp/"><small>다음</small><span>불확실성 아래의 경로 계획과 MDP</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

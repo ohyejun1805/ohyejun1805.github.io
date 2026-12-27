@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기술 공부 - 오예준</title>
+<meta name="description" content="오예준이 공부한 SLAM, LiDAR 추적, 비전, 제어, 경로 계획, ROS 2 노트를 주제별로 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="기술 공부 - 오예준">
+<meta property="og:description" content="오예준이 공부한 SLAM, LiDAR 추적, 비전, 제어, 경로 계획, ROS 2 노트를 주제별로 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../" style="view-transition-name: vt-home">오예준</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../about/">자기소개</a><a href="../projects/">프로젝트</a><a href="../study/" aria-current="true">기술 공부</a><a href="../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-study">기술 공부</span></h1>
+  <p class="abstract">학부연구, 자율주행 동아리, 수업에서 공부한 내용을 주제별로 다시 정리했습니다. 노트마다 무엇을 하려고 공부했고 어디에 썼는지 함께 적었습니다.</p>
+  <dl class="byline"><div><dt>노트</dt><dd>30편</dd></div><div><dt>주제</dt><dd>7개</dd></div><div><dt>출처</dt><dd>ALM 4륜 독립조향 로봇, 개인 공부, 자율주행 동아리, 학부연구생</dd></div></dl>
+</header>
+<ol class="contents">
+  <li><a class="row" href="slam/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-topic-slam">SLAM과 위치 추정</span></span><span class="row-d">운동 모델과 센서 모델, VIO의 구조와 핵심 요소, VIO 추정 방식: EKF, MSCKF, 최적화, Scan Context로 지도 안에서 위치 찾기 외</span></span><span class="row-n">8편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="tracking/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-topic-tracking">LiDAR 인지와 추적</span></span><span class="row-d">LiDAR 객체 추적 전체 흐름, KD-tree와 이웃 점 탐색, L-shape fitting으로 상자와 방향 구하기, Mahalanobis 거리와 게이팅 외</span></span><span class="row-n">6편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="vision/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-topic-vision">비전과 센서 보정</span></span><span class="row-d">KLT 특징점 추적, rejectWithF와 기본 행렬 RANSAC, 카메라와 LiDAR 외부 보정</span></span><span class="row-n">3편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="control/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-topic-control">제어와 상태 추정</span></span><span class="row-d">칼만 필터와 칼만 게인, 쿼터니언으로 회전 표현하기, Single-loop PID 제어, Double-loop PID 제어</span></span><span class="row-n">4편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="planning/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-topic-planning">경로 계획</span></span><span class="row-d">RRT와 RRT*의 원리, RRT*를 PX4 드론에 적용하기, 불확실성 아래의 경로 계획과 MDP</span></span><span class="row-n">3편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="ros/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-topic-ros">ROS 2와 PX4</span></span><span class="row-d">ROS 2의 노드와 세 가지 통신, rclpy로 토픽과 서비스 다루기, PX4 Offboard 제어, 드론 개발 용어</span></span><span class="row-n">4편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="basics/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-topic-basics">딥러닝과 Python</span></span><span class="row-d">딥러닝과 머신러닝 기초, Python 자료형과 변수</span></span><span class="row-n">2편</span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+</ol>
+</div>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../about/">자기소개</a><a href="../projects/">프로젝트</a><a href="../study/">기술 공부</a><a href="../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

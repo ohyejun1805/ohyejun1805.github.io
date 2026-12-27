@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 자료형과 변수 - 오예준 기술 공부</title>
+<meta name="description" content="리스트, 튜플, 딕셔너리, 집합의 차이와 자주 쓰는 연산, 변수 복사의 주의점을 로봇 코드 예시로 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/basics/python-data-types/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Python 자료형과 변수 - 오예준 기술 공부">
+<meta property="og:description" content="리스트, 튜플, 딕셔너리, 집합의 차이와 자주 쓰는 연산, 변수 복사의 주의점을 로봇 코드 예시로 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/basics/python-data-types/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/basics/" style="view-transition-name: vt-topic-basics">딥러닝과 Python</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-basics-python-data-types">Python 자료형과 변수</span></h1>
+  <p class="abstract">리스트, 튜플, 딕셔너리, 집합의 차이와 자주 쓰는 연산, 변수 복사의 주의점을 로봇 코드 예시로 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>강의 정리</dd></div><div><dt>출처</dt><dd>개인 공부</dd></div><div><dt>핵심어</dt><dd>자료형, mutable, 딕셔너리, 얕은 복사</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p>Python은 코드를 실행하면서 해석하는 인터프리터 언어라 C보다 느리지만, 문법이 간결해서 ROS 2 노드, 센서 데이터 처리, 학습 코드에 두루 쓰입니다. 무거운 수치 연산은 핵심이 C로 구현된 NumPy 같은 라이브러리에 맡겨 속도를 보완합니다. 기초 문법 공부 가운데 자료형과 변수를 로봇 코드에서 쓰는 관점으로 추려 정리했습니다.</p>
+<h2 id="자료형-한눈에-보기">자료형 한눈에 보기</h2>
+<p>Python 변수에는 타입을 적지 않습니다. 값이 타입을 갖고, 변수는 그 값을 가리키는 이름입니다. 자료형을 고를 때는 값을 바꿀 수 있는지(mutable), 순서가 있는지, 중복을 허용하는지를 봅니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>자료형</th>
+<th>만드는 법</th>
+<th>값 변경</th>
+<th>순서</th>
+<th>중복</th>
+<th>로봇 코드에서 쓰는 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>문자열 <code>str</code></td>
+<td><code>'base_link'</code></td>
+<td>불가</td>
+<td>있음</td>
+<td>허용</td>
+<td>토픽 이름, 좌표계 이름, 로그</td>
+</tr>
+<tr>
+<td>리스트 <code>list</code></td>
+<td><code>[1, 2, 3]</code></td>
+<td>가능</td>
+<td>있음</td>
+<td>허용</td>
+<td>경로점 목록, 센서 값 버퍼</td>
+</tr>
+<tr>
+<td>튜플 <code>tuple</code></td>
+<td><code>(1, 2)</code></td>
+<td>불가</td>
+<td>있음</td>
+<td>허용</td>
+<td>바뀌면 안 되는 좌표, 딕셔너리 키</td>
+</tr>
+<tr>
+<td>딕셔너리 <code>dict</code></td>
+<td><code>{'kp': 1.0}</code></td>
+<td>가능</td>
+<td>넣은 순서 유지</td>
+<td>키는 불가</td>
+<td>파라미터 묶음, ID별 추적 상태</td>
+</tr>
+<tr>
+<td>집합 <code>set</code></td>
+<td><code>{1, 2}</code></td>
+<td>가능</td>
+<td>없음</td>
+<td>불가</td>
+<td>방문한 격자 칸, ID 중복 제거</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="숫자와-연산자">숫자와 연산자</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>연산</th>
+<th>뜻</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x / y</code></td>
+<td>나눗셈, 결과는 항상 실수</td>
+<td><code>7 / 2</code>의 결과는 <code>3.5</code></td>
+</tr>
+<tr>
+<td><code>x // y</code></td>
+<td>몫</td>
+<td><code>7 // 2</code>의 결과는 <code>3</code></td>
+</tr>
+<tr>
+<td><code>x % y</code></td>
+<td>나머지</td>
+<td><code>7 % 2</code>의 결과는 <code>1</code></td>
+</tr>
+<tr>
+<td><code>x ** y</code></td>
+<td>거듭제곱</td>
+<td><code>2 ** 3</code>의 결과는 <code>8</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>C와 달리 정수끼리 <code>/</code>로 나눠도 결과가 실수입니다. 정수 몫이 필요하면 <code>//</code>를 씁니다.</p>
+<h2 id="문자열">문자열</h2>
+<p>문자열은 글자를 순서대로 늘어놓은 자료형이라 인덱싱과 슬라이싱이 되지만, 한 번 만들면 고칠 수 없습니다(immutable). 아래 규칙은 리스트와 튜플에도 똑같이 적용됩니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th><code>s = 'Python'</code>일 때</th>
+<th>결과</th>
+<th>뜻</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>s[0]</code></td>
+<td><code>'P'</code></td>
+<td>첫 글자, 번호는 0부터</td>
+</tr>
+<tr>
+<td><code>s[-1]</code></td>
+<td><code>'n'</code></td>
+<td>마지막 글자</td>
+</tr>
+<tr>
+<td><code>s[0:2]</code></td>
+<td><code>'Py'</code></td>
+<td>0 이상 2 미만</td>
+</tr>
+<tr>
+<td><code>s[2:]</code></td>
+<td><code>'thon'</code></td>
+<td>2부터 끝까지</td>
+</tr>
+<tr>
+<td><code>s[::2]</code></td>
+<td><code>'Pto'</code></td>
+<td>두 칸씩 건너뛰며</td>
+</tr>
+<tr>
+<td><code>s[::-1]</code></td>
+<td><code>'nohtyP'</code></td>
+<td>거꾸로</td>
+</tr>
+</tbody>
+</table></div>
+<p>값을 문자열에 넣을 때는 f-string이 가장 읽기 쉽습니다. 소수점 자릿수와 정렬은 중괄호 안 콜론 뒤에 적습니다.</p>
+<div class="code"><pre><span></span><code><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">yaw</span> <span class="o">=</span> <span class="mf">1.23456</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.5</span><span class="p">,</span> <span class="mi">90</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'x=</span><span class="si">{</span><span class="n">x</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">, y=</span><span class="si">{</span><span class="n">y</span><span class="si">:</span><span class="s1">.2f</span><span class="si">}</span><span class="s1">, yaw=</span><span class="si">{</span><span class="n">yaw</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>   <span class="c1"># x=1.23, y=-0.50, yaw=90</span>
+<span class="n">state</span> <span class="o">=</span> <span class="s1">'ok'</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'[</span><span class="si">{</span><span class="n">state</span><span class="si">:</span><span class="s1">^6</span><span class="si">}</span><span class="s1">]'</span><span class="p">)</span>                      <span class="c1"># 가운데 정렬: [  ok  ]</span>
+</code></pre></div>
+
+<p>예전 방식인 <code>'%d개' % 3</code>과 <code>'{0}개'.format(3)</code>도 같은 결과(<code>'3개'</code>)를 냅니다. 숫자와 문자열은 바로 더할 수 없어서 <code>3 + 'hi'</code>는 TypeError가 나고, <code>str(3) + 'hi'</code>처럼 바꿔서 더합니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>하는 일</th>
+<th>예와 결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>split(sep)</code></td>
+<td>구분자로 나눠 리스트로</td>
+<td><code>'a:b:c'.split(':')</code>는 <code>['a', 'b', 'c']</code></td>
+</tr>
+<tr>
+<td><code>join(list)</code></td>
+<td>리스트를 구분자로 이어 붙임</td>
+<td><code>','.join(['a', 'b'])</code>는 <code>'a,b'</code></td>
+</tr>
+<tr>
+<td><code>strip()</code></td>
+<td>양쪽 공백 제거, 한쪽만은 <code>lstrip</code>, <code>rstrip</code></td>
+<td><code>'  hi  '.strip()</code>은 <code>'hi'</code></td>
+</tr>
+<tr>
+<td><code>replace(a, b)</code></td>
+<td>a를 b로 바꿈</td>
+<td><code>'map_1'.replace('1', '2')</code>는 <code>'map_2'</code></td>
+</tr>
+<tr>
+<td><code>find(x)</code></td>
+<td>처음 나오는 위치, 없으면 -1</td>
+<td><code>'robot'.find('b')</code>는 <code>2</code></td>
+</tr>
+<tr>
+<td><code>count(x)</code></td>
+<td>나오는 횟수</td>
+<td><code>'hobby'.count('b')</code>는 <code>2</code></td>
+</tr>
+<tr>
+<td><code>upper()</code>, <code>lower()</code></td>
+<td>대문자, 소문자로</td>
+<td><code>'hi'.upper()</code>는 <code>'HI'</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>센서 로그를 한 줄씩 읽을 때는 <code>line.strip().split(',')</code>처럼 공백을 지우고 쉼표로 나누는 조합을 자주 씁니다.</p>
+<h2 id="리스트">리스트</h2>
+<p>리스트는 C 배열과 비슷하지만 길이가 자유롭게 늘고 줄며, 서로 다른 타입을 함께 담을 수 있습니다. 리스트 안에 리스트를 넣으면 <code>a[3][1]</code>처럼 두 번 인덱싱합니다. <code>+</code>는 두 리스트를 이어 붙이고, <code>* 3</code>은 세 번 반복합니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>메서드</th>
+<th>하는 일</th>
+<th>주의할 점</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>append(x)</code></td>
+<td>맨 뒤에 x 하나 추가</td>
+<td><code>append([5, 6])</code>은 리스트 전체가 원소 하나로 들어감</td>
+</tr>
+<tr>
+<td><code>extend(it)</code></td>
+<td>다른 리스트 등의 원소를 하나씩 이어 붙임</td>
+<td><code>a += [4, 5]</code>와 같음</td>
+</tr>
+<tr>
+<td><code>insert(i, x)</code></td>
+<td>i번 자리에 x 삽입</td>
+<td>뒤의 원소는 한 칸씩 밀림</td>
+</tr>
+<tr>
+<td><code>pop(i)</code></td>
+<td>i번 원소를 꺼내 돌려줌, 생략하면 마지막</td>
+<td>꺼낸 값을 변수로 받을 수 있음</td>
+</tr>
+<tr>
+<td><code>remove(x)</code></td>
+<td>처음 나오는 x 하나 삭제</td>
+<td>x가 없으면 ValueError</td>
+</tr>
+<tr>
+<td><code>index(x)</code></td>
+<td>처음 나오는 x의 위치</td>
+<td>x가 없으면 ValueError</td>
+</tr>
+<tr>
+<td><code>count(x)</code></td>
+<td>x의 개수</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sort()</code></td>
+<td>오름차순 정렬, 문자열은 사전 순</td>
+<td>내림차순은 <code>sort(reverse=True)</code></td>
+</tr>
+<tr>
+<td><code>reverse()</code></td>
+<td>순서 뒤집기</td>
+<td></td>
+</tr>
+<tr>
+<td><code>del a[i]</code></td>
+<td>i번 원소 삭제</td>
+<td>메서드가 아니라 문장</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>append</code>, <code>sort</code>처럼 리스트를 직접 바꾸는 메서드는 <code>None</code>을 돌려줍니다. <code>a = a.sort()</code>라고 쓰면 a가 None이 되므로, 정렬된 새 리스트가 필요하면 <code>sorted(a)</code>를 씁니다.</p>
+<div class="code"><pre><span></span><code><span class="n">path</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)]</span>   <span class="c1"># 경로점 (x, y) 목록</span>
+<span class="n">path</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>           <span class="c1"># 새 경로점 추가</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">path</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>                   <span class="c1"># 마지막 경로점 읽기</span>
+<span class="n">target</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>              <span class="c1"># 맨 앞 경로점을 꺼내고 목록에서 제거</span>
+</code></pre></div>
+
+<h2 id="튜플">튜플</h2>
+<p>튜플은 값을 바꿀 수 없는 리스트입니다. 인덱싱, 슬라이싱, <code>+</code>, <code>*</code>는 되지만 <code>t[0] = 1</code> 같은 수정은 TypeError가 납니다. 더하기와 곱하기는 원래 튜플을 고치는 것이 아니라 새 튜플을 만듭니다.</p>
+<p>괄호 없이 <code>t = 1, 2, 3</code>이라고 써도 튜플이고, 원소가 하나면 <code>(1,)</code>처럼 쉼표를 붙여야 합니다. 바뀌면 안 되는 좌표나 설정값을 담거나 딕셔너리 키로 쓰기 좋습니다.</p>
+<h2 id="딕셔너리">딕셔너리</h2>
+<p>딕셔너리는 키(key)로 값(value)을 찾는 자료형으로, C++의 <code>std::unordered_map</code>과 비슷한 해시 테이블입니다. 키로 바로 찾으므로 원소가 많아도 조회가 빠릅니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>쓰는 법</th>
+<th>하는 일</th>
+<th>키가 없으면</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d[k]</code></td>
+<td>값 읽기</td>
+<td>KeyError</td>
+</tr>
+<tr>
+<td><code>d.get(k, 기본값)</code></td>
+<td>값 읽기</td>
+<td>기본값, 생략하면 None</td>
+</tr>
+<tr>
+<td><code>d[k] = v</code></td>
+<td>값 넣기</td>
+<td>새로 추가, 키가 있으면 덮어씀</td>
+</tr>
+<tr>
+<td><code>del d[k]</code></td>
+<td>쌍 삭제</td>
+<td>KeyError</td>
+</tr>
+<tr>
+<td><code>d.pop(k, 기본값)</code></td>
+<td>값을 꺼내고 쌍 삭제</td>
+<td>기본값</td>
+</tr>
+<tr>
+<td><code>k in d</code></td>
+<td>키가 있는지 확인</td>
+<td>False</td>
+</tr>
+<tr>
+<td><code>d.keys()</code>, <code>d.values()</code>, <code>d.items()</code></td>
+<td>키, 값, (키, 값) 쌍 목록</td>
+<td></td>
+</tr>
+<tr>
+<td><code>d.clear()</code></td>
+<td>모두 삭제</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>딕셔너리를 만들 때 지켜야 할 규칙이 두 가지 있습니다.</p>
+<ul>
+<li>같은 키를 두 번 넣으면 마지막 값만 남습니다. <code>{1: 'a', 1: 'b'}</code>는 <code>{1: 'b'}</code>가 됩니다.</li>
+<li>키는 바뀌지 않는(hashable) 값만 됩니다. 리스트를 키로 쓰면 <code>TypeError: unhashable type: 'list'</code>가 나고, 튜플은 키로 쓸 수 있습니다.</li>
+</ul>
+<div class="code"><pre><span></span><code><span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'kp'</span><span class="p">:</span> <span class="mf">1.2</span><span class="p">,</span> <span class="s1">'ki'</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span> <span class="s1">'kd'</span><span class="p">:</span> <span class="mf">0.05</span><span class="p">}</span>   <span class="c1"># PID 게인 묶음</span>
+<span class="n">max_speed</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'max_speed'</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>       <span class="c1"># 키가 없으면 기본값 0.5</span>
+<span class="n">grid_cost</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="n">grid_cost</span><span class="p">[(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)]</span> <span class="o">=</span> <span class="mf">0.8</span>                        <span class="c1"># 격자 칸 (행, 열) 튜플을 키로 사용</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s1"> = </span><span class="si">{</span><span class="n">value</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+</code></pre></div>
+
+<h2 id="집합">집합</h2>
+<p>집합은 중복을 허용하지 않고 순서가 없습니다. 순서가 없으니 인덱싱이 안 되며, 필요하면 <code>list(s)</code>로 바꿔서 씁니다. 빈 집합은 <code>set()</code>으로 만듭니다. <code>{}</code>는 빈 딕셔너리입니다.</p>
+<div class="code"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">}</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">{</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">}</span>
+<span class="n">a</span> <span class="o">&amp;</span> <span class="n">b</span>              <span class="c1"># 교집합 {3, 4}, a.intersection(b)와 같음</span>
+<span class="n">a</span> <span class="o">|</span> <span class="n">b</span>              <span class="c1"># 합집합 {1, 2, 3, 4, 5}, a.union(b)와 같음</span>
+<span class="n">a</span> <span class="o">-</span> <span class="n">b</span>              <span class="c1"># 차집합 {1, 2}, a.difference(b)와 같음</span>
+<span class="n">a</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>           <span class="c1"># 원소 하나 추가</span>
+<span class="n">a</span><span class="o">.</span><span class="n">update</span><span class="p">([</span><span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">])</span>   <span class="c1"># 여러 개 추가</span>
+<span class="n">a</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span>        <span class="c1"># 삭제, 없는 값이면 KeyError</span>
+<span class="n">a</span><span class="o">.</span><span class="n">discard</span><span class="p">(</span><span class="mi">9</span><span class="p">)</span>       <span class="c1"># 삭제, 없는 값이어도 오류 없음</span>
+</code></pre></div>
+
+<p>그래프 탐색에서 방문한 격자 칸을 기록할 때 <code>visited = set()</code>에 <code>(행, 열)</code> 튜플을 넣고 <code>in</code>으로 확인하면, 리스트에서 찾는 것보다 훨씬 빠릅니다. 리스트는 처음부터 하나씩 비교하지만 집합은 해시로 바로 찾기 때문입니다.</p>
+<h2 id="변수와-복사">변수와 복사</h2>
+<p>Python 변수는 값을 담는 상자가 아니라 객체를 가리키는 이름입니다. <code>b = a</code>는 리스트를 복사하지 않고 같은 리스트를 하나 더 가리키게 할 뿐이라, a를 고치면 b도 바뀝니다. <code>id()</code>로 확인하면 두 변수가 같은 객체를 가리킵니다.</p>
+<div class="code"><pre><span></span><code><span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="n">a</span>          <span class="c1"># 같은 리스트를 가리킴</span>
+<span class="n">c</span> <span class="o">=</span> <span class="n">a</span><span class="p">[:]</span>       <span class="c1"># 새 리스트로 복사, a.copy()나 list(a)도 같음</span>
+<span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>       <span class="c1"># [1, 4, 3]  a와 함께 바뀜</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>       <span class="c1"># [1, 2, 3]  그대로</span>
+</code></pre></div>
+
+<p><code>a[:]</code>는 얕은 복사(shallow copy)라서, 리스트 안에 리스트가 있으면 안쪽 리스트는 여전히 공유합니다. 중첩된 구조까지 떼어 내려면 <code>copy.deepcopy()</code>를 씁니다. 이전 측정값을 저장해 두고 현재 리스트를 고쳐 쓰는 코드에서 이 차이를 놓치면 저장한 값까지 함께 바뀝니다.</p>
+<p>여러 변수에 한 번에 값을 넣을 수도 있습니다. 튜플 언패킹 덕분에 C처럼 임시 변수를 두지 않고 값을 맞바꿉니다.</p>
+<div class="code"><pre><span></span><code><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">2.0</span>    <span class="c1"># 한 번에 대입</span>
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span>        <span class="c1"># 임시 변수 없이 교환</span>
+</code></pre></div>
+
+<p>변수 이름은 글자, 숫자, 밑줄(_)로 짓고 숫자로 시작할 수 없습니다. 하이픈(-)은 쓸 수 없고, <code>if</code>, <code>for</code>, <code>class</code> 같은 예약어(keyword)도 이름으로 쓸 수 없습니다. 전체 예약어는 <code>keyword</code> 모듈의 <code>keyword.kwlist</code>로 확인합니다.</p>
+<h2 id="정리">정리</h2>
+<ul>
+<li>바꿀 값은 리스트나 딕셔너리, 바뀌면 안 되는 값은 튜플, 중복 없이 빨리 찾을 값은 집합에 담습니다.</li>
+<li>딕셔너리 키와 집합 원소는 바뀌지 않는(hashable) 값이어야 합니다.</li>
+<li>리스트를 직접 바꾸는 메서드는 <code>None</code>을 돌려줍니다.</li>
+<li><code>b = a</code>는 복사가 아니고, <code>a[:]</code>는 얕은 복사입니다.</li>
+<li>없을 수도 있는 키는 <code>d.get(k, 기본값)</code>으로 읽습니다.</li>
+</ul>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#자료형-한눈에-보기">자료형 한눈에 보기</a></li><li><a href="#숫자와-연산자">숫자와 연산자</a></li><li><a href="#문자열">문자열</a></li><li><a href="#리스트">리스트</a></li><li><a href="#튜플">튜플</a></li><li><a href="#딕셔너리">딕셔너리</a></li><li><a href="#집합">집합</a></li><li><a href="#변수와-복사">변수와 복사</a></li><li><a href="#정리">정리</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="딥러닝과 Python의 다른 노트"><a class="pn-prev" href="../../../study/basics/deep-learning/"><small>이전</small><span>딥러닝과 머신러닝 기초</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

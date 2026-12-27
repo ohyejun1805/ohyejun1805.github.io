@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KD-tree와 이웃 점 탐색 - 오예준 기술 공부</title>
+<meta name="description" content="좌표축을 번갈아 기준으로 삼아 점을 나눠 담는 KD-tree의 구성 방법과, 점군 군집화에서 이웃 탐색이 빨라지는 이유를 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/tracking/kd-tree/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KD-tree와 이웃 점 탐색 - 오예준 기술 공부">
+<meta property="og:description" content="좌표축을 번갈아 기준으로 삼아 점을 나눠 담는 KD-tree의 구성 방법과, 점군 군집화에서 이웃 탐색이 빨라지는 이유를 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/tracking/kd-tree/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/tracking/" style="view-transition-name: vt-topic-tracking">LiDAR 인지와 추적</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-tracking-kd-tree">KD-tree와 이웃 점 탐색</span></h1>
+  <p class="abstract">좌표축을 번갈아 기준으로 삼아 점을 나눠 담는 KD-tree의 구성 방법과, 점군 군집화에서 이웃 탐색이 빨라지는 이유를 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>알고리즘</dd></div><div><dt>출처</dt><dd>자율주행 동아리</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/gigacha/">기가차 자율주행 동아리</a></dd></div><div><dt>핵심어</dt><dd>KD-tree, 최근접 이웃 탐색, 점군 군집화</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p>KD-tree(k-dimensional tree)는 k차원 점을 담는 이진 트리입니다. 깊이가 한 단계 내려갈 때마다 기준 좌표축을 바꿔 가며 공간을 반으로 나눕니다. LiDAR 점군을 물체 단위로 묶을 때는 점마다 근처에 있는 점을 찾아야 하는데, 모든 점과 하나씩 비교하면 너무 느려서 KD-tree로 탐색 범위를 줄입니다.</p>
+<h2 id="핵심-아이디어">핵심 아이디어</h2>
+<p>이진 탐색 트리는 값이 노드보다 작으면 왼쪽, 크면 오른쪽에 둡니다. KD-tree는 이 규칙을 여러 차원으로 넓혀, 깊이마다 비교하는 좌표를 돌아가며 바꿉니다. 2차원이면 x, y, x, y 순서이고, 3차원이면 x, y, z를 돈 뒤 다시 x로 돌아옵니다.</p>
+<ul>
+<li>새 점의 기준 좌표가 노드보다 작으면 왼쪽, 크거나 같으면 오른쪽 가지로 보냅니다.</li>
+<li>노드 하나는 기준 축에 수직인 선(3차원에서는 평면)으로 공간을 둘로 자릅니다.</li>
+<li>그래서 가지 하나가 공간의 직사각형 영역 하나에 해당하고, 탐색할 때 영역 단위로 건너뛸 수 있습니다.</li>
+</ul>
+<blockquote>
+<p>깊이마다 자르는 축을 바꿔, 공간을 점점 작은 칸으로 나누는 트리입니다.</p>
+</blockquote>
+<h2 id="트리-만드는-과정">트리 만드는 과정</h2>
+<p>2차원 점 8개 (5,3), (5,4), (3,9), (4,6), (6,2), (1,1), (4,1), (6,7)을 이 순서대로 넣어 보겠습니다. 첫 점 (5,3)이 루트가 되고, 루트에서는 x, 그 아래 깊이에서는 y를 비교합니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>넣는 점</th>
+<th>비교 과정</th>
+<th>들어가는 자리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(5,4)</td>
+<td>x: 5 ≥ 5 → 오른쪽</td>
+<td>(5,3)의 오른쪽</td>
+</tr>
+<tr>
+<td>(3,9)</td>
+<td>x: 3 &lt; 5 → 왼쪽</td>
+<td>(5,3)의 왼쪽</td>
+</tr>
+<tr>
+<td>(4,6)</td>
+<td>x: 4 &lt; 5 → 왼쪽, y: 6 &lt; 9 → 왼쪽</td>
+<td>(3,9)의 왼쪽</td>
+</tr>
+<tr>
+<td>(6,2)</td>
+<td>x: 6 ≥ 5 → 오른쪽, y: 2 &lt; 4 → 왼쪽</td>
+<td>(5,4)의 왼쪽</td>
+</tr>
+<tr>
+<td>(1,1)</td>
+<td>x: 1 &lt; 5, y: 1 &lt; 9, x: 1 &lt; 4 → 모두 왼쪽</td>
+<td>(4,6)의 왼쪽</td>
+</tr>
+<tr>
+<td>(4,1)</td>
+<td>x: 4 &lt; 5, y: 1 &lt; 9 → 왼쪽, x: 4 ≥ 4 → 오른쪽</td>
+<td>(4,6)의 오른쪽</td>
+</tr>
+<tr>
+<td>(6,7)</td>
+<td>x: 6 ≥ 5 → 오른쪽, y: 7 ≥ 4 → 오른쪽</td>
+<td>(5,4)의 오른쪽</td>
+</tr>
+</tbody>
+</table></div>
+<p>완성된 트리는 아래 그림과 같습니다. 왼쪽 열은 깊이마다 비교하는 축이고, 가지 옆의 부등식은 점이 그쪽으로 간 이유입니다.</p>
+<figure class="fig"><a class="zoom" href="../img/kd-tree-01.webp"><img src="../img/kd-tree-01.webp" alt="2차원 점 8개를 넣어 만든 KD-tree. 깊이마다 기준 축이 x와 y로 번갈아 바뀐다" width="764" height="479" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">그림 1</span>점 8개를 순서대로 넣어 만든 2차원 KD-tree</figcaption></figure>
+<p>점을 들어온 순서대로 넣으면 순서에 따라 트리가 한쪽으로 길어질 수 있습니다. 점을 미리 모두 알고 있다면 깊이마다 기준 좌표의 중앙값(median)을 노드로 골라 좌우 점 수를 맞춥니다. 그러면 깊이가 약 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span></span></span></span> 인 균형 트리가 됩니다.</p>
+<h2 id="이웃-탐색-순서">이웃 탐색 순서</h2>
+<p>질의 점(query)에서 가장 가까운 점을 찾는 과정입니다.</p>
+<ol>
+<li>점을 넣을 때와 같은 규칙으로 잎 노드까지 내려갑니다. 지나는 노드마다 거리를 재서 지금까지 가장 가까운 후보를 기억합니다.</li>
+<li>다시 올라오면서 각 노드의 반대쪽 가지를 볼지 정합니다. 질의 점에서 그 노드의 분할선까지 거리가 현재 최단 거리보다 짧으면, 반대쪽에 더 가까운 점이 있을 수 있으므로 내려가서 확인합니다.</li>
+<li>분할선까지 거리가 더 길면 반대쪽 가지 전체를 건너뜁니다. 이 가지치기(pruning) 덕분에 대부분의 점을 보지 않고 끝납니다.</li>
+</ol>
+<p>반경 r 안의 점을 모두 찾는 반경 탐색(radius search)은 2, 3단계의 기준을 현재 최단 거리 대신 r로 바꾸면 됩니다. 점이 고르게 퍼진 저차원 데이터에서는 최근접 탐색 한 번에 평균 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 정도의 노드만 확인합니다. 모든 점과 비교하면 매번 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 이 듭니다.</p>
+<h2 id="군집화에서-쓰는-방식">군집화에서 쓰는 방식</h2>
+<p>거리 기반 군집화(Euclidean clustering)는 이웃 탐색을 되풀이해 군집을 키웁니다.</p>
+<ol>
+<li>아직 어느 군집에도 속하지 않은 점 하나로 새 군집을 시작합니다.</li>
+<li>군집에 들어온 점마다 반경 r 안의 이웃을 KD-tree로 찾아 군집에 넣습니다.</li>
+<li>새로 들어오는 점이 없으면 군집 하나가 끝납니다. 남은 점이 없을 때까지 1단계부터 반복합니다.</li>
+</ol>
+<p>점마다 이웃 탐색을 한 번씩 하므로, 모든 점과 비교하면 전체 비용이 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> 이고 KD-tree를 쓰면 대략 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span> 으로 줄어듭니다. PCL(Point Cloud Library)의 <code>EuclideanClusterExtraction</code>도 보통 KD-tree(<code>pcl::search::KdTree</code>)를 탐색 방법으로 쓰고, 반경(cluster tolerance)과 군집의 최소, 최대 점 수를 파라미터로 받습니다.</p>
+<h2 id="공부한-맥락">공부한 맥락</h2>
+<p>동아리의 MORAI LiDAR 군집화와 추적 프로젝트에서 군집화 코드를 다루며 함께 공부했습니다. 군집화로 나온 점 묶음은 다음 단계인 L-shape fitting의 입력이 됩니다.</p>
+<h2 id="정리">정리</h2>
+<ul>
+<li>KD-tree는 깊이마다 기준 좌표축을 바꿔 공간을 반씩 나누는 이진 트리입니다.</li>
+<li>기준 좌표가 노드보다 작으면 왼쪽, 크거나 같으면 오른쪽에 넣습니다.</li>
+<li>탐색할 때 분할선까지의 거리로 가지를 통째로 건너뛰어, 3차원 점군에서 이웃 탐색이 빠릅니다.</li>
+<li>거리 기반 군집화는 점마다 이웃 탐색을 하므로 KD-tree를 쓰는 효과가 큽니다.</li>
+</ul>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#핵심-아이디어">핵심 아이디어</a></li><li><a href="#트리-만드는-과정">트리 만드는 과정</a></li><li><a href="#이웃-탐색-순서">이웃 탐색 순서</a></li><li><a href="#군집화에서-쓰는-방식">군집화에서 쓰는 방식</a></li><li><a href="#공부한-맥락">공부한 맥락</a></li><li><a href="#정리">정리</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="LiDAR 인지와 추적의 다른 노트"><a class="pn-prev" href="../../../study/tracking/pipeline/"><small>이전</small><span>LiDAR 객체 추적 전체 흐름</span></a><a class="pn-next" href="../../../study/tracking/l-shape-fitting/"><small>다음</small><span>L-shape fitting으로 상자와 방향 구하기</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

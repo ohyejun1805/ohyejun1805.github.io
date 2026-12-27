@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>센서 네트워크용 저전력 Class A/B 증폭기 논문 분석 - 오예준</title>
+<meta name="description" content="송신 전력과 회로 전력이 비슷한 무선 센서 네트워크에서, 스위칭 증폭기 대신 선형 Class A/B 증폭기를 고른 이유를 문제 정의 중심으로 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/papers/class-ab-amplifier/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="센서 네트워크용 저전력 Class A/B 증폭기 논문 분석 - 오예준">
+<meta property="og:description" content="송신 전력과 회로 전력이 비슷한 무선 센서 네트워크에서, 스위칭 증폭기 대신 선형 Class A/B 증폭기를 고른 이유를 문제 정의 중심으로 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/papers/class-ab-amplifier/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../papers/" style="view-transition-name: vt-papers">논문 분석</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/" aria-current="true">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-paper-class-ab-amplifier">Class A/B Low-power Amplifier for Wireless Sensor Networks</span></h1>
+  <p class="abstract">송신 전력과 회로 전력이 비슷한 무선 센서 네트워크에서, 스위칭 증폭기 대신 선형 Class A/B 증폭기를 고른 이유를 문제 정의 중심으로 정리했습니다.</p>
+  <dl class="byline"><div><dt>저자</dt><dd>Y. H. Chee, J. Rabaey, A. M. Niknejad</dd></div><div><dt>분야</dt><dd>RF 회로</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<blockquote>
+<p>송신 전력이 아주 작은 센서 노드에서는 증폭기 효율만이 아니라 회로 전체 전력을 봐야 하고, 그래서 선형 Class A/B 증폭기가 대안이 된다는 논문입니다. 이 노트는 문제 정의 부분을 정리했습니다.</p>
+</blockquote>
+<h2 id="해결하려는-문제">해결하려는 문제</h2>
+<p>애드혹(ad-hoc) 무선 센서 네트워크의 노드는 가까운 거리로 아주 작은 전력만 송신합니다. 이때는 안테나로 내보내는 송신 전력과, 증폭기를 포함한 회로 자체가 쓰는 전력이 비슷한 수준이 됩니다.</p>
+<p>일반적인 무선 송신기에서는 송신 전력이 커서 증폭기의 효율이 전체 전력을 좌우합니다. 센서 노드에서는 회로 전력의 비중이 크기 때문에, 효율 수치가 높은 구조가 반드시 전체 전력이 적은 구조는 아닙니다.</p>
+<h2 id="왜-class-ab인가">왜 Class A/B인가</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>스위칭 증폭기 (Class D, E, F)</th>
+<th>선형 증폭기 (Class A/B)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>동작</td>
+<td>트랜지스터를 켜고 끄는 스위치로 사용</td>
+<td>트랜지스터를 선형 영역에서 사용</td>
+</tr>
+<tr>
+<td>장점</td>
+<td>큰 출력에서 효율이 높음</td>
+<td>출력이 입력에 비례해 선형성이 좋음</td>
+</tr>
+<tr>
+<td>저전력 영역</td>
+<td>스위칭과 구동에 드는 전력이 상대적으로 커짐</td>
+<td>바이어스를 낮춰 회로 전력을 줄일 수 있음</td>
+</tr>
+</tbody>
+</table></div>
+<p>저자들은 이런 환경에서 전력 효율을 최대로 하는 방법으로, 스위칭 방식 대신 선형 Class A/B 저전력 증폭기 설계를 제안합니다.</p>
+<h2 id="전기전자공학-관점에서-남은-질문">전기전자공학 관점에서 남은 질문</h2>
+<ul>
+<li>송신 전력과 회로 전력이 비슷할 때, 증폭기 효율 대신 어떤 지표로 설계를 비교해야 하는가</li>
+<li>Class A/B의 바이어스를 낮출수록 선형성과 효율은 어떻게 맞바뀌는가</li>
+</ul>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#해결하려는-문제">해결하려는 문제</a></li><li><a href="#왜-class-ab인가">왜 Class A/B인가</a></li><li><a href="#전기전자공학-관점에서-남은-질문">전기전자공학 관점에서 남은 질문</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="다른 논문 분석"><a class="pn-prev" href="../../papers/lift-splat-shoot/"><small>이전</small><span>Lift, Splat, Shoot: Encoding Images From Arbitrary Camera Rigs by Implicitly Unprojecting to 3D</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

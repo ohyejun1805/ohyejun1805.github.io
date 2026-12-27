@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS 2의 노드와 세 가지 통신 - 오예준 기술 공부</title>
+<meta name="description" content="ROS 2 Humble 실행 환경 설정부터 노드, 토픽, 서비스, 액션의 차이와 각각을 터미널에서 확인하고 호출하는 명령을 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/ros/ros2-basics/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ROS 2의 노드와 세 가지 통신 - 오예준 기술 공부">
+<meta property="og:description" content="ROS 2 Humble 실행 환경 설정부터 노드, 토픽, 서비스, 액션의 차이와 각각을 터미널에서 확인하고 호출하는 명령을 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/ros/ros2-basics/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/ros/" style="view-transition-name: vt-topic-ros">ROS 2와 PX4</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-ros-ros2-basics">ROS 2의 노드와 세 가지 통신</span></h1>
+  <p class="abstract">ROS 2 Humble 실행 환경 설정부터 노드, 토픽, 서비스, 액션의 차이와 각각을 터미널에서 확인하고 호출하는 명령을 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>강의 정리</dd></div><div><dt>출처</dt><dd>학부연구생</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/lab/">학부연구생</a></dd></div><div><dt>핵심어</dt><dd>ROS 2 Humble, 노드, 토픽, 서비스, 액션, DDS</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p>ROS 2는 로봇 프로그램을 작은 실행 단위(노드)로 나누고, 노드끼리 정해진 형식의 메시지를 주고받게 하는 미들웨어입니다. 학부연구생 과제에서 PX4 드론을 ROS 2로 제어하기 전에, turtlesim으로 기본 개념을 익히며 정리했습니다.</p>
+<figure class="fig"><a class="zoom" href="../img/ros2-basics-01.webp"><img src="../img/ros2-basics-01.webp" alt="talker 노드가 chatter 토픽으로 listener 노드에 메시지를 보내는 그래프" width="445" height="131" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">그림 1</span>가장 단순한 ROS 2 통신: 노드 두 개와 토픽 하나</figcaption></figure>
+<h2 id="실행-환경">실행 환경</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>설정</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source /opt/ros/humble/setup.bash</code></td>
+<td><code>apt</code>로 설치한 ROS 2 패키지가 있는 경로의 명령을 현재 터미널에서 쓸 수 있게 합니다</td>
+</tr>
+<tr>
+<td><code>~/.bashrc</code></td>
+<td>터미널을 열 때마다 먼저 실행되는 설정 파일. 위 <code>source</code> 줄을 여기에 넣어 두면 매번 칠 필요가 없습니다</td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>긴 명령에 짧은 이름을 붙입니다. 예를 들어 <code>humble</code> 한 단어로 환경을 불러옵니다</td>
+</tr>
+<tr>
+<td><code>ROS_DOMAIN_ID</code></td>
+<td>같은 네트워크의 다른 ROS 2 시스템과 섞이지 않게 그룹 번호를 나눕니다</td>
+</tr>
+</tbody>
+</table></div>
+<p>ROS 2의 통신 밑바닥에는 DDS(Data Distribution Service)가 있습니다. OMG가 정한 표준 publish/subscribe 미들웨어로, 실시간성과 확장성을 목표로 합니다. ROS 2가 별도의 마스터 없이 노드끼리 서로를 찾을 수 있는 것도 DDS 덕분입니다.</p>
+<p>단위는 길이 m, 질량 kg, 시간 s, 각도는 rad을 씁니다.</p>
+<h2 id="노드">노드</h2>
+<p>노드는 실행할 수 있는 가장 작은 단위입니다.</p>
+<div class="code"><pre><span></span><code>ros2<span class="w"> </span>run<span class="w"> </span>turtlesim<span class="w"> </span>turtlesim_node<span class="w">      </span><span class="c1"># ros2 run &lt;패키지&gt; &lt;노드&gt;</span>
+ros2<span class="w"> </span>node<span class="w"> </span>list
+ros2<span class="w"> </span>node<span class="w"> </span>info<span class="w"> </span>/turtlesim<span class="w">              </span><span class="c1"># 이 노드의 publisher, subscriber, service 목록</span>
+</code></pre></div>
+
+<h2 id="세-가지-통신-방식">세 가지 통신 방식</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>토픽</th>
+<th>서비스</th>
+<th>액션</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>방향</td>
+<td>한쪽이 계속 발행, 여러 노드가 구독</td>
+<td>요청하면 한 번 응답</td>
+<td>목표를 주면 진행 상황을 받다가 결과를 받음</td>
+</tr>
+<tr>
+<td>어울리는 일</td>
+<td>센서 값, 속도 명령처럼 계속 흐르는 데이터</td>
+<td>위치 초기화처럼 한 번 하고 끝나는 일</td>
+<td>목적지까지 이동처럼 오래 걸리고 중간에 취소할 수 있는 일</td>
+</tr>
+<tr>
+<td>예</td>
+<td><code>/turtle1/cmd_vel</code>, <code>/turtle1/pose</code></td>
+<td><code>/turtle1/teleport_absolute</code>, <code>/reset</code></td>
+<td><code>/turtle1/rotate_absolute</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="토픽">토픽</h3>
+<p>토픽 이름과 메시지 형식만 알면 어떤 노드든 구독할 수 있습니다.</p>
+<div class="code"><pre><span></span><code>ros2<span class="w"> </span>topic<span class="w"> </span>list<span class="w"> </span>-t<span class="w">                     </span><span class="c1"># 메시지 형식과 함께</span>
+ros2<span class="w"> </span>topic<span class="w"> </span>list<span class="w"> </span>-v<span class="w">                     </span><span class="c1"># 발행과 구독을 나눠서</span>
+ros2<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>geometry_msgs/msg/Twist
+ros2<span class="w"> </span>topic<span class="w"> </span>pub<span class="w"> </span>--once<span class="w"> </span>/turtle1/cmd_vel<span class="w"> </span>geometry_msgs/msg/Twist<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"{linear: {x: 2, y: 0, z: 0}, angular: {x: 0, y: 0, z: 3.6}}"</span>
+</code></pre></div>
+
+<p>주행 명령인 <code>cmd_vel</code>은 <code>Twist</code> 형식이고, 3차원 벡터 두 개를 담습니다. <code>linear</code>는 x, y, z 방향 속도, <code>angular</code>는 각 축을 기준으로 한 회전 속도(roll, pitch, yaw)입니다.</p>
+<h3 id="서비스">서비스</h3>
+<figure class="fig"><a class="zoom" href="../img/ros2-basics-02.webp"><img src="../img/ros2-basics-02.webp" alt="위쪽 노드의 Service Server와 아래쪽 노드의 Service Client가 request와 response를 주고받는 그림" width="401" height="580" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">그림 2</span>서비스: 요청과 응답</figcaption></figure>
+<p>클라이언트가 요청(request)을 보내면 서버가 처리하고 응답(response)을 돌려줍니다. 응답이 비어 있을 수도 있습니다. 함수에 인자 형식이 있듯, 서비스마다 요청과 응답의 형식이 정해져 있습니다.</p>
+<figure class="fig"><a class="zoom" href="../img/ros2-basics-03.webp"><img src="../img/ros2-basics-03.webp" alt="TeleportAbsolute 서비스 정의. --- 위에 요청 float32 x, y, theta가 있고 아래 응답은 비어 있다" width="721" height="432" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">그림 3</span>서비스 정의: --- 위는 요청, 아래는 응답</figcaption></figure>
+<p>서비스를 처음 쓸 때는 다음 순서로 확인하면 됩니다.</p>
+<div class="code"><pre><span></span><code>ros2<span class="w"> </span>service<span class="w"> </span>list<span class="w">                                       </span><span class="c1"># 1. 어떤 서비스가 있나</span>
+ros2<span class="w"> </span>service<span class="w"> </span><span class="nb">type</span><span class="w"> </span>/turtle1/teleport_absolute<span class="w">            </span><span class="c1"># 2. 형식은 turtlesim/srv/TeleportAbsolute</span>
+ros2<span class="w"> </span>interface<span class="w"> </span>show<span class="w"> </span>turtlesim/srv/TeleportAbsolute<span class="w">      </span><span class="c1"># 3. 요청 x, y, theta / 응답 없음</span>
+ros2<span class="w"> </span>service<span class="w"> </span>call<span class="w"> </span>/turtle1/teleport_absolute<span class="w"> </span>turtlesim/srv/TeleportAbsolute<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"{x: 2, y: 2, theta: 1.57}"</span><span class="w">                           </span><span class="c1"># 4. 호출</span>
+ros2<span class="w"> </span>service<span class="w"> </span>call<span class="w"> </span>/reset<span class="w"> </span>std_srvs/srv/Empty<span class="w"> </span><span class="o">{}</span><span class="w">          </span><span class="c1"># 요청과 응답이 모두 빈 서비스</span>
+</code></pre></div>
+
+<p>서비스 이름은 namespace로 묶입니다. 거북이 하나는 <code>turtle1</code> 아래에 있고, <code>spawn</code>으로 하나 더 만들면 <code>turtle2</code> 아래에 같은 서비스가 생깁니다.</p>
+<h3 id="액션">액션</h3>
+<p>액션은 서비스와 토픽을 합친 구조입니다. 클라이언트가 목표(goal)를 보내면, 서버는 일을 하는 동안 피드백(feedback)을 토픽으로 계속 보내고, 끝나면 결과(result)를 돌려줍니다. "(10, 10)으로 가"라는 목표를 주면 "지금 (1, 1)", "지금 (2, 2)"처럼 진행 상황이 오는 식입니다.</p>
+<figure class="fig"><a class="zoom" href="../img/ros2-basics-04.webp"><img src="../img/ros2-basics-04.webp" alt="Action Client와 Server 사이에 send goal, cancel goal, get result는 서비스로, feedback과 status는 토픽으로 오가는 그림" width="1032" height="500" loading="lazy" decoding="async"></a><figcaption><span class="fig-n">그림 4</span>액션: 목표, 취소, 결과는 서비스, 피드백과 상태는 토픽</figcaption></figure>
+<p>액션 정의에는 <code>---</code>가 두 번 있어, 위에서부터 목표, 결과, 피드백의 형식을 차례로 담습니다.</p>
+<blockquote>
+<p>계속 흐르는 값은 토픽, 한 번 묻고 답하는 일은 서비스, 오래 걸리며 중간 경과가 필요한 일은 액션입니다.</p>
+</blockquote>
+<h2 id="다음-단계">다음 단계</h2>
+<p>같은 통신을 Python 코드로 다루는 방법은 <a href="../ros2-python/">rclpy로 토픽과 서비스 다루기</a>에, 이 구조 위에서 PX4 드론에 명령을 보내는 방법은 <a href="../px4-offboard/">PX4 Offboard 제어</a>에 정리했습니다.</p>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#실행-환경">실행 환경</a></li><li><a href="#노드">노드</a></li><li><a href="#세-가지-통신-방식">세 가지 통신 방식</a></li><li><a href="#다음-단계">다음 단계</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="ROS 2와 PX4의 다른 노트"><span></span><a class="pn-next" href="../../../study/ros/ros2-python/"><small>다음</small><span>rclpy로 토픽과 서비스 다루기</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

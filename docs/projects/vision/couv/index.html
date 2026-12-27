@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RGB–열화상 정합과 화재 판별 - 오예준</title>
+<meta name="description" content="RGB-D 영상의 깊이 정보를 이용해 RGB 픽셀을 열화상 영상에 재투영했습니다. 두 센서의 해상도와 화각이 달라도 같은 위치의 색상과 온도를 비교할 수 있습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/vision/couv/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RGB–열화상 정합과 화재 판별 - 오예준">
+<meta property="og:description" content="RGB-D 영상의 깊이 정보를 이용해 RGB 픽셀을 열화상 영상에 재투영했습니다. 두 센서의 해상도와 화각이 달라도 같은 위치의 색상과 온도를 비교할 수 있습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/vision/couv/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vision/" style="view-transition-name: vt-sec-vision">Vision</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-vision-couv">RGB–열화상 정합과 화재 판별</span></h1>
+  <p class="abstract">RGB-D 영상의 깊이 정보를 이용해 RGB 픽셀을 열화상 영상에 재투영했습니다. 두 센서의 해상도와 화각이 달라도 같은 위치의 색상과 온도를 비교할 수 있습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>Co-UV 화재 순찰 로봇</dd></div><div><dt>활동</dt><dd>인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</dd></div><div><dt>분야</dt><dd>Vision</dd></div><div><dt>수상</dt><dd>Advantech AIoT 대상</dd></div></dl>
+</header>
+<div class="media"><figure><div class="pair"><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>R 0.995</b>실제 라이터 불꽃</span></div><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-screen.jpg" alt="태블릿 화면에 띄운 불꽃 영상. 위험도 0.000." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>R 0.000</b>태블릿 화면 속 불꽃</span></div></div><figcaption><span class="no">그림 1</span>같은 불꽃 외형, 다른 판단<span class="src">녹화 센서 데이터를 Jetson에서 재생해 추론, 출처: Co-UV 판넬</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">Co-UV 순찰 로봇에서 센서 캘리브레이션과 RGB–열화상 정합을 맡았습니다.</p>
+  <ul class="keys measure"><li>Depth로 RGB 격자를 3D로 복원한 뒤 열화상 영상에 투영해, 로봇이 움직여도 정합 유지</li><li>RGB 320×240과 열화상 32×24 원시 온도를 14×14 정합 격자에서 대응</li><li>불꽃 모양이 같아도 열이 없는 화면 속 불꽃은 위험으로 보지 않도록 두 영상을 함께 사용</li></ul>
+</section>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/fire8.webp"><img src="../../../photos/fire8.webp" alt="시뮬레이션 화염의 RGB 영상, 열화상, 정합 결과" width="1074" height="641" loading="lazy" decoding="async"></a><figcaption><b>화원 정합 시험</b>시뮬레이션 화염의 RGB 영상, 열화상, 정합 결과</figcaption></figure><figure><a class="zoom" href="../../../photos/fire6.webp"><img src="../../../photos/fire6.webp" alt="가상 작업대에서 연기가 발생할 때 센서 채널별 출력 비교" width="1074" height="641" loading="lazy" decoding="async"></a><figcaption><b>연기 발생 장면</b>가상 작업대에서 연기가 발생할 때 센서 채널별 출력 비교</figcaption></figure><figure><a class="zoom" href="../../../photos/fire9.webp"><img src="../../../photos/fire9.webp" alt="난방기, 용접 작업대, 지게차의 RGB 영상과 열화상 및 중첩 결과" width="1102" height="921" loading="lazy" decoding="async"></a><figcaption><b>비화재 열원 비교</b>난방기, 용접 작업대, 지게차의 RGB 영상과 열화상 및 중첩 결과</figcaption></figure></div></section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/robotics/couv/"><span>로보틱스/자율주행</span><b>Co-UV 화재 순찰 로봇</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/ai/couv/"><span>ML/AI</span><b>멀티모달 화재 위험도 모델</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<nav class="pn" aria-label="Vision의 다른 프로젝트"><a class="pn-prev" href="../../../projects/vision/lab/"><small>이전</small><span>지형 분할 오분류 분석</span></a><a class="pn-next" href="../../../projects/vision/roverx/"><small>다음</small><span>모래 위 RGB-D 시각 오도메트리</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

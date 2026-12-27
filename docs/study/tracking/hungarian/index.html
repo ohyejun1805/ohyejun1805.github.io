@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hungarian 알고리즘으로 짝 정하기 - 오예준 기술 공부</title>
+<meta name="description" content="track과 detection 사이의 거리로 비용 행렬을 만들고, 비용 합이 가장 작은 짝을 찾는 Hungarian 알고리즘의 원리와 추적 코드의 연관 함수를 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/tracking/hungarian/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hungarian 알고리즘으로 짝 정하기 - 오예준 기술 공부">
+<meta property="og:description" content="track과 detection 사이의 거리로 비용 행렬을 만들고, 비용 합이 가장 작은 짝을 찾는 Hungarian 알고리즘의 원리와 추적 코드의 연관 함수를 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/tracking/hungarian/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/tracking/" style="view-transition-name: vt-topic-tracking">LiDAR 인지와 추적</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-tracking-hungarian">Hungarian 알고리즘으로 짝 정하기</span></h1>
+  <p class="abstract">track과 detection 사이의 거리로 비용 행렬을 만들고, 비용 합이 가장 작은 짝을 찾는 Hungarian 알고리즘의 원리와 추적 코드의 연관 함수를 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>알고리즘</dd></div><div><dt>출처</dt><dd>자율주행 동아리</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/gigacha/">기가차 자율주행 동아리</a></dd></div><div><dt>핵심어</dt><dd>Hungarian 알고리즘, Munkres, 비용 행렬, 데이터 연관</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p>추적에서는 매 프레임 "이번에 찾은 상자(detection)가 어느 물체(track)의 다음 모습인가"를 정해야 합니다. 가장 가까운 것끼리 하나씩 짝지으면, 앞에서 고른 짝 때문에 뒤의 물체가 엉뚱한 상자를 받는 일이 생깁니다. Hungarian 알고리즘은 모든 짝의 비용 합이 가장 작아지는 조합을 한 번에 찾습니다.</p>
+<h2 id="비용-행렬">비용 행렬</h2>
+<p>행은 track, 열은 detection입니다. 칸에는 둘 사이의 거리를 넣고, 멀수록 비용이 큽니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>det 0</th>
+<th>det 1</th>
+<th>det 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>track 0</td>
+<td>1.2</td>
+<td>4.0</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>track 1</td>
+<td>3.8</td>
+<td>0.9</td>
+<td>5.1</td>
+</tr>
+<tr>
+<td>track 2</td>
+<td>7.0</td>
+<td>2.2</td>
+<td>1.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>위 예시라면 (track 0, det 0), (track 1, det 1), (track 2, det 2)를 고를 때 합이 1.2 + 0.9 + 1.5 = 3.6으로 가장 작습니다. 칸이 많아지면 모든 조합을 따져 볼 수 없으므로, 다항 시간에 최적해를 주는 Hungarian 알고리즘을 씁니다.</p>
+<h2 id="알고리즘의-흐름">알고리즘의 흐름</h2>
+<p>Munkres가 정리한 방식은 행렬에서 0을 만들어 가며 짝을 찾습니다.</p>
+<ol>
+<li><strong>행 빼기.</strong> 각 행에서 그 행의 최솟값을 뺍니다. 모든 행에 0이 최소 하나 생깁니다.</li>
+<li><strong>열 빼기.</strong> 각 열에서도 최솟값을 뺍니다.</li>
+<li><strong>0 덮기.</strong> 모든 0을 가장 적은 수의 가로줄과 세로줄로 덮습니다. 줄 수가 행렬 크기와 같으면 0 위에서 겹치지 않는 짝을 고를 수 있으므로 끝납니다.</li>
+<li><strong>조정.</strong> 줄이 모자라면, 덮이지 않은 칸 중 최솟값을 덮이지 않은 칸에서 빼고 두 줄이 겹친 칸에는 더한 뒤 3단계로 돌아갑니다.</li>
+</ol>
+<p>한 행에 0이 여러 개라 어느 짝을 골라야 할지 애매한 경우가 있는데, 3단계의 줄 덮기가 이를 정리해 줍니다.</p>
+<blockquote>
+<p>비용을 빼도 최적의 짝은 바뀌지 않습니다. 한 행 전체에서 같은 값을 빼면, 그 행에서 무엇을 고르든 합이 똑같이 줄어들기 때문입니다.</p>
+</blockquote>
+<h2 id="추적-코드에서-쓰는-방법">추적 코드에서 쓰는 방법</h2>
+<h3 id="비용-행렬-만들기">비용 행렬 만들기</h3>
+<div class="code"><pre><span></span><code><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">tracks_</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">geometry_msgs</span><span class="o">::</span><span class="n">Point</span><span class="w"> </span><span class="n">predicted_pos</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracks_</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">kf</span><span class="p">.</span><span class="n">getPosition</span><span class="p">();</span>
+<span class="w">  </span><span class="n">Eigen</span><span class="o">::</span><span class="n">MatrixXd</span><span class="w"> </span><span class="n">covariance</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">tracks_</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">kf</span><span class="p">.</span><span class="n">getCovariance</span><span class="p">();</span>
+<span class="w">  </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">detections</span><span class="p">.</span><span class="n">detections</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">j</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">geometry_msgs</span><span class="o">::</span><span class="n">Point</span><span class="w"> </span><span class="n">det_center</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getCenter</span><span class="p">(</span><span class="n">detections</span><span class="p">.</span><span class="n">detections</span><span class="p">[</span><span class="n">j</span><span class="p">]);</span>
+<span class="w">    </span><span class="kt">double</span><span class="w"> </span><span class="n">mahal_dist</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">calculateMahalanobisDistance</span><span class="p">(</span><span class="n">predicted_pos</span><span class="p">,</span><span class="w"> </span><span class="n">det_center</span><span class="p">,</span><span class="w"> </span><span class="n">covariance</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">mahal_dist</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">gating_threshold_</span><span class="p">)</span><span class="w"> </span><span class="n">cost_matrix</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e6</span><span class="p">;</span><span class="w">  </span><span class="c1">// 게이트 밖: 사실상 금지</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="n">cost_matrix</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">mahal_dist</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>거리는 단순 유클리드 거리가 아니라 EKF가 예측한 위치와 공분산으로 계산한 <a href="../mahalanobis/">Mahalanobis 거리</a>입니다. 게이트를 벗어난 칸은 1e6을 넣어, 알고리즘이 고르지 않게 만듭니다.</p>
+<h3 id="hungarianalgorithmsolve"><code>HungarianAlgorithm::solve</code></h3>
+<ul>
+<li>track이나 detection 중 하나라도 비어 있으면 바로 돌려줍니다.</li>
+<li>두 수가 다르면 큰 쪽에 맞춰 정사각 행렬로 늘리고, 남는 칸은 dummy로 채웁니다.</li>
+<li>Munkres로 짝을 구한 뒤 dummy와 맺어진 짝은 빼고, 짝이 없는 track은 -1로 남깁니다.</li>
+</ul>
+<h3 id="짝-확정-associatedetectionstotracks">짝 확정: <code>associateDetectionsToTracks</code></h3>
+<div class="code"><pre><span></span><code><span class="n">matched_tracks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">HungarianAlgorithm</span><span class="o">::</span><span class="n">solve</span><span class="p">(</span><span class="n">cost_matrix</span><span class="p">);</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">matched_tracks</span><span class="p">.</span><span class="n">size</span><span class="p">();</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kt">int</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matched_tracks</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">j</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">j</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">detections</span><span class="p">.</span><span class="n">detections</span><span class="p">.</span><span class="n">size</span><span class="p">())</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">cost_matrix</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">max_mahalanobis_distance_</span><span class="p">)</span><span class="w"> </span><span class="n">matched_tracks</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span><span class="w">  </span><span class="c1">// 억지 짝 취소</span>
+<span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="n">det_matched</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>상황</th>
+<th>처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>track이 하나도 없음</td>
+<td>모든 detection을 미매칭으로 보내 새 track 후보로</td>
+</tr>
+<tr>
+<td>detection이 하나도 없음</td>
+<td>모든 track을 -1(이번 프레임 미매칭)로</td>
+</tr>
+<tr>
+<td>짝은 지어졌지만 거리가 너무 큼</td>
+<td>합을 줄이려 억지로 묶인 짝으로 보고 취소</td>
+</tr>
+<tr>
+<td>끝까지 짝이 없는 detection</td>
+<td>미매칭 목록에 넣어 새 track으로</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hungarian 알고리즘은 항상 누군가와 짝을 지어 주기 때문에, 마지막의 거리 검사가 꼭 필요합니다. 짝이 확정된 track은 <a href="../ekf-ctrv/">EKF</a>로 갱신합니다.</p>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#비용-행렬">비용 행렬</a></li><li><a href="#알고리즘의-흐름">알고리즘의 흐름</a></li><li><a href="#추적-코드에서-쓰는-방법">추적 코드에서 쓰는 방법</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="LiDAR 인지와 추적의 다른 노트"><a class="pn-prev" href="../../../study/tracking/mahalanobis/"><small>이전</small><span>Mahalanobis 거리와 게이팅</span></a><a class="pn-next" href="../../../study/tracking/ekf-ctrv/"><small>다음</small><span>EKF와 CTRV 모델로 객체 추적</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

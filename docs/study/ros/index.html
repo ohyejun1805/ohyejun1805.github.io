@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROS 2와 PX4 - 오예준 기술 공부</title>
+<meta name="description" content="ROS 2의 노드와 통신, 실행 환경, PX4 Offboard 제어.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/ros/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ROS 2와 PX4 - 오예준 기술 공부">
+<meta property="og:description" content="ROS 2의 노드와 통신, 실행 환경, PX4 Offboard 제어.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/ros/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../study/" style="view-transition-name: vt-study">기술 공부</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/" aria-current="true">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-topic-ros">ROS 2와 PX4</span></h1>
+  <p class="abstract">ROS 2의 노드와 통신, 실행 환경, PX4 Offboard 제어.</p>
+  <dl class="byline"><div><dt>노트</dt><dd>4편</dd></div></dl>
+</header>
+<ol class="contents"><li><a class="row" href="ros2-basics/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-ros-ros2-basics">ROS 2의 노드와 세 가지 통신</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">ROS 2 Humble 실행 환경 설정부터 노드, 토픽, 서비스, 액션의 차이와 각각을 터미널에서 확인하고 호출하는 명령을 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="ros2-python/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-ros-ros2-python">rclpy로 토픽과 서비스 다루기</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">Python의 rclpy로 노드를 만들어 토픽을 구독하고 발행하는 방법, 서비스 클라이언트를 호출하는 방법, ROS 코드에 자주 나오는 Python 클래스 문법을 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="px4-offboard/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-ros-px4-offboard">PX4 Offboard 제어</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">기체 밖 컴퓨터에서 ROS 2로 PX4 드론을 움직이는 Offboard 모드의 조건, 설정점 메시지, 좌표계, 모드 전환과 시동을 거는 C++ 예제를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="drone-terms/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-ros-drone-terms">드론 개발 용어</span></span><span class="row-m">개념, 학부연구생</span><span class="row-d">Pixhawk와 Jetson의 역할 분담, IMU와 GPS, PWM, PX4와 QGroundControl, Gazebo처럼 드론 개발에서 자주 나오는 하드웨어와 소프트웨어 용어를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ol>
+</div>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>드론 개발 용어 - 오예준 기술 공부</title>
+<meta name="description" content="Pixhawk와 Jetson의 역할 분담, IMU와 GPS, PWM, PX4와 QGroundControl, Gazebo처럼 드론 개발에서 자주 나오는 하드웨어와 소프트웨어 용어를 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/ros/drone-terms/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="드론 개발 용어 - 오예준 기술 공부">
+<meta property="og:description" content="Pixhawk와 Jetson의 역할 분담, IMU와 GPS, PWM, PX4와 QGroundControl, Gazebo처럼 드론 개발에서 자주 나오는 하드웨어와 소프트웨어 용어를 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/ros/drone-terms/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/ros/" style="view-transition-name: vt-topic-ros">ROS 2와 PX4</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-ros-drone-terms">드론 개발 용어</span></h1>
+  <p class="abstract">Pixhawk와 Jetson의 역할 분담, IMU와 GPS, PWM, PX4와 QGroundControl, Gazebo처럼 드론 개발에서 자주 나오는 하드웨어와 소프트웨어 용어를 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>개념</dd></div><div><dt>출처</dt><dd>학부연구생</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/lab/">학부연구생</a></dd></div><div><dt>핵심어</dt><dd>Pixhawk, Jetson Orin, PX4, QGroundControl, Gazebo, PWM</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p>학부연구생으로 드론 과제를 시작하며 처음 마주친 용어들을 역할 중심으로 정리했습니다.</p>
+<h2 id="두-개의-컴퓨터">두 개의 컴퓨터</h2>
+<p>드론에는 보통 컴퓨터가 두 개 실립니다. 사람으로 치면 척수와 대뇌입니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th></th>
+<th>Pixhawk (비행 컨트롤러, FC)</th>
+<th>Jetson Orin (보조 컴퓨터)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>비유</td>
+<td>척수, 소뇌</td>
+<td>대뇌</td>
+</tr>
+<tr>
+<td>맡는 일</td>
+<td>균형 잡기, 모터 제어. "오른쪽으로 가"를 모터 속도로 바꿈</td>
+<td>영상 처리, AI, 경로 탐색, SLAM 같은 무거운 연산</td>
+</tr>
+<tr>
+<td>소프트웨어</td>
+<td>PX4 펌웨어</td>
+<td>Ubuntu 위의 ROS 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>두 컴퓨터는 선으로 연결해 통신합니다. Jetson이 "저기로 가"라고 정하면 Pixhawk가 실제로 기체를 움직입니다. 이 방식이 <a href="../px4-offboard/">PX4 Offboard 제어</a>입니다.</p>
+<h2 id="센서">센서</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IMU</td>
+<td>관성 측정 장치. 가속도계와 자이로스코프가 합쳐져, 기체가 기울었는지 도는지를 초당 수백 번 재서 FC에 알립니다</td>
+</tr>
+<tr>
+<td>GPS</td>
+<td>위치를 잡는 센서. 실외 비행에는 필수지만 실내에서는 신호가 약해 SLAM이나 VIO로 대신합니다</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="통신과-제어">통신과 제어</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PWM</td>
+<td>FC가 모터에 "얼마나 빨리 돌아라"를 전하는 신호. 펄스의 듀티 사이클로 속도를 정합니다</td>
+</tr>
+<tr>
+<td>호버링</td>
+<td>공중의 한 점에 가만히 떠 있는 상태. 가장 기초지만 자동 제어가 잘 되어야 가능합니다</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="소프트웨어">소프트웨어</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>용어</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PX4</td>
+<td>Pixhawk 안에서 도는 오픈소스 비행 제어 펌웨어. 균형 유지, 고도 유지, 귀환 같은 기능을 하고, 직접 만든 제어 알고리즘을 넣어 실험하기 좋습니다</td>
+</tr>
+<tr>
+<td>QGroundControl (QGC)</td>
+<td>노트북에 까는 지상 관제 프로그램. 배터리, 위치, 카메라 화면을 보고 이륙이나 웨이포인트 미션을 설정합니다. PX4와 짝으로 씁니다</td>
+</tr>
+<tr>
+<td>ROS 2</td>
+<td>로봇 소프트웨어 플랫폼. Ubuntu 위에서 돌며 노드 사이 통신을 맡습니다</td>
+</tr>
+<tr>
+<td>Gazebo</td>
+<td>3D 시뮬레이터. 실제 비행 전에 가상 공간에서 드론과 코드를 먼저 검증합니다</td>
+</tr>
+<tr>
+<td>SLAM</td>
+<td>GPS가 없는 곳에서 카메라나 LiDAR로 자기 위치를 추정하면서 동시에 지도를 만드는 기술</td>
+</tr>
+<tr>
+<td>OpenCV</td>
+<td>오픈소스 영상 처리 라이브러리. 착륙 표식, 사람, 장애물 인식 코드를 C++이나 Python으로 작성할 때 씁니다</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="예-달-착륙-드론의-hda">예: 달 착륙 드론의 HDA</h2>
+<p>HDA(Hazard Detection and Avoidance)는 착륙할 때 스스로 장애물과 평평한 지형을 찾아 안전한 곳에 내리는 기술입니다. 달에는 GPS가 없고, 지구에서 조종하면 통신 지연이 몇 초씩 생기므로 드론이 직접 판단해야 합니다.</p>
+<p>위 용어들이 한 흐름으로 이어집니다. 내려가면서 LiDAR나 카메라(OpenCV)로 지면을 찍고, Jetson이 지도를 만들어(SLAM) 착륙 지점을 고르면, Pixhawk(PX4)가 그곳으로 가서 안전하게 내립니다.</p>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#두-개의-컴퓨터">두 개의 컴퓨터</a></li><li><a href="#센서">센서</a></li><li><a href="#통신과-제어">통신과 제어</a></li><li><a href="#소프트웨어">소프트웨어</a></li><li><a href="#예-달-착륙-드론의-hda">예: 달 착륙 드론의 HDA</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="ROS 2와 PX4의 다른 노트"><a class="pn-prev" href="../../../study/ros/px4-offboard/"><small>이전</small><span>PX4 Offboard 제어</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenVINS 전체 구조와 읽는 순서 - 오예준 기술 공부</title>
+<meta name="description" content="실행 진입점부터 VioManager, State, Propagator, UpdaterMSCKF까지 OpenVINS의 MSCKF 처리 흐름을 파일 단위로 정리했습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/slam/openvins-overview/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="OpenVINS 전체 구조와 읽는 순서 - 오예준 기술 공부">
+<meta property="og:description" content="실행 진입점부터 VioManager, State, Propagator, UpdaterMSCKF까지 OpenVINS의 MSCKF 처리 흐름을 파일 단위로 정리했습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/slam/openvins-overview/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<link rel="stylesheet" href="../../../assets/katex/katex.min.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/" style="view-transition-name: vt-study">기술 공부</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../study/slam/" style="view-transition-name: vt-topic-slam">SLAM과 위치 추정</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/" aria-current="true">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc note">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-note-slam-openvins-overview">OpenVINS 전체 구조와 읽는 순서</span></h1>
+  <p class="abstract">실행 진입점부터 VioManager, State, Propagator, UpdaterMSCKF까지 OpenVINS의 MSCKF 처리 흐름을 파일 단위로 정리했습니다.</p>
+  <dl class="byline"><div><dt>분류</dt><dd>코드 읽기</dd></div><div><dt>출처</dt><dd>학부연구생</dd></div><div><dt>연결 프로젝트</dt><dd><a href="../../../projects/robotics/lab/">학부연구생</a></dd></div><div><dt>핵심어</dt><dd>OpenVINS, MSCKF, VIO, 코드 구조</dd></div></dl>
+</header>
+<div class="read has-toc">
+  <div class="prose" data-group>
+<p>OpenVINS는 IMU와 카메라를 함께 써서 드론이나 로봇의 위치와 자세를 추정하는 VIO(Visual-Inertial Odometry) 오픈소스 플랫폼이고, 필터로 MSCKF(Multi-State Constraint Kalman Filter)를 씁니다. 이론으로 정리한 MSCKF가 실제 코드의 어디에 들어 있는지 확인하려고 저장소를 읽었습니다. 이 노트는 그때 만든 파일 지도와 읽는 순서입니다.</p>
+<h2 id="패키지-구성">패키지 구성</h2>
+<p>저장소의 핵심은 세 패키지입니다. 필터 본체는 <code>ov_msckf</code>에 있고, 영상 처리와 공용 자료구조는 <code>ov_core</code>가, 초기화는 <code>ov_init</code>이 맡습니다.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>패키지</th>
+<th>맡은 일</th>
+<th>관련 파일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ov_core</code></td>
+<td>특징점 추출과 추적, 특징점 데이터베이스, 카메라 모델</td>
+<td><code>track/TrackKLT</code>, <code>feat/FeatureDatabase</code></td>
+</tr>
+<tr>
+<td><code>ov_init</code></td>
+<td>시작 구간의 IMU와 영상으로 초기 자세, 속도, 바이어스 추정</td>
+<td><code>init/InertialInitializer</code></td>
+</tr>
+<tr>
+<td><code>ov_msckf</code></td>
+<td>상태 정의, IMU 전파, 특징점 업데이트, ROS 연결</td>
+<td><code>core/VioManager</code>, <code>state/State</code>, <code>state/Propagator</code>, <code>update/UpdaterMSCKF</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="측정값이-흐르는-순서">측정값이 흐르는 순서</h2>
+<p>ROS 2 노드로 실행했을 때 IMU와 이미지가 들어와 추정값이 나오기까지의 경로입니다.</p>
+<ol>
+<li><strong>진입점</strong> (<code>ov_msckf/src/run_subscribe_msckf.cpp</code>): YAML 설정 파일을 읽어 <code>VioManagerOptions</code>를 만들고 <code>VioManager</code>와 <code>ROS2Visualizer</code>를 생성합니다. 토픽 구독을 설정한 뒤에는 executor가 콜백을 돌립니다.</li>
+<li><strong>콜백</strong> (<code>ROS2Visualizer</code>): IMU 메시지는 받는 즉시 <code>feed_measurement_imu()</code>로 넘깁니다. 이미지는 큐에 쌓아 두었다가 그 시각보다 늦은 IMU가 도착하면 <code>feed_measurement_camera()</code>로 넘깁니다. 이미지 시각까지 적분할 IMU가 먼저 있어야 하기 때문입니다.</li>
+<li><strong>추적과 초기화</strong> (<code>VioManager::track_image_and_update()</code>): 특징점을 추적하고, 초기화 전이면 초기화를 시도합니다. 초기화가 끝난 뒤에는 <code>do_feature_propagate_update()</code>를 부릅니다.</li>
+<li><strong>전파와 클론 추가</strong> (<code>Propagator::propagate_and_clone()</code>): 직전 상태 시각부터 이미지 시각까지 IMU를 적분해 상태 평균과 공분산(covariance)을 앞으로 옮깁니다. 그 시점의 IMU 자세는 클론(clone, 과거 자세의 복사본)으로 상태에 추가합니다.</li>
+<li><strong>업데이트</strong> (<code>UpdaterMSCKF::update()</code>): 추적이 끝난 특징점을 클론 자세들로 삼각측량하고, 재투영 잔차로 EKF 업데이트를 합니다.</li>
+<li><strong>한계화</strong> (<code>StateHelper::marginalize_old_clone()</code>): 클론 수가 <code>max_clone_size</code>(예제 설정 11)를 넘으면 가장 오래된 클론을 상태에서 뺍니다.</li>
+</ol>
+<p>MSCKF의 예측, 클론 추가, 업데이트는 결국 세 함수에 모여 있습니다. <code>VioManager::do_feature_propagate_update()</code>가 순서를 정하고, <code>Propagator::propagate_and_clone()</code>이 예측을, <code>UpdaterMSCKF::update()</code>가 보정을 맡습니다.</p>
+<h3 id="updatermsckf-안에서-일어나는-일">UpdaterMSCKF 안에서 일어나는 일</h3>
+<p>업데이트는 이 그룹에서 따로 노트로 정리하지 않았기 때문에 흐름만 적어 둡니다.</p>
+<ol>
+<li>특징점마다 클론 시각에 해당하는 관측만 남기고, 관측이 너무 적은 점은 뺍니다.</li>
+<li>클론 자세로 특징점의 3D 위치를 삼각측량하고 Gauss-Newton으로 다듬습니다.</li>
+<li>재투영 잔차와 Jacobian(편미분 행렬)을 만든 뒤 null space projection(영공간 투영)으로 특징점 위치 오차 항을 없앱니다. 특징점 위치를 상태에 넣지 않아도 되는 이유가 이것입니다.</li>
+<li>카이제곱 검사로 이상치를 거르고, 남은 측정을 QR 분해로 압축한 다음 <code>StateHelper::EKFUpdate()</code>로 칼만 업데이트를 합니다.</li>
+</ol>
+<h2 id="읽는-순서">읽는 순서</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>순서</th>
+<th>파일</th>
+<th>확인할 것</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>ov_msckf/src/run_subscribe_msckf.cpp</code></td>
+<td>설정 로드, 객체 생성, 구독 설정</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>ov_msckf/src/core/VioManager.h</code>, <code>VioManager.cpp</code></td>
+<td>추적, 초기화, 전파, 업데이트, 한계화를 부르는 순서</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>ov_msckf/src/state/State.h</code>, <code>State.cpp</code></td>
+<td>상태 벡터 구성, 클론, 공분산 초기값</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>ov_msckf/src/state/Propagator.h</code>, <code>Propagator.cpp</code></td>
+<td>IMU 측정 선택과 적분, 상태 천이 행렬, 클론 추가</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>ov_msckf/src/update/UpdaterMSCKF</code>, <code>UpdaterHelper</code></td>
+<td>잔차와 Jacobian, null space projection, EKF 업데이트</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>ov_core/src/track/TrackKLT</code>, <code>ov_core/src/feat/FeatureDatabase</code></td>
+<td>업데이트에 쓸 특징점이 만들어지고 조회되는 곳</td>
+</tr>
+</tbody>
+</table></div>
+<p>전체 흐름을 먼저 따라간 다음 상태 구성과 전파를 자세히 봤습니다. 이 그룹의 다음 노트들이 2~4번을 다루고, 5번과 6번은 다음 단계로 남겨 두었습니다.</p>
+<h2 id="코드에서-보기">코드에서 보기</h2>
+<p>출처: OpenVINS <code>ov_msckf/src/run_subscribe_msckf.cpp</code>의 <code>main()</code> (GPL-3.0). ROS 2 경로만 남기고 줄였으며 주석은 한국어로 바꿨습니다.</p>
+<div class="code"><pre><span></span><code><span class="kt">int</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="kt">char</span><span class="w"> </span><span class="o">**</span><span class="n">argv</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="c1">// 설정 파일 경로는 실행 인자나 ROS 2 파라미터로 받는다</span>
+<span class="w">  </span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="w"> </span><span class="n">config_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"unset_path_to_config.yaml"</span><span class="p">;</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">argc</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">config_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">];</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="w">  </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">init</span><span class="p">(</span><span class="n">argc</span><span class="p">,</span><span class="w"> </span><span class="n">argv</span><span class="p">);</span>
+<span class="w">  </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">NodeOptions</span><span class="w"> </span><span class="n">options</span><span class="p">;</span>
+<span class="w">  </span><span class="n">options</span><span class="p">.</span><span class="n">allow_undeclared_parameters</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">  </span><span class="n">options</span><span class="p">.</span><span class="n">automatically_declare_parameters_from_overrides</span><span class="p">(</span><span class="nb">true</span><span class="p">);</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">node</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">rclcpp</span><span class="o">::</span><span class="n">Node</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"run_subscribe_msckf"</span><span class="p">,</span><span class="w"> </span><span class="n">options</span><span class="p">);</span>
+<span class="w">  </span><span class="n">node</span><span class="o">-&gt;</span><span class="n">get_parameter</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&gt;</span><span class="p">(</span><span class="s">"config_path"</span><span class="p">,</span><span class="w"> </span><span class="n">config_path</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// YAML 설정을 읽어 VIO 시스템(VioManager)을 만든다</span>
+<span class="w">  </span><span class="k">auto</span><span class="w"> </span><span class="n">parser</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">ov_core</span><span class="o">::</span><span class="n">YamlParser</span><span class="o">&gt;</span><span class="p">(</span><span class="n">config_path</span><span class="p">);</span>
+<span class="w">  </span><span class="n">parser</span><span class="o">-&gt;</span><span class="n">set_node</span><span class="p">(</span><span class="n">node</span><span class="p">);</span>
+<span class="w">  </span><span class="n">VioManagerOptions</span><span class="w"> </span><span class="n">params</span><span class="p">;</span>
+<span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="n">print_and_load</span><span class="p">(</span><span class="n">parser</span><span class="p">);</span>
+<span class="w">  </span><span class="n">params</span><span class="p">.</span><span class="n">use_multi_threading_subs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
+<span class="w">  </span><span class="n">sys</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">VioManager</span><span class="o">&gt;</span><span class="p">(</span><span class="n">params</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// 토픽을 구독하고, 받은 IMU와 이미지를 sys에 넘겨 줄 객체</span>
+<span class="w">  </span><span class="n">viz</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">std</span><span class="o">::</span><span class="n">make_shared</span><span class="o">&lt;</span><span class="n">ROS2Visualizer</span><span class="o">&gt;</span><span class="p">(</span><span class="n">node</span><span class="p">,</span><span class="w"> </span><span class="n">sys</span><span class="p">);</span>
+<span class="w">  </span><span class="n">viz</span><span class="o">-&gt;</span><span class="n">setup_subscribers</span><span class="p">(</span><span class="n">parser</span><span class="p">);</span>
+
+<span class="w">  </span><span class="c1">// 콜백을 여러 스레드에서 처리한다</span>
+<span class="w">  </span><span class="n">rclcpp</span><span class="o">::</span><span class="n">executors</span><span class="o">::</span><span class="n">MultiThreadedExecutor</span><span class="w"> </span><span class="n">executor</span><span class="p">;</span>
+<span class="w">  </span><span class="n">executor</span><span class="p">.</span><span class="n">add_node</span><span class="p">(</span><span class="n">node</span><span class="p">);</span>
+<span class="w">  </span><span class="n">executor</span><span class="p">.</span><span class="n">spin</span><span class="p">();</span>
+
+<span class="w">  </span><span class="c1">// ... 종료 처리 ...</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><code>sys</code>가 <code>VioManager</code>이고 <code>viz</code>가 <code>ROS2Visualizer</code>입니다. 노드가 시작된 뒤의 처리는 모두 <code>viz</code>의 콜백이 <code>sys</code>의 <code>feed_measurement_imu()</code>, <code>feed_measurement_camera()</code>를 부르는 데서 시작합니다.</p>
+<h2 id="공부한-맥락">공부한 맥락</h2>
+<p>학부연구생 활동에서 드론 자율비행과 VIO를 공부하던 중에 읽었습니다. VIO 노트에서 MSCKF의 개념(클론으로 과거 자세를 기억하고, 특징점은 null space projection으로 상태에서 빼는 방식)과 칼만 필터의 예측식(<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6861em;"></span><span class="mord mathbf">P</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.9324em;vertical-align:-0.0833em;"></span><span class="mord mathbf">FP</span><span class="mord"><span class="mord mathbf">F</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">⊤</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8805em;vertical-align:-0.1944em;"></span><span class="mord mathbf">Q</span></span></span></span>)을 정리한 뒤, 같은 내용이 코드에서 어떤 함수로 구현되는지 연결해 보는 것이 목적이었습니다.</p>
+<h2 id="정리">정리</h2>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>궁금한 것</th>
+<th>볼 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>측정값은 어디로 들어오나</td>
+<td><code>ROS2Visualizer</code> 콜백에서 <code>VioManager::feed_measurement_imu()</code>, <code>feed_measurement_camera()</code></td>
+</tr>
+<tr>
+<td>무엇을 추정하나</td>
+<td><code>State</code> (IMU 상태, 클론, SLAM 특징점, 보정 변수, 공분산)</td>
+</tr>
+<tr>
+<td>예측은 어디서 하나</td>
+<td><code>Propagator::propagate_and_clone()</code></td>
+</tr>
+<tr>
+<td>보정은 어디서 하나</td>
+<td><code>UpdaterMSCKF::update()</code>, <code>StateHelper::EKFUpdate()</code></td>
+</tr>
+<tr>
+<td>상태 크기는 어떻게 유지하나</td>
+<td><code>StateHelper::marginalize_old_clone()</code></td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+  <aside class="toc" aria-labelledby="toc-t"><h2 id="toc-t">이 글의 차례</h2><ol><li><a href="#패키지-구성">패키지 구성</a></li><li><a href="#측정값이-흐르는-순서">측정값이 흐르는 순서</a></li><li><a href="#읽는-순서">읽는 순서</a></li><li><a href="#코드에서-보기">코드에서 보기</a></li><li><a href="#공부한-맥락">공부한 맥락</a></li><li><a href="#정리">정리</a></li></ol></aside>
+</div>
+<nav class="pn" aria-label="SLAM과 위치 추정의 다른 노트"><a class="pn-prev" href="../../../study/slam/scan-context/"><small>이전</small><span>Scan Context로 지도 안에서 위치 찾기</span></a><a class="pn-next" href="../../../study/slam/openvins-viomanager/"><small>다음</small><span>VioManager 처리 흐름</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLAM과 위치 추정 - 오예준 기술 공부</title>
+<meta name="description" content="로봇이 움직이면서 자기 위치를 추정하는 방법. 운동 모델과 센서 모델에서 VIO, 장소 인식, OpenVINS 코드까지.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/study/slam/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SLAM과 위치 추정 - 오예준 기술 공부">
+<meta property="og:description" content="로봇이 움직이면서 자기 위치를 추정하는 방법. 운동 모델과 센서 모델에서 VIO, 장소 인식, OpenVINS 코드까지.">
+<meta property="og:url" content="https://ohyejun1805.github.io/study/slam/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../study/" style="view-transition-name: vt-study">기술 공부</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/" aria-current="true">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-topic-slam">SLAM과 위치 추정</span></h1>
+  <p class="abstract">로봇이 움직이면서 자기 위치를 추정하는 방법. 운동 모델과 센서 모델에서 VIO, 장소 인식, OpenVINS 코드까지.</p>
+  <dl class="byline"><div><dt>노트</dt><dd>8편</dd></div></dl>
+</header>
+<ol class="contents"><li><a class="row" href="motion-sensor-model/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-motion-sensor-model">운동 모델과 센서 모델</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">제어 입력으로 위치를 예측하는 운동 모델과 센서 관측으로 보정하는 센서 모델, 둘을 합치는 베이즈 필터, LiDAR 측정과 점군 좌표 변환을 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="vio/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-vio">VIO의 구조와 핵심 요소</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">카메라와 IMU를 합쳐 이동량을 추정하는 VIO의 처리 흐름, 상태와 측정 모델, 제대로 동작하려면 챙겨야 할 여덟 가지 요소를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="vio-estimation/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-vio-estimation">VIO 추정 방식: EKF, MSCKF, 최적화</span></span><span class="row-m">강의 정리, 학부연구생</span><span class="row-d">VIO가 예측과 보정을 계산하는 세 가지 방식, 확장 칼만 필터, 특징점을 지우는 MSCKF, 사전 적분을 쓰는 배치 최적화를 비교해 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="scan-context/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-scan-context">Scan Context로 지도 안에서 위치 찾기</span></span><span class="row-m">적용 기록, ALM 4륜 독립조향 로봇</span><span class="row-d">LiDAR 스캔을 20×60 원형 격자 기술자로 줄여 지도 안의 현재 위치를 찾는 원리와, ALM 로봇에서 DB와 ICP를 튜닝하려고 세운 확인 순서를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ol><h2 class="group-h">OpenVINS 코드 읽기</h2><ol class="contents"><li><a class="row" href="openvins-overview/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-openvins-overview">OpenVINS 전체 구조와 읽는 순서</span></span><span class="row-m">코드 읽기, 학부연구생</span><span class="row-d">실행 진입점부터 VioManager, State, Propagator, UpdaterMSCKF까지 OpenVINS의 MSCKF 처리 흐름을 파일 단위로 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="openvins-viomanager/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-openvins-viomanager">VioManager 처리 흐름</span></span><span class="row-m">코드 읽기, 학부연구생</span><span class="row-d">IMU와 이미지가 들어온 뒤 특징점 추적, 초기화, 전파, MSCKF 업데이트, 한계화로 이어지는 VioManager의 호출 순서를 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="openvins-state/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-openvins-state">State 클래스와 공분산 초기값</span></span><span class="row-m">코드 읽기, 학부연구생</span><span class="row-d">OpenVINS가 추정하는 상태 벡터의 구성과, State 생성자가 공분산 행렬에 넣는 초기 불확실성을 변수별로 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="openvins-propagator/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-note-slam-openvins-propagator">Propagator와 IMU 전파</span></span><span class="row-m">코드 읽기, 학부연구생</span><span class="row-d">IMU 측정으로 상태의 평균과 공분산을 다음 카메라 시각까지 옮기는 Propagator 클래스를, 데이터 관리, 전파, 자코비안, 평균 적분 순서로 정리했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ol>
+</div>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>
