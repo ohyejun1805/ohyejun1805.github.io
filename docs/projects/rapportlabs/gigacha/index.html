@@ -40,12 +40,13 @@
   <p class="abstract">모델 구조를 바꾸기 전에 학습 데이터 분포부터 확인하고, 부족한 장면을 채웠습니다.</p>
   <dl class="byline"><div><dt>프로젝트</dt><dd>기가차 자율주행 동아리</dd></div><div><dt>활동</dt><dd>HL만도 1/5 스케일카, KATRI 경진대회, 2026</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
 </header>
-<div class="media"><section><p class="cap"><span class="no">표 1</span>개선 결과</p><div class="scroll" tabindex="0" role="region" aria-label="개선 결과"><table class="t-res"><thead><tr><th>지표</th><th class="n">개선 전</th><th class="n">개선 후</th></tr></thead><tbody><tr><td class="k">0–15 m 정적 장애물 재현율</td><td class="n">58.2%</td><td class="n after">75.9%</td></tr><tr><td class="k">근거리 평가 정밀도</td><td class="n">68.2%</td><td class="n after">80.2%</td></tr><tr><td class="k">빈 영상 1,000장당 오검출</td><td class="n">217.8건</td><td class="n after">20.7건</td></tr></tbody></table></div><p class="note-s">외부 시뮬레이션 bag 평가, 개선 전 ft2 best, 개선 후 ft3 last(epoch 11), 근거리 n=6,251, 0–15 m 정적 장애물 n=4,497</p></section></div>
+<div class="media"><figure><div class="ph dark" style="--ar: 16 / 9; --pos: 50% 50%;"><img src="../../../photos/p5-morai-detection.jpg" alt="MORAI 시뮬레이터 화면 위에 장애물 검출 상자를 그린 결과." width="922" height="521" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>MORAI 시뮬레이션 장애물 검출 화면</figcaption></figure></div>
 <section class="sec sec-tight" aria-labelledby="rl-role">
   <h2 id="rl-role">맡은 일</h2>
   <p class="measure">KATRI 경진대회용 MORAI 장애물 검출 모델의 실패 원인을 분석하고 재학습했습니다.</p>
   <ul class="keys measure"><li>미검출 장면과 학습 데이터의 거리, 위치 분포를 비교: 10 m 이내 23%, 오른쪽 가장자리 0.6%</li><li>거리, 방위, 회전 조합으로 데이터를 보강하고, 오검출을 줄이려 빈 영상 추가</li><li>인접 프레임이 섞이지 않도록 bag 단위로 나누고, 별도 평가 bag에서 비교</li></ul>
 </section>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/p5-hlmando-car.jpg"><img src="../../../photos/p5-hlmando-car.jpg" alt="같은 동아리에서 카메라, LiDAR 인지를 맡은 실차" width="1100" height="1467" loading="lazy" decoding="async"></a><figcaption><b>HL만도 1/5 스케일카</b>같은 동아리에서 카메라, LiDAR 인지를 맡은 실차</figcaption></figure></div></section>
 <nav class="pn" aria-label="ML/AI의 다른 프로젝트"><span></span><a class="pn-next" href="../../../projects/rapportlabs/lab/"><small>다음</small><span>지형 분할 학습과 라벨 정의 수정</span></a></nav>
 </article>
 </main>

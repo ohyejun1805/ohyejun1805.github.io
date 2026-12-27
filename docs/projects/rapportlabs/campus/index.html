@@ -40,6 +40,7 @@
   <p class="abstract">주행 영상으로 YOLOv8n-seg를 미세조정하고 TensorRT FP16을 적용해 추론 지연 시간을 38.5 ms에서 11.2 ms로 단축했습니다.</p>
   <dl class="byline"><div><dt>프로젝트</dt><dd>캠퍼스 자율 배송 로봇</dd></div><div><dt>활동</dt><dd>한이음 드림업, 기가차, 5인 팀, 2026.04–10</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
 </header>
+<div class="media"><figure><div class="pair" style="grid-template-columns: 228fr 529fr;"><div><div class="ph" style="--ar: 228 / 305;"><img src="../../../photos/r4-delivery-car.jpg" alt="RealSense 카메라와 적재함을 단 1/5 스케일 배송 로봇." width="228" height="305" loading="lazy" decoding="async"></div><span class="tag">배송 로봇</span></div><div><div class="ph" style="--ar: 529 / 305;"><img src="../../../photos/r4-freepath.jpg" alt="캠퍼스 보행로 영상 위에 주행 가능 영역을 분홍색으로 칠한 분할 결과." width="529" height="305" loading="lazy" decoding="async"></div><span class="tag">주행 가능 영역 분할</span></div></div><figcaption><span class="no">그림 1</span>배송 로봇과 분할 결과</figcaption></figure></div>
 <section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>476<small>장</small></dt><dd>Free Path 데이터셋</dd></div><div><dt>0.612</dt><dd>Mask mAP@0.5</dd></div><div><dt>3.4<small>배</small></dt><dd>TensorRT FP16 가속<span>38.5 → 11.2 ms</span></dd></div></dl></section>
 <section class="sec sec-tight" aria-labelledby="rl-role">
   <h2 id="rl-role">맡은 일</h2>
@@ -63,8 +64,9 @@
           <text class="t-name" x="124" y="11.6" text-anchor="middle">Costmap 융합</text><text class="t-sub" x="124" y="15.6" text-anchor="middle">Free Path ×0.6</text>
           <text class="t-name" x="154" y="11.6" text-anchor="middle">주행 가능도</text><text class="t-sub" x="154" y="15.6" text-anchor="middle">25×20 셀, 0–100</text>
           <text class="t-name" x="186" y="25.4" text-anchor="end">지역 경로계획</text><text class="t-sub" x="186" y="29.2" text-anchor="end">A*, 팀원 담당</text>
-        </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 1</span>데이터셋에서 Costmap까지<span class="src">SRE 격자 설계와 A* 경로계획은 팀원 담당, 출처: 결과보고서를 재구성</span></figcaption></figure></div>
+        </svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 2</span>데이터셋에서 Costmap까지<span class="src">SRE 격자 설계와 A* 경로계획은 팀원 담당, 출처: 결과보고서를 재구성</span></figcaption></figure></div>
 <p class="cond"><b>조건</b>TensorRT FP16 추론 시간은 Jetson AGX Orin급 환경 기준이며, 정확도 손실은 0.5% 이내입니다.</p>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/r4-costmap-path.jpg"><img src="../../../photos/r4-costmap-path.jpg" alt="왼쪽은 전방 카메라 영상, 오른쪽은 0–100 Costmap 위 지역 경로" width="1196" height="560" loading="lazy" decoding="async"></a><figcaption><b>분할 결과를 쓴 Costmap</b>왼쪽은 전방 카메라 영상, 오른쪽은 0–100 Costmap 위 지역 경로</figcaption></figure></div></section>
 <nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/rapportlabs/couv/"><small>이전</small><span>멀티모달 화재 위험도 모델</span></a><a class="pn-next" href="../../../projects/rapportlabs/roverx/"><small>다음</small><span>시각 오도메트리 기반 휠 슬립 예측</span></a></nav>
 </article>
 </main>

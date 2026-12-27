@@ -390,7 +390,49 @@ VARIANTS = {
     "rapportlabs": dict(
         sector="ai",
         order=["gigacha", "lab", "couv", "campus", "roverx", "vla", "dispensing"],
-        highlight=True,
-        overrides={},
+        highlight=False,
+        # 분야 페이지보다 사진을 많이 보여 준다. 다른 분야 페이지와 제안서에 있던 사진을 가져온다.
+        overrides={
+            "gigacha": dict(
+                media=[photo("p5-morai-detection.jpg", "MORAI 시뮬레이터 화면 위에 장애물 검출 상자를 그린 결과.",
+                             "MORAI 시뮬레이션 장애물 검출 화면", ar="16 / 9", kind="dark")],
+                gallery=[("p5-hlmando-car.jpg", "HL만도 1/5 스케일카", "같은 동아리에서 카메라, LiDAR 인지를 맡은 실차")]),
+            "lab": dict(
+                media=[photo("p6-terrain-compare.png", "지형 분할 결과 세 장면. 왼쪽부터 원본 영상, 정답 라벨, 모델 예측.",
+                             "원본, 정답 라벨, 예측 비교", "흙길과 자갈길이 섞여 보이는 구간", ar="1111 / 1108")],
+                gallery=[("terrain0.webp", "노면 유형별 분할 결과", "숲길과 흙길의 RGB 원본과 클래스별 분할 마스크 비교"),
+                         ("terrain1.webp", "주행 장면의 마스크 투영", "포장도로, 식생, 흙길과 장애물의 분할 결과를 원본 영상에 중첩")]),
+            "couv": dict(
+                gallery=[("couv-test-lighter.webp", "라이터 불꽃", "실제 불꽃은 위험도 1.000"),
+                         ("couv-test-torch.webp", "토치 불꽃", "실제 불꽃은 위험도 1.000"),
+                         ("couv-test-hotpack.webp", "핫팩", "뜨겁지만 불꽃이 아닌 열원은 위험도 0.352"),
+                         ("couv-test-screen.webp", "화면 속 불꽃", "노트북 화면에 띄운 불꽃 영상은 위험도 0.000"),
+                         ("couv-test-flashlight.webp", "손전등", "밝은 빛만 있는 장면은 위험도 0.000"),
+                         ("couv-test-hand.webp", "손", "체온 정도의 열원은 위험도 0.000"),
+                         ("couv-timeseries.webp", "순찰 4회차 시계열", "위에서부터 위험도, 최고 온도, CO, 이동, 열화상 프레임. 빨간 선이 정지 시점"),
+                         ("couv-model-arch.webp", "모델 구조", "센서별 인코더, 열화상 기준 공간 융합, 시간 집계 후 위험도 출력"),
+                         ("p4-rgb-thermal.jpg", "RGB와 열화상 정합", "RGB 영상 위에 열화상 온도를 겹친 화면"),
+                         ("couv-real-stop.webp", "실차에서 순찰 정지", "주행 중 라이터 불꽃을 감지해 순찰을 멈춘 화면")]),
+            "campus": dict(
+                media=[pair([("r4-delivery-car.jpg", "RealSense 카메라와 적재함을 단 1/5 스케일 배송 로봇.", "228 / 305", "", "", "배송 로봇"),
+                             ("r4-freepath.jpg", "캠퍼스 보행로 영상 위에 주행 가능 영역을 분홍색으로 칠한 분할 결과.", "529 / 305", "", "", "주행 가능 영역 분할")],
+                            "배송 로봇과 분할 결과", cols="228fr 529fr")],
+                gallery=[("r4-costmap-path.jpg", "분할 결과를 쓴 Costmap", "왼쪽은 전방 카메라 영상, 오른쪽은 0–100 Costmap 위 지역 경로")]),
+            "roverx": dict(
+                media=[pair([("r2-rover-day.jpg", "주간 모래 지형을 달리는 Leo Rover.", "700 / 871", "", "", "주간 주행"),
+                             ("r2-rover-dusk.jpg", "저조도 조건의 모래 지형 주행.", "700 / 871", "", "", "저조도 주행")],
+                            "데이터를 모은 모래 지형 주행")],
+                gallery=[("r2-rover-sand.jpg", "바퀴 자국이 남은 모래", "슬립이 생기는 고슬립 구간")]),
+            "vla": dict(
+                media=[photo("vla-poster.webp", "VLA 로봇 연구 488편의 동향을 분석한 포스터 전체.",
+                             "연구동향분석 포스터", "포스터 경진대회 장려상", ar="1400 / 1980")]),
+            "dispensing": dict(
+                media=[photo("disp4.webp", "왼쪽부터 원본, 정답, HSV, 적응형 기법, U-Net의 분할 결과.",
+                             "분할 알고리즘 비교", ar="1920 / 864")],
+                gallery=[("disp2.webp", "합성 학습 데이터", "제품 색상과 조명, 접착제 형상 및 끊김 조건을 달리한 가상 영상"),
+                         ("disp3.webp", "U-Net 학습 곡선", "에포크별 학습 및 검증 손실과 검증 IoU의 변화"),
+                         ("disp5.webp", "HSV 임계값 방식의 오류", "어두운 배경에서의 오검출과 반사광에 의한 접착제 영역 누락"),
+                         ("disp6.webp", "그림자 구간의 경계 검출", "저조도 도포 영상과 정답, HSV, U-Net의 경계 추정 결과")]),
+        },
     ),
 }
