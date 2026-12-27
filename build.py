@@ -146,15 +146,16 @@ def plain(s: str) -> str:
     return re.sub(r"<[^>]+>", "", s).replace("&nbsp;", " ")
 
 
-def masthead(trail: list, depth: int, section: str | None) -> str:
-    """trail: [(경로, 이름, 전환 이름), ...] 현재 페이지보다 위 단계만. 첫 화면은 자동으로 앞에 붙는다."""
-    parts = [f'<a href="{rel(None, depth)}"{vt("vt-home")}>오예준</a>']
+def masthead(trail: list, depth: int, section: str | None, closed: bool = False) -> str:
+    """trail: [(경로, 이름, 전환 이름), ...] 현재 페이지보다 위 단계만. 첫 화면은 자동으로 앞에 붙는다.
+    closed면 이름은 링크 없이 두고 사이트 메뉴를 그리지 않는다."""
+    parts = ['<span class="tr-name">오예준</span>' if closed else f'<a href="{rel(None, depth)}"{vt("vt-home")}>오예준</a>']
     for target, label, name in trail:
         style = vt(name) if name else ""
         parts.append(f'<a href="{rel(target, depth)}"{style}>{label}</a>')
     sep = '<span class="tr-sep" aria-hidden="true">/</span>'
     links = []
-    for k, label in SECTIONS:
+    for k, label in ([] if closed else SECTIONS):
         cur = CUR if k == section else ""
         links.append(f'<a href="{rel(k, depth)}"{cur}>{label}</a>')
     return f"""<header class="mast">
@@ -187,13 +188,15 @@ VIEWER = """<dialog class="viewer" aria-label="사진 크게 보기">
 
 
 def shell(*, title: str, desc: str, path: str, depth: int, body: str, trail: list | None = None,
-          section: str | None = None, katex: bool = False, cls: str = "", viewer: bool = False) -> str:
+          section: str | None = None, katex: bool = False, cls: str = "", viewer: bool = False,
+          closed: bool = False) -> str:
+    """closed: 지원처 사본. 위아래 사이트 메뉴를 빼서 사본 밖으로 나가는 링크를 두지 않는다."""
     root = "../" * depth
     kx = f'\n<link rel="stylesheet" href="{root}assets/katex/katex.min.css">' if katex else ""
     url = SITE_URL + path
-    mast = masthead(trail, depth, section) if trail is not None else ""
+    mast = masthead(trail, depth, section, closed) if trail is not None else ""
     view = VIEWER if viewer else ""
-    foot = footer(depth, nav=trail is not None)
+    foot = footer(depth, nav=trail is not None and not closed)
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -432,10 +435,11 @@ def sector_page(key: str, entries: list[dict] | None = None, path: str | None = 
   <h2 id="st-t">이 분야에서 쓴 기술</h2>
   <dl class="list list-tools">{stack}</dl>
 </section>
-<nav class="also" aria-label="다른 분야"><span>다른 분야</span>{others}</nav>
+{"" if path else f'<nav class="also" aria-label="다른 분야"><span>다른 분야</span>{others}</nav>'}
 </div>"""
     return shell(title=s["title"], path=path or f"projects/{key}/", depth=depth, body=body,
-                 trail=[("projects", "프로젝트", "vt-projects")], section="projects", desc=s["desc"])
+                 trail=[] if path else [("projects", "프로젝트", "vt-projects")], section="projects", desc=s["desc"],
+                 closed=bool(path))
 
 
 def outcomes_html(items) -> str:
@@ -458,8 +462,9 @@ def results_html(figs) -> str:
             f'<dl class="results">{"".join(rows)}</dl></section>')
 
 
-def gallery_html(key: str, pid: str, root: str) -> str:
-    items = GALLERIES.get((key, pid))
+def gallery_html(key: str, pid: str, root: str, items=None) -> str:
+    """items를 주면(지원처 사본의 덮어쓰기) 기본 갤러리 대신 그것을 쓴다."""
+    items = items or GALLERIES.get((key, pid))
     if not items:
         return ""
     shots = "".join(
@@ -487,6 +492,7 @@ def project_page(key: str, i: int, entries: list[dict] | None = None, base: str 
     s = SECTORS[key]
     entries = entries or ENTRIES[key]
     base = base or f"projects/{key}"
+    closed = base != f"projects/{key}"
     e = entries[i]
     pid = e["id"]
     depth, root = 3, "../../../"
@@ -527,14 +533,15 @@ def project_page(key: str, i: int, entries: list[dict] | None = None, base: str 
 </section>
 {wide_html}
 {note}
-{gallery_html(key, pid, root)}
+{gallery_html(key, pid, root, e.get("gallery"))}
 {rel_html}
 {pn}
 </article>"""
     body = fill_numbers(fill_diagrams(body, pid)).replace("{root}", root)
     body = re.sub(r"\n\s*\n", "\n", body)
     return shell(title=f'{e["title"]} - 오예준', path=f"{base}/{pid}/", depth=depth, body=body,
-                 trail=[("projects", "프로젝트", "vt-projects"), (base, s["name"], f"vt-sec-{key}")],
+                 trail=([(base, s["name"], f"vt-sec-{key}")] if closed else
+                        [("projects", "프로젝트", "vt-projects"), (base, s["name"], f"vt-sec-{key}")]), closed=closed,
                  section="projects", viewer=True, desc=plain(e["lead"]))
 
 

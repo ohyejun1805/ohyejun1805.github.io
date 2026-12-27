@@ -377,6 +377,15 @@ VARIANTS = {
         overrides={
             "couv": dict(
                 figs=None,
+                gallery=[
+                    ("couv-real-patrol.webp", "실내 통로 순찰", "실차가 실험실 통로를 따라 waypoint 순찰 중인 장면"),
+                    ("couv-real-waypoints.webp", "순찰 지점 설정", "LiDAR 지도 위에서 RViz로 순찰 지점과 도착 방향을 지정하는 화면"),
+                    ("couv-real-lab-path.webp", "실험실 순찰 경로", "출발점에서 10개 지점을 차례로 돌고 돌아온 실제 이동 경로"),
+                    ("couv-real-demo-path.webp", "시연 순찰과 정지 위치", "시연장 순찰 경로와 4회차 시험에서 화재를 감지해 멈춘 위치"),
+                    ("couv-real-stop.webp", "화재 감지 후 순찰 정지", "주행 중 라이터 불꽃이 들어와 위험도 1.000에서 순찰을 멈춘 화면"),
+                    ("couv-real-dashboard.webp", "관제 화면", "위험도, CO 농도와 AMCL 지도 위 로봇 위치를 보여 주는 대시보드"),
+                    ("fire0.webp", "가상 순찰 환경", "Gazebo에 구성한 작업장과 순찰 경로 주변의 장애물"),
+                ],
                 outcomes=[
                     ("Waypoint 순찰",
                      "LiDAR 지도(0.05 m 격자)에서 RViz로 순찰 지점과 도착 방향을 지정하고, AMCL 측위와 Nav2(NavFn, DWB)로 "

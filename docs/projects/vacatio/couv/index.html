@@ -29,8 +29,8 @@
 </svg>
 <header class="mast">
   <div class="page mast-in">
-    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vacatio/" style="view-transition-name: vt-sec-robotics">로보틱스/자율주행</a></nav>
-    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+    <nav class="trail" aria-label="현재 위치"><span class="tr-name">오예준</span><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/vacatio/" style="view-transition-name: vt-sec-robotics">로보틱스/자율주행</a></nav>
+    <nav class="sections" aria-label="사이트"></nav>
   </div>
 </header>
 <main id="main">
@@ -47,7 +47,7 @@
   <p class="measure">팀장으로 Jetson의 ROS 2 환경 구축, 센서 캘리브레이션, SLAM 기반 지도 작성, Nav2 순찰과 IoT 관제 연동을 맡았습니다.</p>
   <ul class="keys measure"><li>TurtleBot3 구동부 위에 RGB-D, 열화상, CO 센서와 MIC-711ON(Jetson Orin Nano)을 올려 ROS 2로 통합</li><li>SLAM으로 지도를 만들고 Nav2 waypoint 순찰 구성, 위험도 R ≥ 0.90이 3프레임 이어지면 순찰 정지</li><li>Gazebo에서 화재 감지 → 관제 알림과 오탐 사례를 검증한 뒤 실차 시험</li></ul>
 </section>
-<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/fire0.webp"><img src="../../../photos/fire0.webp" alt="Gazebo에 구성한 작업장과 순찰 경로 주변의 장애물" width="2136" height="1247" loading="lazy" decoding="async"></a><figcaption><b>가상 순찰 환경</b>Gazebo에 구성한 작업장과 순찰 경로 주변의 장애물</figcaption></figure></div></section>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/couv-real-patrol.webp"><img src="../../../photos/couv-real-patrol.webp" alt="실차가 실험실 통로를 따라 waypoint 순찰 중인 장면" width="1092" height="606" loading="lazy" decoding="async"></a><figcaption><b>실내 통로 순찰</b>실차가 실험실 통로를 따라 waypoint 순찰 중인 장면</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-real-waypoints.webp"><img src="../../../photos/couv-real-waypoints.webp" alt="LiDAR 지도 위에서 RViz로 순찰 지점과 도착 방향을 지정하는 화면" width="924" height="642" loading="lazy" decoding="async"></a><figcaption><b>순찰 지점 설정</b>LiDAR 지도 위에서 RViz로 순찰 지점과 도착 방향을 지정하는 화면</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-real-lab-path.webp"><img src="../../../photos/couv-real-lab-path.webp" alt="출발점에서 10개 지점을 차례로 돌고 돌아온 실제 이동 경로" width="880" height="706" loading="lazy" decoding="async"></a><figcaption><b>실험실 순찰 경로</b>출발점에서 10개 지점을 차례로 돌고 돌아온 실제 이동 경로</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-real-demo-path.webp"><img src="../../../photos/couv-real-demo-path.webp" alt="시연장 순찰 경로와 4회차 시험에서 화재를 감지해 멈춘 위치" width="792" height="672" loading="lazy" decoding="async"></a><figcaption><b>시연 순찰과 정지 위치</b>시연장 순찰 경로와 4회차 시험에서 화재를 감지해 멈춘 위치</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-real-stop.webp"><img src="../../../photos/couv-real-stop.webp" alt="주행 중 라이터 불꽃이 들어와 위험도 1.000에서 순찰을 멈춘 화면" width="776" height="546" loading="lazy" decoding="async"></a><figcaption><b>화재 감지 후 순찰 정지</b>주행 중 라이터 불꽃이 들어와 위험도 1.000에서 순찰을 멈춘 화면</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-real-dashboard.webp"><img src="../../../photos/couv-real-dashboard.webp" alt="위험도, CO 농도와 AMCL 지도 위 로봇 위치를 보여 주는 대시보드" width="795" height="582" loading="lazy" decoding="async"></a><figcaption><b>관제 화면</b>위험도, CO 농도와 AMCL 지도 위 로봇 위치를 보여 주는 대시보드</figcaption></figure><figure><a class="zoom" href="../../../photos/fire0.webp"><img src="../../../photos/fire0.webp" alt="Gazebo에 구성한 작업장과 순찰 경로 주변의 장애물" width="2136" height="1247" loading="lazy" decoding="async"></a><figcaption><b>가상 순찰 환경</b>Gazebo에 구성한 작업장과 순찰 경로 주변의 장애물</figcaption></figure></div></section>
 <nav class="pn" aria-label="로보틱스/자율주행의 다른 프로젝트"><span></span><a class="pn-next" href="../../../projects/vacatio/alm/"><small>다음</small><span>ALM 4륜 독립조향 실내 자율주행</span></a></nav>
 </article>
 </main>
@@ -55,7 +55,7 @@
   <div class="page foot-in">
     <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
     <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
-    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+    
   </div>
 </footer>
 <dialog class="viewer" aria-label="사진 크게 보기">

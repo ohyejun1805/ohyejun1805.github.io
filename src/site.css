@@ -66,7 +66,7 @@ input, textarea { caret-color: var(--accent); }
 .mast-in { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 3.75rem; }
 .trail { display: flex; flex-wrap: wrap; align-items: baseline; gap: .125rem .5rem; font-size: .9375rem; font-weight: 500; color: var(--ink-2); min-width: 0; }
 .trail a { padding-block: .25rem; transition: color .15s; }
-.trail a:first-child { font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+.trail .tr-name, .trail a:first-child { font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
 .trail a:hover { color: var(--accent); }
 .tr-sep { color: var(--line-2); }
 .sections { display: none; gap: 1.5rem; font-size: .9375rem; font-weight: 500; color: var(--ink-3); }
