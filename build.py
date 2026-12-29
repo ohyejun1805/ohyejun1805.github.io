@@ -604,11 +604,6 @@ def unit_nb(s: str) -> str:
 def edwards_home() -> str:
     depth, root = 2, "../../"
     by_id = {p["id"]: p for p in E.PROJECTS}
-    figs = []
-    for v, u, lbl, pid in E.HERO["figs"]:
-        a, b = lbl.split("<br>", 1)
-        unit = f"<small>{u}</small>" if u else ""
-        figs.append(f'<div><dt>{v}{unit}</dt><dd><a href="{pid}/">{a}</a><span>{b}</span></dd></div>')
     mapping = "".join(
         f'<li><h3>{job}</h3><dl class="flow">{"".join(f"<div><dt>{k}</dt><dd>{unit_nb(v)}</dd></div>" for k, v in flow)}</dl>'
         f'<a class="more" href="{pid}/">{by_id[pid]["title"]}{go_icon()}</a></li>'
@@ -629,11 +624,7 @@ def edwards_home() -> str:
   <p class="abstract">{E.HERO["line"]}</p>
   <dl class="byline">{by}<div><dt>연락처</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a>, <a href="{GITHUB}">GitHub</a></dd></div></dl>
 </header>
-<section class="sec sec-tight sec-first" aria-labelledby="e-fig">
-  <h2 id="e-fig">핵심 수치</h2>
-  <dl class="results">{"".join(figs)}</dl>
-</section>
-<section class="sec" aria-labelledby="e-map">
+<section class="sec sec-first" aria-labelledby="e-map">
   <h2 id="e-map">직무 관련 경험</h2>
   <ul class="stories">{mapping}</ul>
 </section>
