@@ -34,6 +34,7 @@ PRETENDARD = HERE / "tools" / "node_modules" / "pretendard"
 sys.path.insert(0, str(SRC))
 sys.path.insert(0, str(HERE))
 from content import ENTRIES, PROJECTS, SECTORS, VARIANTS  # noqa: E402
+import edwards as E  # noqa: E402
 from gallery import GALLERIES  # noqa: E402
 import study as S  # noqa: E402
 
@@ -546,6 +547,118 @@ def project_page(key: str, i: int, entries: list[dict] | None = None, base: str 
                  section="projects", viewer=True, desc=plain(e["lead"]))
 
 
+# ── 에드워드코리아 제품Test 지원 사본 ─────────────────────────
+def edwards_steps(p: dict) -> str:
+    """문제 → 시험 조건 → 측정 방법 → 결과 → 원인 분석 → 한계와 다음에 할 일. 결과 자리에 그림과 수치를 둔다."""
+    out = []
+    for n, (h, body) in enumerate(p["steps"]):
+        hid = f"st-{n}"
+        if body == "media":
+            media = "".join(m.replace("{LIDAR_CHART}", E.lidar_chart()) for m in p["media"])
+            out.append(f'<section class="sec sec-tight" aria-labelledby="{hid}"><h2 id="{hid}">{h}</h2>'
+                       f'<div class="media media-first">{media}</div></section>')
+            continue
+        paras = body if isinstance(body, list) else [body]
+        if len(paras) == 1:
+            inner = f'<p class="measure">{paras[0]}</p>'
+        else:
+            inner = '<ul class="keys measure">' + "".join(f"<li>{x}</li>" for x in paras) + "</ul>"
+        extra = p.get("extra_media", {}).get(h, "")
+        extra_html = f'<div class="media">{extra}</div>' if extra else ""
+        out.append(f'<section class="sec sec-tight" aria-labelledby="{hid}"><h2 id="{hid}">{h}</h2>{inner}{extra_html}</section>')
+    return "\n".join(out)
+
+
+def edwards_project(i: int) -> str:
+    p = E.PROJECTS[i]
+    base = f"projects/{E.SLUG}"
+    depth, root = 3, "../../../"
+    sim = ('<p class="notice"><b>시뮬레이션</b>이 프로젝트의 모든 수치는 가상 설비 시뮬레이션 결과입니다. '
+           '실제 진공펌프나 실제 설비로 시험한 결과가 아닙니다.</p>') if p.get("sim") else ""
+    need = f'<p class="need">{p["need"]}</p>' if p.get("need") else ""
+    prev_p = E.PROJECTS[i - 1] if i > 0 else None
+    next_p = E.PROJECTS[i + 1] if i + 1 < len(E.PROJECTS) else None
+    pn = pn_nav((rel(f"{base}/{prev_p['id']}", depth), prev_p["title"]) if prev_p else None,
+                (rel(f"{base}/{next_p['id']}", depth), next_p["title"]) if next_p else None, "다른 대표 프로젝트")
+    tb = title_block(p["title"], f"vt-e-{p['id']}", p["lead"], [("프로젝트", p["project"]), ("기간", p["period"])])
+    body = f"""<article class="page doc project">
+{tb}
+{sim}
+{results_html(p["figs"])}
+{edwards_steps(p)}
+{need}
+{gallery_html("", "", root, p.get("gallery")) if p.get("gallery") else ""}
+{pn}
+</article>"""
+    body = fill_numbers(body).replace("{root}", root)
+    body = re.sub(r"\n\s*\n", "\n", body)
+    return shell(title=f'{p["title"]} - 오예준', path=f"{base}/{p['id']}/", depth=depth, body=body,
+                 trail=[(base, "제품 시험 포트폴리오", "vt-e-home")], closed=True, viewer=True, desc=plain(p["lead"]))
+
+
+def edwards_home() -> str:
+    depth, root = 2, "../../"
+    by_id = {p["id"]: p for p in E.PROJECTS}
+    figs = []
+    for v, u, lbl, pid in E.HERO["figs"]:
+        a, b = lbl.split("<br>", 1)
+        unit = f"<small>{u}</small>" if u else ""
+        figs.append(f'<div><dt>{v}{unit}</dt><dd><a href="{pid}/">{a}</a><span>{b}</span></dd></div>')
+    mapping = "".join(
+        f'<div><dt>{job}</dt><dd><p>{mine}</p><a class="more" href="{pid}/">{by_id[pid]["title"]}{go_icon()}</a></dd></div>'
+        for job, mine, pid in E.MAPPING)
+    rows = []
+    for p in E.PROJECTS:
+        thumb, pos = p["thumb"] if p.get("thumb") else (None, "50% 50%")
+        sim = '<span class="row-a">시뮬레이션</span>' if p.get("sim") else ""
+        rows.append(row(f'{p["id"]}/', p["title"], f"vt-e-{p['id']}", meta=f'{p["project"]}, {p["period"]}',
+                        desc=p["lead"], thumb=thumb, pos=pos, root=root, extra=sim))
+    others = "".join(f'<div><dt>{t}<span>{m}</span></dt><dd>{d}</dd></div>' for t, m, d in E.OTHERS)
+    skills = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in E.SKILLS)
+    awards = "".join(f'<div><dt>{d}</dt><dd><b>{t}</b><span>{w}</span></dd></div>' for d, t, w in E.AWARDS)
+    by = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in E.HERO["byline"])
+    body = f"""<div class="page doc edw">
+<header class="tb">
+  <h1><span class="vt"{vt("vt-e-home")}>오예준</span></h1>
+  <p class="abstract">{E.HERO["line"]}</p>
+  <dl class="byline">{by}<div><dt>연락처</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a>, <a href="{GITHUB}">GitHub</a></dd></div></dl>
+</header>
+<section class="sec sec-tight sec-first" aria-labelledby="e-fig">
+  <h2 id="e-fig">핵심 수치</h2>
+  <dl class="results">{"".join(figs)}</dl>
+</section>
+<section class="sec" aria-labelledby="e-map">
+  <h2 id="e-map">직무와 경험</h2>
+  <p class="sec-note">제품Test 부문 업무 기준으로, 해 본 일과 근거 프로젝트를 짝지었습니다.</p>
+  <dl class="list list-int list-map">{mapping}</dl>
+</section>
+<section class="sec" aria-labelledby="e-proj">
+  <h2 id="e-proj">대표 프로젝트</h2>
+  <p class="sec-note">각 프로젝트는 문제, 시험 조건, 측정 방법, 결과, 원인 분석, 한계 순서로 정리했습니다.</p>
+  <ol class="contents contents-img">{"".join(rows)}</ol>
+</section>
+<section class="sec" aria-labelledby="e-oth">
+  <h2 id="e-oth">기타 프로젝트</h2>
+  <dl class="list list-int list-oth">{others}</dl>
+</section>
+<section class="sec" aria-labelledby="e-sk">
+  <h2 id="e-sk">기술</h2>
+  <dl class="list list-tools">{skills}</dl>
+</section>
+<section class="sec" aria-labelledby="e-aw">
+  <h2 id="e-aw">수상</h2>
+  <dl class="list">{awards}</dl>
+</section>
+<section class="sec" aria-labelledby="e-en">
+  <h2 id="e-en">영어</h2>
+  <p class="measure">{E.ENGLISH}</p>
+</section>
+</div>"""
+    body = re.sub(r"\n\s*\n", "\n", body)
+    return shell(title=E.HERO["title"], path=f"projects/{E.SLUG}/", depth=depth, body=body, trail=[], closed=True,
+                 desc=E.HERO["desc"])
+
+
 # ── 기술 공부 ─────────────────────────────────────────────
 def study_index(notes: dict) -> str:
     depth = 1
@@ -797,6 +910,10 @@ def main() -> None:
         pages[OUT / "projects" / slug] = sector_page(v["sector"], ves, f"projects/{slug}/", v.get("highlight", True), v.get("sector_over"))
         for i, e in enumerate(ves):
             pages[OUT / "projects" / slug / e["id"]] = project_page(v["sector"], i, ves, f"projects/{slug}")
+    # 에드워드코리아 제품Test 지원 사본: 첫 화면, 직무 연결표, 대표 프로젝트 4개 (사이트에 링크하지 않는 주소)
+    pages[OUT / "projects" / E.SLUG] = edwards_home()
+    for i, p in enumerate(E.PROJECTS):
+        pages[OUT / "projects" / E.SLUG / p["id"]] = edwards_project(i)
     pages[OUT / "study"] = study_index(notes)
     for key, ns in notes.items():
         pages[OUT / "study" / key] = topic_page(key, ns)

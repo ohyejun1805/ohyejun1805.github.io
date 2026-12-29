@@ -369,3 +369,29 @@ th.n:last-child, td.n:last-child { padding-right: 0; }
   .mast, .foot, .skip, .viewer, .toc { display: none; }
   .row .i-go { display: none; }
 }
+
+/* ── 지원처 사본: 제품 시험 ─────────────────────────── */
+.notice { margin: -1rem 0 0; max-width: var(--measure); padding: .875rem 1rem; background: var(--accent-wash); border-left: 2px solid var(--accent); font-size: .9375rem; line-height: 1.7; color: var(--ink-2); }
+.notice b { color: var(--ink); font-weight: 650; margin-right: .5rem; }
+.need { margin-top: 1.5rem; font-size: .875rem; color: var(--ink-3); }
+.sec-first { margin-top: 0; }
+.media-first { margin-top: 0; }
+.results dd a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--line-2); }
+.results dd a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.list-map dd p, .list-oth dd { color: var(--ink-2); }
+.list-oth dt span { display: block; font-size: .875rem; font-weight: 500; color: var(--ink-3); margin-top: .125rem; }
+.errors-sub li span small { display: block; font-size: .8125rem; color: var(--ink-3); }
+.chart { width: 100%; height: auto; max-width: 46rem; font-family: var(--f-sans); }
+.chart text { font-size: 12px; fill: var(--ink-3); }
+.chart .g { stroke: var(--line); stroke-width: 1; }
+.chart .a { stroke: var(--ink-2); stroke-width: 1; }
+.chart .m { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart .ml { fill: var(--ink-2); font-weight: 600; }
+.chart .d { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+@media print {
+  .edw .sec, .project .sec { break-inside: auto; }
+  figure, table, .results > div, .list > div, .errors li { break-inside: avoid; }
+  .notice { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sec > h2, .cap, .sec-note { break-after: avoid; page-break-after: avoid; }
+  .media section, .shots figure { break-inside: avoid; }
+}
