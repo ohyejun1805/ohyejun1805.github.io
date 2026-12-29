@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>이동로봇 위치추정 오차 개선 - 오예준</title>
-<meta name="description" content="실내를 돌고 온 로봇이 자기 위치를 5 m나 틀리게 계산하던 문제를 고친 프로젝트입니다. 센서를 하나씩 시험해 원인을 찾고, 출발점 복귀 오차를 0.18 m까지 줄였습니다.">
+<meta name="description" content="실내를 돌고 온 로봇이 자기 위치를 5 m나 틀리게 계산하던 문제를 고친 프로젝트입니다. 바퀴로 계산한 회전량이 원인임을 찾아 회전을 재는 센서를 바꿨습니다.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/edwards/scout/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="이동로봇 위치추정 오차 개선 - 오예준">
-<meta property="og:description" content="실내를 돌고 온 로봇이 자기 위치를 5 m나 틀리게 계산하던 문제를 고친 프로젝트입니다. 센서를 하나씩 시험해 원인을 찾고, 출발점 복귀 오차를 0.18 m까지 줄였습니다.">
+<meta property="og:description" content="실내를 돌고 온 로봇이 자기 위치를 5 m나 틀리게 계산하던 문제를 고친 프로젝트입니다. 바퀴로 계산한 회전량이 원인임을 찾아 회전을 재는 센서를 바꿨습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/edwards/scout/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -37,17 +37,17 @@
 <article class="page doc project">
 <header class="tb">
   <h1><span class="vt" style="view-transition-name: vt-e-scout">이동로봇 위치추정 오차 개선</span></h1>
-  <p class="abstract">실내를 돌고 온 로봇이 자기 위치를 5 m나 틀리게 계산하던 문제를 고친 프로젝트입니다. 센서를 하나씩 시험해 원인을 찾고, 출발점 복귀 오차를 0.18 m까지 줄였습니다.</p>
+  <p class="abstract">실내를 돌고 온 로봇이 자기 위치를 5 m나 틀리게 계산하던 문제를 고친 프로젝트입니다. 바퀴로 계산한 회전량이 원인임을 찾아 회전을 재는 센서를 바꿨습니다.</p>
   <dl class="byline"><div><dt>프로젝트</dt><dd>알파프로젝트, WeGo Scout Mini</dd></div><div><dt>기간</dt><dd>2026.09–12</dd></div></dl>
 </header>
 <section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>5.00 → 0.18<small>m</small></dt><dd>출발점 복귀 오차<span>38 m 주행 → 49.5 m 주행</span></dd></div><div><dt>0.3<small>% 이내</small></dt><dd>IMU 회전 측정 오차<span>마커 기준</span></dd></div></dl></section>
-<section class="sec sec-tight story" aria-labelledby="st-0"><h2 id="st-0">어떤 프로젝트인가</h2><p class="measure">바퀴 로봇 Scout Mini가 실내를 돌아다니며 지도를 만들고, 그 지도에서 자기 위치를 계산하게 하는 프로젝트입니다. 로봇은 바퀴가 돈 양과 Depth 카메라(RealSense D435)가 본 장면을 합쳐 위치를 계산합니다.</p></section>
-<section class="sec sec-tight story" aria-labelledby="st-1"><h2 id="st-1">문제</h2><p class="measure">실내 38&nbsp;m를 돌고 출발점에 다시 세웠는데, 로봇은 출발점에서 5&nbsp;m 떨어진 곳에 있다고 계산했습니다. 위치가 틀리면 그 위치로 만든 지도도 함께 어긋납니다. 바퀴와 Depth 카메라 중 어느 쪽이 틀렸는지는 알 수 없었습니다.</p></section>
-<section class="sec sec-tight story" aria-labelledby="st-2"><h2 id="st-2">시험 설계</h2><p class="measure">먼저 무엇을 기준으로 좋아졌다고 할지 정했습니다. 출발점으로 돌아왔을 때의 위치 오차를 지표로 삼고, 줄자와 ArUco 마커(카메라로 위치와 각도를 읽는 인쇄 표식)를 기준값으로 썼습니다.</p><p class="measure">그다음 센서를 하나씩 따로 시험했습니다. 줄자로 잰 1.25&nbsp;m를 움직였을 때 바퀴는 1.215&nbsp;m, Depth 카메라는 1.11&nbsp;m로 계산했습니다. 회전을 마커와 비교하니 바퀴로 계산한 값이 실제보다 8~10% 작았습니다.</p></section>
-<section class="sec sec-tight story" aria-labelledby="st-3"><h2 id="st-3">시행착오와 해결</h2><p class="measure">처음에는 바퀴 회전값에 보정값을 곱하고, 오차가 큰 3&nbsp;m 밖의 Depth 값은 쓰지 않게 했습니다. 오차가 1.20&nbsp;m로 줄었지만, 바퀴 오차가 바닥과 속도, 도는 방향에 따라 달라져서 보정값 하나로는 더 줄이기 어려웠습니다.</p><p class="measure">그래서 회전 속도를 직접 재는 IMU 센서가 들어 있는 Depth 카메라(D435i)로 바꿨습니다. 그런데 이번에는 회전 방향이 반대로 나왔습니다. 이전 카메라의 장착 방향 설정이 남아 있던 것이 원인이었고, 설정을 고친 뒤 마커로 다시 확인하니 회전 오차가 0.3% 이내였습니다.</p></section>
-<section class="sec sec-tight story" aria-labelledby="st-4"><h2 id="st-4">결과</h2><p class="measure">회전을 IMU로 재고 지도를 맞추는 설정을 조정한 뒤, 49.5&nbsp;m를 돌고 와서 0.18&nbsp;m 오차를 기록했습니다.</p><div class="media"><figure><ul class="errors errors-sub"><li style="--pct:100.00%"><span>처음 상태, 38 m 주행<small>1 m당 13.1 cm</small></span><b>5.00 m</b></li><li style="--pct:24.00%"><span>바퀴 보정 적용, 51 m 주행<small>1 m당 3.6 cm</small></span><b>1.20 m</b></li><li style="--pct:3.60%"><span>IMU 적용과 지도 정합 설정 조정, 49.5 m 주행<small>1 m당 0.7 cm</small></span><b>0.18 m</b></li></ul><figcaption><span class="no">그림 1</span>단계별 출발점 복귀 오차<span class="src">세 시험은 주행 거리가 달라서, 거리로 나눈 1 m당 오차를 함께 적었습니다.</span></figcaption></figure></div></section>
-<section class="sec sec-tight story" aria-labelledby="st-5"><h2 id="st-5">인턴으로 일하며 발전시키고 싶은 점</h2><p class="measure">가장 좋은 결과가 나온 다음 주행에서는 방향 오차가 다시 커졌습니다. 멈춰 있을 때도 조금씩 생기는 IMU 오차가 변한 것으로 추정합니다. 한 번 잘 나온 값이 아니라 같은 조건에서 반복해도 유지되는 값으로 성능을 판단하는 시험을 해 보고 싶습니다.</p><p class="measure">이번 시험은 주행 거리가 매번 달랐습니다. 제품 시험에서는 경로와 조건을 미리 정한 절차서를 만들고, 개선 전후를 똑같은 조건에서 비교하고 싶습니다.</p></section>
-<nav class="pn" aria-label="다른 대표 프로젝트"><a class="pn-prev" href="../../../projects/edwards/meas/"><small>이전</small><span>거리 센서 측정과 보정</span></a><a class="pn-next" href="../../../projects/edwards/dispensing/"><small>다음</small><span>접착제 도포 시뮬레이터</span></a></nav>
+<section class="sec sec-tight story" aria-labelledby="st-0"><h2 id="st-0">목적</h2><p class="measure">바퀴 로봇 Scout Mini는 바퀴가 돈 양과 Depth 카메라(RealSense D435)가 본 장면을 합쳐 지도를 만들고 자기 위치를 계산합니다. 그런데 실내 38&nbsp;m를 돌고 출발점에 다시 세우자, 로봇은 5&nbsp;m 떨어진 곳에 있다고 계산했습니다. 바퀴와 카메라 중 어느 쪽이 틀렸는지 찾아 오차를 줄이는 것이 목적이었습니다.</p></section>
+<section class="sec sec-tight story" aria-labelledby="st-1"><h2 id="st-1">시험 조건</h2><p class="measure">출발점과 도착점을 같은 자리로 맞춰 실내를 주행했습니다. 처음 상태는 38&nbsp;m, 바퀴 보정 후는 51&nbsp;m, IMU 적용 후는 49.5&nbsp;m를 돌았습니다.</p></section>
+<section class="sec sec-tight story" aria-labelledby="st-2"><h2 id="st-2">판정 기준</h2><p class="measure">고치기 전에 무엇을 기준으로 좋아졌다고 할지부터 정했습니다. 지표는 출발점으로 돌아왔을 때의 위치 오차입니다. 센서별 시험에서는 이동 거리는 줄자로, 회전량은 ArUco 마커(카메라로 위치와 각도를 읽는 인쇄 표식)로 잰 값을 기준값으로 썼습니다.</p></section>
+<section class="sec sec-tight story" aria-labelledby="st-3"><h2 id="st-3">방법</h2><p class="measure">여러 설정을 한꺼번에 바꾸면 원인을 알 수 없어 센서를 하나씩 시험했습니다. 줄자로 잰 1.25&nbsp;m를 움직였을 때 바퀴는 1.215&nbsp;m, Depth 카메라는 1.11&nbsp;m로 계산했습니다. 회전은 바퀴로 계산한 값이 마커보다 8~10% 작았습니다.</p><p class="measure">먼저 바퀴 회전값에 보정값을 곱하고, 오차가 큰 3&nbsp;m 밖의 Depth 값은 쓰지 않게 했습니다. 오차는 줄었지만 바퀴 오차가 바닥과 속도, 도는 방향에 따라 달라져 보정값 하나로는 부족했습니다.</p><p class="measure">그래서 회전 속도를 직접 재는 IMU 센서가 들어 있는 Depth 카메라(D435i)로 바꿨습니다. 처음에는 회전 방향이 반대로 나왔는데, 이전 카메라의 장착 방향 설정이 남아 있던 것이 원인이었습니다. 설정을 고치고 마커로 다시 확인하니 회전 오차가 0.3% 이내였습니다.</p></section>
+<section class="sec sec-tight story" aria-labelledby="st-4"><h2 id="st-4">결과</h2><p class="measure">출발점 복귀 오차는 처음 5.00&nbsp;m에서 바퀴를 보정한 뒤 1.20&nbsp;m, IMU를 적용하고 지도를 맞추는 설정을 조정한 뒤 0.18&nbsp;m로 단계마다 줄었습니다.</p><div class="media"><figure><ul class="errors errors-sub"><li style="--pct:100.00%"><span>처음 상태, 38 m 주행<small>1 m당 13.1 cm</small></span><b>5.00 m</b></li><li style="--pct:24.00%"><span>바퀴 보정 적용, 51 m 주행<small>1 m당 3.6 cm</small></span><b>1.20 m</b></li><li style="--pct:3.60%"><span>IMU 적용과 지도 정합 설정 조정, 49.5 m 주행<small>1 m당 0.7 cm</small></span><b>0.18 m</b></li></ul><figcaption><span class="no">그림 1</span>단계별 출발점 복귀 오차<span class="src">세 시험은 주행 거리가 달라서, 주행 기록에 남은 1 m당 오차를 함께 적었습니다.</span></figcaption></figure></div></section>
+<section class="sec sec-tight story" aria-labelledby="st-5"><h2 id="st-5">한계와 발전시키고 싶은 점</h2><p class="measure">0.18&nbsp;m는 가장 좋았던 주행의 값입니다. 바로 다음 주행에서는 방향 오차가 다시 커졌고, 멈춰 있을 때도 조금씩 생기는 IMU 오차가 변한 것으로 추정합니다. 같은 조건에서 반복해도 유지되는지 확인하는 시험이 더 필요합니다.</p><p class="measure">주행 거리도 매번 달랐습니다. 제품 시험에서는 경로와 조건을 미리 정한 절차서를 만들고, 개선 전후를 똑같은 조건에서 비교하고 싶습니다.</p></section>
+<nav class="pn" aria-label="다른 대표 프로젝트"><a class="pn-prev" href="../../../projects/edwards/dispensing/"><small>이전</small><span>펌프 도포 시뮬레이터</span></a><a class="pn-next" href="../../../projects/edwards/meas/"><small>다음</small><span>거리 센서 측정과 보정</span></a></nav>
 </article>
 </main>
 <footer class="foot">

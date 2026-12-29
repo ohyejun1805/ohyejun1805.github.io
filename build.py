@@ -549,13 +549,14 @@ def project_page(key: str, i: int, entries: list[dict] | None = None, base: str 
 
 # ── 에드워드코리아 제품Test 지원 사본 ─────────────────────────
 def edwards_steps(p: dict) -> str:
-    """문단을 이어서 읽히게 놓는다. '결과' 단계에는 문단 뒤에 그래프와 표를 붙인다."""
+    """문단을 이어서 읽히게 놓는다. '결과'에는 p["media"]를, 다른 단계에는 그 단계의 그림을 문단 뒤에 붙인다."""
     out = []
-    for n, (h, paras) in enumerate(p["steps"]):
+    for n, (h, paras, *extra) in enumerate(p["steps"]):
         hid = f"st-{n}"
         inner = "".join(f'<p class="measure">{unit_nb(x)}</p>' for x in paras)
-        if h == "결과":
-            media = "".join(m.replace("{LIDAR_CHART}", E.lidar_chart()) for m in p["media"])
+        figs = p["media"] if h == "결과" else (extra[0] if extra else [])
+        if figs:
+            media = "".join(m.replace("{LIDAR_CHART}", E.lidar_chart()) for m in figs)
             inner += f'<div class="media">{media}</div>'
         out.append(f'<section class="sec sec-tight story" aria-labelledby="{hid}"><h2 id="{hid}">{h}</h2>{inner}</section>')
     return "\n".join(out)
@@ -595,17 +596,12 @@ def unit_nb(s: str) -> str:
 
 def edwards_home() -> str:
     depth, root = 2, "../../"
-    by_id = {p["id"]: p for p in E.PROJECTS}
-    mapping = "".join(
-        f'<li><h3>{job}</h3><dl class="flow">{"".join(f"<div><dt>{k}</dt><dd>{unit_nb(v)}</dd></div>" for k, v in flow)}</dl>'
-        f'<a class="more" href="{pid}/">{by_id[pid]["title"]}{go_icon()}</a></li>'
-        for job, pid, flow in E.MAPPING)
     rows = []
     for p in E.PROJECTS:
         thumb, pos = p["thumb"] if p.get("thumb") else (None, "50% 50%")
-        sim = '<span class="row-a">시뮬레이션</span>' if p.get("sim") else ""
+        key = f'<span class="row-a">{unit_nb(p["key"])}{", 시뮬레이션" if p.get("sim") else ""}</span>'
         rows.append(row(f'{p["id"]}/', p["title"], f"vt-e-{p['id']}", meta=f'{p["project"]}, {p["period"]}',
-                        desc=p["lead"], thumb=thumb, pos=pos, root=root, extra=sim))
+                        desc=p["short"], thumb=thumb, pos=pos, root=root, extra=key))
     others = "".join(f'<div><dt>{t}<span>{m}</span></dt><dd>{d}</dd></div>' for t, m, d in E.OTHERS)
     skills = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in E.SKILLS)
     awards = "".join(f'<div><dt>{d}</dt><dd><b>{t}</b><span>{w}</span></dd></div>' for d, t, w in E.AWARDS)
@@ -613,19 +609,15 @@ def edwards_home() -> str:
     body = f"""<div class="page doc edw">
 <header class="tb">
   <h1><span class="vt"{vt("vt-e-home")}>오예준</span></h1>
-  <p class="abstract">{E.HERO["line"]}</p>
+  <p class="abstract"><b>{E.HERO["head"]}</b>{E.HERO["line"]}</p>
   <dl class="byline">{by}<div><dt>연락처</dt><dd><a href="mailto:{EMAIL}">{EMAIL}</a>, <a href="{GITHUB}">GitHub</a></dd></div></dl>
 </header>
-<section class="sec sec-first" aria-labelledby="e-map">
-  <h2 id="e-map">직무 관련 경험</h2>
-  <ul class="stories">{mapping}</ul>
-</section>
-<section class="sec" aria-labelledby="e-proj">
-  <h2 id="e-proj">대표 프로젝트</h2>
+<section class="sec sec-first" aria-labelledby="e-proj">
+  <h2 id="e-proj">시험, 검증 프로젝트</h2>
   <ol class="contents contents-img">{"".join(rows)}</ol>
 </section>
 <section class="sec" aria-labelledby="e-oth">
-  <h2 id="e-oth">기타 프로젝트</h2>
+  <h2 id="e-oth">기타 경험</h2>
   <dl class="list list-int list-oth">{others}</dl>
 </section>
 <section class="sec" aria-labelledby="e-sk">
