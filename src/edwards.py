@@ -27,9 +27,9 @@ HERO = dict(
 
 OTHERS = [
     ("GIGACHA 1/5 스케일 자율주행차", "자율주행 동아리, 2025.12–",
-     "800 m 주행에서 차량이 계산한 방향이 실제 진행 방향과 8~15° 틀어지는 문제를 팀원과 함께 분석했습니다. "
-     "출발할 때 한 번만 맞추던 방향을 GPS로 계속 맞추도록 팀에서 수정했고, 실차에서 방향 편향이 11.6°에서 0.01°로 줄었습니다."),
-    ("PIDNet-S 지형 분할", "CORA Lab 학부연구생, 2026.01–09",
+     "800 m 주행에서 차량이 계산한 방향이 실제 진행 방향과 8~15° 틀어지는 문제의 원인을 찾아 직접 수정했습니다. "
+     "출발할 때 한 번만 맞추던 방향을 GPS로 계속 맞추도록 바꿨고, 실차에서 방향 편향이 11.6°에서 0.01°로 줄었습니다."),
+    ("PIDNet-S 지형 분할", "CORA Lab 학부연구생, 2025.12–2026.09",
      "흙길만 IoU(정답과 겹치는 비율)가 0.06으로 낮은 원인을 픽셀 단위로 추적했습니다. 흙길 픽셀의 44%가 자갈로 분류됐고, "
      "두 라벨의 정의가 겹친 것이 원인임을 밝혀 라벨을 수정했습니다."),
     ("로봇 제어 보드 UART 통신 수정", "4륜 독립조향 로봇 ALM",
@@ -57,15 +57,15 @@ ENGLISH = "영어 논문과 오픈소스 문서를 읽고 Notion에 정리해 �
 
 # ── 그림 ─────────────────────────────────────────────────
 def return_errors() -> str:
-    """단계별 복귀 오차 막대. 단계마다 주행 거리가 달라 1 m당 오차를 함께 적는다."""
-    rows = [("처음 상태, 38 m 주행", 5.00, "1 m당 13.1 cm"),
-            ("바퀴 보정 적용, 51 m 주행", 1.20, "1 m당 3.6 cm"),
-            ("IMU 적용과 지도 정합 설정 조정, 49.5 m 주행", 0.18, "1 m당 0.7 cm")]
-    top = max(v for _, v, _ in rows)
-    bars = "".join(f'<li style="--pct:{v / top * 100:.2f}%"><span>{label}<small>{per}</small></span><b>{v:.2f} m</b></li>'
-                   for label, v, per in rows)
-    return ('<figure><ul class="errors errors-sub">' + bars + '</ul><figcaption><span class="no">그림 {F}</span>'
-            '단계별 출발점 복귀 오차<span class="src">세 시험은 주행 거리가 달라서, 주행 기록에 남은 1 m당 오차를 함께 적었습니다.</span></figcaption></figure>')
+    """단계별 복귀 오차 막대. 단계마다 달린 거리가 달라 함께 적는다."""
+    rows = [("처음 상태, 38 m 주행", 5.00),
+            ("바퀴 보정 적용, 51 m 주행", 1.20),
+            ("IMU 적용과 지도 정합 설정 조정, 49.5 m 주행", 0.18)]
+    top = max(v for _, v in rows)
+    bars = "".join(f'<li style="--pct:{v / top * 100:.2f}%"><span>{label}</span><b>{v:.2f} m</b></li>'
+                   for label, v in rows)
+    return ('<figure><ul class="errors">' + bars + '</ul><figcaption><span class="no">그림 {F}</span>'
+            '단계별 출발점 복귀 오차<span class="src">세 시험은 주행 거리가 서로 다릅니다.</span></figcaption></figure>')
 
 
 def lidar_chart() -> str:
