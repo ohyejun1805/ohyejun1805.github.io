@@ -549,23 +549,15 @@ def project_page(key: str, i: int, entries: list[dict] | None = None, base: str 
 
 # ── 에드워드코리아 제품Test 지원 사본 ─────────────────────────
 def edwards_steps(p: dict) -> str:
-    """문제 → 시험 조건 → 측정 방법 → 결과 → 원인 분석 → 한계와 다음에 할 일. 결과 자리에 그림과 수치를 둔다."""
+    """문단을 이어서 읽히게 놓는다. '결과' 단계에는 문단 뒤에 그래프와 표를 붙인다."""
     out = []
-    for n, (h, body) in enumerate(p["steps"]):
+    for n, (h, paras) in enumerate(p["steps"]):
         hid = f"st-{n}"
-        if body == "media":
+        inner = "".join(f'<p class="measure">{unit_nb(x)}</p>' for x in paras)
+        if h == "결과":
             media = "".join(m.replace("{LIDAR_CHART}", E.lidar_chart()) for m in p["media"])
-            out.append(f'<section class="sec sec-tight" aria-labelledby="{hid}"><h2 id="{hid}">{h}</h2>'
-                       f'<div class="media media-first">{media}</div></section>')
-            continue
-        paras = body if isinstance(body, list) else [body]
-        if len(paras) == 1:
-            inner = f'<p class="measure">{paras[0]}</p>'
-        else:
-            inner = '<ul class="keys measure">' + "".join(f"<li>{x}</li>" for x in paras) + "</ul>"
-        extra = p.get("extra_media", {}).get(h, "")
-        extra_html = f'<div class="media">{extra}</div>' if extra else ""
-        out.append(f'<section class="sec sec-tight" aria-labelledby="{hid}"><h2 id="{hid}">{h}</h2>{inner}{extra_html}</section>')
+            inner += f'<div class="media">{media}</div>'
+        out.append(f'<section class="sec sec-tight story" aria-labelledby="{hid}"><h2 id="{hid}">{h}</h2>{inner}</section>')
     return "\n".join(out)
 
 

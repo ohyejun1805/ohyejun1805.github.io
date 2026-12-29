@@ -379,6 +379,7 @@ th.n:last-child, td.n:last-child { padding-right: 0; }
 .results dd a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--line-2); }
 .results dd a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 .list-oth dd { color: var(--ink-2); }
+.story p.measure + p.measure { margin-top: .875rem; }
 .stories { border-top: 1px solid var(--ink); }
 .stories > li { padding: 1.75rem 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
 .stories h3 { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.015em; line-height: 1.45; margin-bottom: .875rem; }
