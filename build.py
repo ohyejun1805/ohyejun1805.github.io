@@ -596,6 +596,11 @@ def edwards_project(i: int) -> str:
                  trail=[(base, "제품 시험 포트폴리오", "vt-e-home")], closed=True, viewer=True, desc=plain(p["lead"]))
 
 
+def unit_nb(s: str) -> str:
+    """숫자와 단위가 줄 끝에서 갈라지지 않게 붙인다."""
+    return re.sub(r"(\d) (mm|cm|m|°C)", r"\1&nbsp;\2", s)
+
+
 def edwards_home() -> str:
     depth, root = 2, "../../"
     by_id = {p["id"]: p for p in E.PROJECTS}
@@ -605,8 +610,9 @@ def edwards_home() -> str:
         unit = f"<small>{u}</small>" if u else ""
         figs.append(f'<div><dt>{v}{unit}</dt><dd><a href="{pid}/">{a}</a><span>{b}</span></dd></div>')
     mapping = "".join(
-        f'<div><dt>{job}</dt><dd><p>{mine}</p><a class="more" href="{pid}/">{by_id[pid]["title"]}{go_icon()}</a></dd></div>'
-        for job, mine, pid in E.MAPPING)
+        f'<li><h3>{job}</h3><dl class="flow">{"".join(f"<div><dt>{k}</dt><dd>{unit_nb(v)}</dd></div>" for k, v in flow)}</dl>'
+        f'<a class="more" href="{pid}/">{by_id[pid]["title"]}{go_icon()}</a></li>'
+        for job, pid, flow in E.MAPPING)
     rows = []
     for p in E.PROJECTS:
         thumb, pos = p["thumb"] if p.get("thumb") else (None, "50% 50%")
@@ -628,13 +634,11 @@ def edwards_home() -> str:
   <dl class="results">{"".join(figs)}</dl>
 </section>
 <section class="sec" aria-labelledby="e-map">
-  <h2 id="e-map">직무와 경험</h2>
-  <p class="sec-note">제품Test 부문 업무 기준으로, 해 본 일과 근거 프로젝트를 짝지었습니다.</p>
-  <dl class="list list-int list-map">{mapping}</dl>
+  <h2 id="e-map">직무 관련 경험</h2>
+  <ul class="stories">{mapping}</ul>
 </section>
 <section class="sec" aria-labelledby="e-proj">
   <h2 id="e-proj">대표 프로젝트</h2>
-  <p class="sec-note">각 프로젝트는 문제, 시험 조건, 측정 방법, 결과, 원인 분석, 한계 순서로 정리했습니다.</p>
   <ol class="contents contents-img">{"".join(rows)}</ol>
 </section>
 <section class="sec" aria-labelledby="e-oth">
