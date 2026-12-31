@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>공정 자동화 포트폴리오 - 오예준</title>
-<meta name="description" content="접착제 도포 시뮬레이터에서 펌프 제어 방식 6종을 비교하고 카메라 측정 편향이 도포 품질에 미치는 영향을 분석했습니다.">
+<meta name="description" content="가상 접착제 도포 설비를 OPC UA로 Unity 3D 화면과 이상 감지 프로그램에 연결해, 제어기가 가린 노즐 막힘을 찾아냈습니다.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/process/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="공정 자동화 포트폴리오 - 오예준">
-<meta property="og:description" content="접착제 도포 시뮬레이터에서 펌프 제어 방식 6종을 비교하고 카메라 측정 편향이 도포 품질에 미치는 영향을 분석했습니다.">
+<meta property="og:description" content="가상 접착제 도포 설비를 OPC UA로 Unity 3D 화면과 이상 감지 프로그램에 연결해, 제어기가 가린 노즐 막힘을 찾아냈습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/process/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
@@ -37,15 +37,15 @@
 <div class="page doc">
 <header class="tb">
   <h1><span class="vt" style="view-transition-name: vt-sec-process">공정 자동화</span></h1>
-  <p class="abstract">컨베이어 속도를 입력으로 쓰는 피드포워드 제어와 카메라로 측정한 도포 폭을 이용하는 PI 피드백을 결합했습니다. 시뮬레이터에서 노즐과 카메라 사이의 이송 지연과 조명에 따른 측정 편향이 제어 성능에 미치는 영향을 각각 분석했습니다.</p>
-  <dl class="byline"><div><dt>프로젝트</dt><dd>1개</dd></div><div><dt>대표 결과</dt><dd>도포 폭 평균 오차, 고정 출력 대비 적응 제어 시뮬레이션, <b>2.02 → 0.17 mm</b></dd></div><div><dt>주요 기술</dt><dd>피드포워드, PI 제어, 지연 보상, 머신비전, 공정능력지수</dd></div></dl>
+  <p class="abstract">가상 도포 설비의 값을 산업용 통신 규격인 OPC UA로 내보내고, Unity 3D 화면에서 감시하고 조작하게 했습니다. 제어가 잘될수록 고장이 폭 뒤에 가려지는 문제를, 도포 폭과 유량 명령을 함께 감시해 풀었습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>1개</dd></div><div><dt>대표 결과</dt><dd>노즐 막힘 20회 시뮬레이션, 폭만 감시할 때와 유량 명령을 함께 볼 때의 감지, <b>1 → 20회</b></dd></div><div><dt>주요 기술</dt><dd>OPC UA, Unity, 피드포워드와 PI 제어, 관리도, U-Net</dd></div></dl>
 </header>
 <ol class="contents contents-img">
-  <li><a class="row has-img" href="dispensing/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-process-dispensing">이송 지연 보상과 적응형 펌프 제어</span></span><span class="row-m">접착제 도포 시뮬레이터, 가상 설비, 합성 영상 기반 검증</span><span class="row-d">벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.</span></span><span class="row-img"><img src="../../photos/disp0.webp" alt="" style="object-position: 50% 50%" width="1600" height="1250" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+  <li><a class="row has-img" href="dispensing/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-process-dispensing">제어기가 가린 노즐 막힘 찾기</span></span><span class="row-m">접착제 도포 공정 디지털 트윈, 가상 설비, OPC UA와 Unity, 2026.11–12</span><span class="row-d">노즐이 막혀도 제어기가 펌프를 더 세게 돌려 도포 폭은 정상으로 보입니다. 폭과 유량 명령을 함께 감시하자, 폭만 볼 때 20회 중 1회였던 막힘 감지가 20회 모두로 늘었습니다.</span></span><span class="row-img"><img src="../../photos/dt-unity-alarm.webp" alt="" style="object-position: 50% 50%" width="1600" height="900" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
 </ol>
 <section class="sec sec-tight" aria-labelledby="st-t">
   <h2 id="st-t">이 분야에서 쓴 기술</h2>
-  <dl class="list list-tools"><div><dt>제어</dt><dd>피드포워드, PI, 적응 제어</dd></div><div><dt>측정</dt><dd>OpenCV HSV, U-Net, ONNX</dd></div><div><dt>품질</dt><dd>폭 오차, 측정 편향, Cpk</dd></div><div><dt>진단</dt><dd>규칙 기반 진단, 랜덤 포레스트</dd></div></dl>
+  <dl class="list list-tools"><div><dt>연결</dt><dd>OPC UA(asyncua), SQLite</dd></div><div><dt>화면</dt><dd>Unity, C#</dd></div><div><dt>제어</dt><dd>피드포워드, PI, 지연 예측</dd></div><div><dt>이상 감지</dt><dd>SPC 관리도</dd></div><div><dt>측정</dt><dd>U-Net, PyTorch, ONNX, OpenCV</dd></div></dl>
 </section>
 <nav class="also" aria-label="다른 분야"><span>다른 분야</span><a href="../../projects/vision/">Vision</a><a href="../../projects/robotics/">로보틱스/자율주행</a><a href="../../projects/ai/">ML/AI</a></nav>
 </div>

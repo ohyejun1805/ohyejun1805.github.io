@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>이송 지연 보상과 적응형 펌프 제어 - 오예준</title>
-<meta name="description" content="벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.">
+<title>제어기가 가린 노즐 막힘 찾기 - 오예준</title>
+<meta name="description" content="노즐이 막혀도 제어기가 펌프를 더 세게 돌려 도포 폭은 정상으로 보입니다. 폭과 유량 명령을 함께 감시하자, 폭만 볼 때 20회 중 1회였던 막힘 감지가 20회 모두로 늘었습니다.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/process/dispensing/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="이송 지연 보상과 적응형 펌프 제어 - 오예준">
-<meta property="og:description" content="벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.">
+<meta property="og:title" content="제어기가 가린 노즐 막힘 찾기 - 오예준">
+<meta property="og:description" content="노즐이 막혀도 제어기가 펌프를 더 세게 돌려 도포 폭은 정상으로 보입니다. 폭과 유량 명령을 함께 감시하자, 폭만 볼 때 20회 중 1회였던 막힘 감지가 20회 모두로 늘었습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/process/dispensing/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -36,50 +36,20 @@
 <main id="main">
 <article class="page doc project">
 <header class="tb">
-  <h1><span class="vt" style="view-transition-name: vt-p-process-dispensing">이송 지연 보상과 적응형 펌프 제어</span></h1>
-  <p class="abstract">벨트 속도와 재료 점도가 변하고 노즐이 막히는 조건에서 평균 도포 폭 오차는 고정 출력일 때 2.02 mm, 적응 제어를 적용했을 때 0.17 mm였습니다.</p>
-  <dl class="byline"><div><dt>프로젝트</dt><dd>접착제 도포 시뮬레이터</dd></div><div><dt>활동</dt><dd>가상 설비, 합성 영상 기반 검증</dd></div><div><dt>분야</dt><dd>공정 자동화</dd></div></dl>
+  <h1><span class="vt" style="view-transition-name: vt-p-process-dispensing">제어기가 가린 노즐 막힘 찾기</span></h1>
+  <p class="abstract">노즐이 막혀도 제어기가 펌프를 더 세게 돌려 도포 폭은 정상으로 보입니다. 폭과 유량 명령을 함께 감시하자, 폭만 볼 때 20회 중 1회였던 막힘 감지가 20회 모두로 늘었습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>접착제 도포 공정 디지털 트윈</dd></div><div><dt>활동</dt><dd>가상 설비, OPC UA와 Unity, 2026.11–12</dd></div><div><dt>분야</dt><dd>공정 자동화</dd></div></dl>
 </header>
-<div class="media"><figure><ul class="errors"><li style="--pct:100.00%"><span>고정 출력</span><b>2.02 mm</b></li><li style="--pct:43.56%"><span>피드포워드</span><b>0.88 mm</b></li><li style="--pct:17.33%"><span>PI 피드백</span><b>0.35 mm</b></li><li style="--pct:11.39%"><span>피드포워드 + PI</span><b>0.23 mm</b></li><li style="--pct:8.91%"><span>피드포워드 + PI + 지연 보상</span><b>0.18 mm</b></li><li style="--pct:8.42%"><span>적응 제어</span><b>0.17 mm</b></li></ul><figcaption><span class="no">그림 1</span>제어 방식별 평균 도포 폭 오차<span class="src">복합 외란 시뮬레이션, 막대가 짧을수록 목표 폭에 가깝습니다.</span></figcaption></figure></div>
+<div class="media"><figure><div class="ph" style="--ar: 16 / 9; --pos: 50% 50%;"><img src="../../../photos/dt-unity-alarm.webp" alt="Unity로 만든 접착제 도포 설비 3D 화면. 도포 폭은 4.95 mm로 규격 안이지만 오른쪽에 붉은 이상 감지 알람이 떠 있다." width="1600" height="900" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>폭은 정상, 유량은 이상<span class="src">노즐 막힘 50%를 넣은 시뮬레이션. 폭 4.95 mm에서 알람 발생</span></figcaption></figure><figure><ul class="errors"><li style="--pct:100.00%"><span>고정 유량</span><b>0.86 mm</b></li><li style="--pct:55.81%"><span>속도 비례</span><b>0.48 mm</b></li><li style="--pct:39.53%"><span>카메라 보정</span><b>0.34 mm</b></li><li style="--pct:25.58%"><span>속도 비례 + 카메라 보정</span><b>0.22 mm</b></li><li style="--pct:23.26%"><span>위 방법 + 지연 예측</span><b>0.20 mm</b></li></ul><figcaption><span class="no">그림 2</span>제어 방법별 평균 도포 폭 오차<span class="src">8가지 상황을 10번씩, 총 400번 시뮬레이션. 막대가 짧을수록 목표 폭에 가깝습니다.</span></figcaption></figure></div>
 <section class="sec sec-tight" aria-labelledby="rl-role">
   <h2 id="rl-role">맡은 일</h2>
-  <p class="measure">목표 폭을 5 mm, 허용 범위를 4.5–5.5 mm로 정하고 펌프 맥동과 카메라 지연까지 동시에 적용해 제어 방식 6종을 비교했습니다.</p>
-  <ul class="keys measure"><li>벨트 속도로 필요한 펌프 출력을 미리 계산하고, 카메라가 측정한 폭과 목표 폭의 차이를 PI 제어로 보정</li><li>측정 위치에 도달한 접착제를 바를 당시의 펌프 명령을 반영해 평균 오차를 0.23 mm에서 0.18 mm로 축소</li><li>펌프 성능 변화에 맞춰 출력 계산식을 조정하면 오차는 0.17 mm까지 감소. 기포로 인한 순간적인 도포 끊김은 제어만으로 해결하기 어려웠음</li></ul>
+  <p class="measure">접착제를 5 mm 폭으로 바르는 설비를 시뮬레이션으로 만들고, 제어, OPC UA 통신, 이상 감지, Unity 3D 화면을 연결했습니다.</p>
+  <ul class="keys measure"><li>벨트 속도에 맞춰 유량을 미리 바꾸고 남은 오차를 카메라로 보정해, 평균 폭 오차를 0.86 mm에서 0.22 mm로 축소</li><li>유량 명령을 벨트 속도로 나눈 값을 관리도로 감시. 속도가 바뀌어도 정상이면 값이 같아 막힘만 드러남</li><li>막힘이 시작되고 알람까지 걸린 시간은 중앙값 13.3초. 원인은 단정하지 않고 점검 후보를 모두 표시</li><li>설비 값은 OPC UA로 1초에 10번 갱신. 10분 연속 시험에서 6,000번 갱신하는 동안 누락 0번</li></ul>
 </section>
-<div class="media"><figure><div class="scroll" tabindex="0" role="region" aria-label="도포 폭 제어 루프 도식" style="--dg-min: 45rem;"><svg class="dg" viewBox="0 0 900 232" role="img" aria-labelledby="dispensing-dispensing" text-anchor="middle" font-size="16">
-  <title id="dispensing-dispensing">목표 폭과 측정 폭의 차이에 따라 PI 제어가 피드포워드 출력을 보정한다. 카메라는 노즐에서 제품이 이송된 뒤 도포 폭을 측정한다.</title>
-  <defs>
-    <marker id="dispensing-dispensing-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path fill="#1b2f55" d="M0 0L7 3.5L0 7Z"/></marker>
-  </defs>
-  <g fill="#e4e9f2" stroke="#1b2f55" stroke-width="1.5">
-    <rect x="190" y="8" width="170" height="48"/>
-    <rect x="190" y="90" width="170" height="48"/>
-    <rect x="500" y="90" width="140" height="48"/>
-    <rect x="710" y="90" width="166" height="48"/>
-    <rect x="490" y="177" width="160" height="48"/>
-    <rect x="190" y="177" width="170" height="48"/>
-    <circle cx="130" cy="114" r="15" fill="white"/>
-    <circle cx="426" cy="114" r="15" fill="white"/>
-  </g>
-  <g font-weight="700">
-    <text x="275" y="38">피드포워드</text><text x="275" y="120">PI 제어</text>
-    <text x="570" y="120">펌프, 노즐</text><text x="793" y="120">접착제 도포</text>
-    <text x="570" y="207">이송 지연</text><text x="275" y="207">카메라 폭 측정</text>
-    <text x="130" y="120">Σ</text><text x="426" y="120">+</text>
-  </g>
-  <g fill="none" stroke="#1b2f55" stroke-width="2" marker-end="url(#dispensing-dispensing-arrow)">
-    <path d="M112 32H188"/><path d="M360 32H426V97"/><path d="M90 114H113"/>
-    <path d="M145 114H188"/><path d="M360 114H409"/><path d="M441 114H498"/>
-    <path d="M640 114H708"/><path d="M793 138V201H652"/><path d="M490 201H362"/><path d="M190 201H130V131"/>
-  </g>
-  <text x="58" y="38">벨트 속도</text><text x="45" y="120">목표 폭</text>
-  <text x="106" y="102">+</text><text x="114" y="151">−</text>
-  <text x="470" y="103">출력</text><text x="675" y="103">유량</text>
-  <text x="723" y="188">도포 폭</text><text x="63" y="207">측정값</text>
-</svg></div><p class="swipe">옆으로 밀어 전체 보기</p><figcaption><span class="no">그림 2</span>도포 폭 제어 루프<span class="src">목표 폭 5 mm, 카메라 위치까지의 이송 지연을 고려한 피드백</span></figcaption></figure><section><p class="cap"><span class="no">표 1</span>조명과 측정 방식이 도포 품질에 미치는 영향</p><div class="scroll" tabindex="0" role="region" aria-label="조명과 측정 방식이 도포 품질에 미치는 영향"><table class="t-res"><thead><tr><th>실험 조건</th><th class="n">측정 편향</th><th class="n">도포 폭 오차</th></tr></thead><tbody><tr><td class="k">기준 조명, HSV</td><td class="n">−0.001 mm</td><td class="n after">0.135 mm</td></tr><tr><td class="k">어두운 조명, HSV</td><td class="n">−0.336 mm</td><td class="n after">0.336 mm</td></tr><tr><td class="k">어두운 조명, U-Net</td><td class="n">−0.059 mm</td><td class="n after">0.140 mm</td></tr></tbody></table></div><p class="note-s">별도 조명 실험에서 HSV가 폭을 좁게 측정하자 제어기가 펌프 출력을 높였습니다. 이때 카메라 측정값으로 계산한 공정능력지수(Cpk)는 2.25였지만 시뮬레이터 기준값으로는 1.38이었습니다. 측정 신뢰성을 확인할 때까지 품질 판정을 보류하도록 했습니다.</p></section></div>
-<p class="cond"><b>조건</b>펌프와 재료 특성은 가정값이며 실물 설비에서는 검증하지 않았습니다.</p>
-<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/disp0.webp"><img src="../../../photos/disp0.webp" alt="컨베이어와 펌프, 비전 검사 영상, 실시간 도포 폭을 표시한 시뮬레이터" width="1600" height="1250" loading="lazy" decoding="async"></a><figcaption><b>가상 도포 설비</b>컨베이어와 펌프, 비전 검사 영상, 실시간 도포 폭을 표시한 시뮬레이터</figcaption></figure><figure><a class="zoom" href="../../../photos/disp1.webp"><img src="../../../photos/disp1.webp" alt="속도, 점도, 노즐 막힘 등 조건 변화에 따른 도포 폭과 유량 비교" width="1210" height="935" loading="lazy" decoding="async"></a><figcaption><b>복합 외란에 대한 과도 응답</b>속도, 점도, 노즐 막힘 등 조건 변화에 따른 도포 폭과 유량 비교</figcaption></figure><figure><a class="zoom" href="../../../photos/disp7.webp"><img src="../../../photos/disp7.webp" alt="도포 폭 추세, 품질 지표, 이상 진단 이벤트를 표시한 관제 화면" width="1600" height="1900" loading="lazy" decoding="async"></a><figcaption><b>이상 감지와 품질 모니터링</b>도포 폭 추세, 품질 지표, 이상 진단 이벤트를 표시한 관제 화면</figcaption></figure><figure><a class="zoom" href="../../../photos/disp8.webp"><img src="../../../photos/disp8.webp" alt="펌프 출력과 유량의 관계 및 교정 전후의 오차 비교" width="1430" height="495" loading="lazy" decoding="async"></a><figcaption><b>펌프 특성 교정</b>펌프 출력과 유량의 관계 및 교정 전후의 오차 비교</figcaption></figure></div></section>
-<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/ai/dispensing/"><span>ML/AI</span><b>접착제 도포 폭 측정 모델 비교</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<div class="media"><figure><div class="ph" style="--ar: 2142 / 1116; --pos: 50% 50%;"><img src="../../../photos/dt-blockage.webp" alt="관리도 두 개. 위쪽 도포 폭은 막힌 뒤에도 거의 관리한계 안에 있고, 아래쪽 유량 명령은 관리 상한을 넘어 계속 올라간다." width="2142" height="1116" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 3</span>노즐이 막힐 때의 두 관리도<span class="src">위는 카메라가 잰 폭, 아래는 유량 명령을 벨트 속도로 나눈 값. 시험 1회의 예</span></figcaption></figure><section><p class="cap"><span class="no">표 1</span>이상 감지 최종 시험</p><div class="scroll" tabindex="0" role="region" aria-label="이상 감지 최종 시험"><table class="t-res"><thead><tr><th>시험 조건</th><th class="n">결과</th></tr></thead><tbody><tr><td class="k">노즐 막힘 20회, 폭만 감시</td><td class="n after">1회 감지</td></tr><tr><td class="k">노즐 막힘 20회, 폭과 유량 명령 감시</td><td class="n after">20회 감지</td></tr><tr><td class="k">정상 운전 20회, 일정한 속도</td><td class="n after">오경보 1회</td></tr><tr><td class="k">정상 운전 20회, 매분 속도 변경</td><td class="n after">오경보 6회</td></tr></tbody></table></div><p class="note-s">기준을 만든 데이터와 채점용 데이터를 나눴고, 최종 시험은 한 번만 했습니다. 속도를 자주 바꿀 때의 오경보는 남은 과제입니다.</p></section></div>
+<p class="cond"><b>조건</b>모든 결과는 시뮬레이션이며 펌프와 재료 특성은 가정값입니다. 통신은 한 컴퓨터 안에서 시험했습니다.</p>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/dt-unity-run.webp"><img src="../../../photos/dt-unity-run.webp" alt="OPC UA로 받은 값으로 벨트, 펌프, 도포 폭이 움직이는 Unity 화면" width="1600" height="900" loading="lazy" decoding="async"></a><figcaption><b>정상 운전 화면</b>OPC UA로 받은 값으로 벨트, 펌프, 도포 폭이 움직이는 Unity 화면</figcaption></figure><figure><a class="zoom" href="../../../photos/dt-unity-lost.webp"><img src="../../../photos/dt-unity-lost.webp" alt="옛 값을 현재 값으로 착각하지 않도록 숫자를 비우고 마지막 수신 시각을 표시" width="1600" height="900" loading="lazy" decoding="async"></a><figcaption><b>통신이 끊긴 화면</b>옛 값을 현재 값으로 착각하지 않도록 숫자를 비우고 마지막 수신 시각을 표시</figcaption></figure><figure><a class="zoom" href="../../../photos/dt-system.webp"><img src="../../../photos/dt-system.webp" alt="OPC UA 서버를 중심으로 가상 설비, Unity 화면, 이상 감지를 연결" width="2100" height="900" loading="lazy" decoding="async"></a><figcaption><b>전체 구조</b>OPC UA 서버를 중심으로 가상 설비, Unity 화면, 이상 감지를 연결</figcaption></figure><figure><a class="zoom" href="../../../photos/dt-response.webp"><img src="../../../photos/dt-response.webp" alt="속도 변경과 노즐 막힘에서 제어 방법별 도포 폭 변화" width="2142" height="1420" loading="lazy" decoding="async"></a><figcaption><b>조건 변화에 대한 응답</b>속도 변경과 노즐 막힘에서 제어 방법별 도포 폭 변화</figcaption></figure><figure><a class="zoom" href="../../../photos/dt-heatmap.webp"><img src="../../../photos/dt-heatmap.webp" alt="제어 방법 5종을 8가지 상황에서 비교한 결과" width="2142" height="755" loading="lazy" decoding="async"></a><figcaption><b>상황별 평균 폭 오차</b>제어 방법 5종을 8가지 상황에서 비교한 결과</figcaption></figure></div></section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/ai/dispensing/"><span>ML/AI</span><b>처음 보는 바탕에서도 도포 폭 재기</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
 </article>
 </main>
 <footer class="foot">

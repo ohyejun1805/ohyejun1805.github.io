@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>접착제 도포 폭 측정 모델 비교 - 오예준</title>
-<meta name="description" content="도포 폭의 평균 절대 오차(MAE)는 HSV가 0.083 mm로 U-Net보다 0.006 mm 작았습니다. 반면 최대 오차는 HSV가 2.56 mm, U-Net이 0.22 mm였습니다.">
+<title>처음 보는 바탕에서도 도포 폭 재기 - 오예준</title>
+<meta name="description" content="첫 모델은 배운 조건에서는 정확했지만 처음 보는 바탕을 접착제로 봤습니다. 학습 사진과 모델의 시야를 함께 넓혀, 새로 만든 시험 사진 150장에서 폭 오차를 2.97 mm에서 0.20 mm로 줄였습니다.">
 <meta name="author" content="오예준">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="canonical" href="https://ohyejun1805.github.io/projects/ai/dispensing/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="접착제 도포 폭 측정 모델 비교 - 오예준">
-<meta property="og:description" content="도포 폭의 평균 절대 오차(MAE)는 HSV가 0.083 mm로 U-Net보다 0.006 mm 작았습니다. 반면 최대 오차는 HSV가 2.56 mm, U-Net이 0.22 mm였습니다.">
+<meta property="og:title" content="처음 보는 바탕에서도 도포 폭 재기 - 오예준">
+<meta property="og:description" content="첫 모델은 배운 조건에서는 정확했지만 처음 보는 바탕을 접착제로 봤습니다. 학습 사진과 모델의 시야를 함께 넓혀, 새로 만든 시험 사진 150장에서 폭 오차를 2.97 mm에서 0.20 mm로 줄였습니다.">
 <meta property="og:url" content="https://ohyejun1805.github.io/projects/ai/dispensing/">
 <meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
 <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
@@ -36,19 +36,19 @@
 <main id="main">
 <article class="page doc project">
 <header class="tb">
-  <h1><span class="vt" style="view-transition-name: vt-p-ai-dispensing">접착제 도포 폭 측정 모델 비교</span></h1>
-  <p class="abstract">도포 폭의 평균 절대 오차(MAE)는 HSV가 0.083 mm로 U-Net보다 0.006 mm 작았습니다. 반면 최대 오차는 HSV가 2.56 mm, U-Net이 0.22 mm였습니다.</p>
-  <dl class="byline"><div><dt>프로젝트</dt><dd>접착제 도포 시뮬레이터</dd></div><div><dt>활동</dt><dd>가상 설비, 합성 영상 기반 검증</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
+  <h1><span class="vt" style="view-transition-name: vt-p-ai-dispensing">처음 보는 바탕에서도 도포 폭 재기</span></h1>
+  <p class="abstract">첫 모델은 배운 조건에서는 정확했지만 처음 보는 바탕을 접착제로 봤습니다. 학습 사진과 모델의 시야를 함께 넓혀, 새로 만든 시험 사진 150장에서 폭 오차를 2.97 mm에서 0.20 mm로 줄였습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>접착제 도포 공정 디지털 트윈</dd></div><div><dt>활동</dt><dd>가상 설비, OPC UA와 Unity, 2026.11–12</dd></div><div><dt>분야</dt><dd>ML/AI</dd></div></dl>
 </header>
-<div class="media"><section><p class="cap"><span class="no">표 1</span>합성 영상 평가, 폭 보정 전</p><div class="scroll" tabindex="0" role="region" aria-label="합성 영상 평가, 폭 보정 전"><table class="t-res"><thead><tr><th>지표</th><th class="n">HSV</th><th class="n">U-Net</th></tr></thead><tbody><tr><td class="k">mIoU</td><td class="n">0.837</td><td class="n after">0.978</td></tr><tr><td class="k">폭 MAE (mm)</td><td class="n">0.083</td><td class="n after">0.089</td></tr><tr><td class="k">폭 RMSE (mm)</td><td class="n">0.390</td><td class="n after">0.107</td></tr><tr><td class="k">최대 오차 (mm)</td><td class="n">2.56</td><td class="n after">0.22</td></tr></tbody></table></div></section></div>
+<div class="media"><figure><div class="ph" style="--ar: 2142 / 1716; --pos: 50% 50%;"><img src="../../../photos/dt-unet.webp" alt="초록과 하늘색 바탕의 합성 사진 네 장. 1차 모델은 바탕까지 접착제로 칠했고 2차 모델은 접착제만 칠했다." width="2142" height="1716" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>1차와 2차 모델의 차이<span class="src">위부터 사진, 1차 모델, 2차 모델. 노란 영역이 접착제로 본 부분</span></figcaption></figure><section><p class="cap"><span class="no">표 1</span>시험 사진의 폭 오차(RMSE, mm)</p><div class="scroll" tabindex="0" role="region" aria-label="시험 사진의 폭 오차(RMSE, mm)"><table class="t-res"><thead><tr><th>조건</th><th class="n">색상 방식</th><th class="n">1차 U-Net</th><th class="n">2차 U-Net</th></tr></thead><tbody><tr><td class="k">기본 조건, 100장</td><td class="n">0.153</td><td class="n">0.021</td><td class="n after">0.012</td></tr><tr><td class="k">학습에 없는 무늬와 조명, 150장</td><td class="n">2.48</td><td class="n">2.97</td><td class="n after">0.20</td></tr></tbody></table></div></section></div>
 <section class="sec sec-tight" aria-labelledby="rl-role">
   <h2 id="rl-role">맡은 일</h2>
-  <p class="measure">가상 카메라로 영상과 정답 마스크를 함께 생성하고, 경량 U-Net과 OpenCV 채도 임계값 방식을 동일한 합성 시험 영상 70장으로 평가했습니다.</p>
-  <ul class="keys measure"><li>벨트와 제품, 접착제를 픽셀 단위로 구분해 도포 폭과 끊김 길이를 계산</li><li>그림자 때문에 접착제 경계를 놓치는 경우를 확인하고 큰 오차에 민감한 RMSE를 함께 비교</li><li>U-Net을 ONNX로 변환한 뒤 변환 전후 픽셀 판정이 일치하는지 확인</li></ul>
+  <p class="measure">사진에서 접착제 영역을 찾아 폭을 재는 U-Net을 학습하고, 색상 방식과 같은 시험 사진으로 비교했습니다.</p>
+  <ul class="keys measure"><li>1차 모델이 틀린 사진을 보고, 학습 사진의 바탕에 선명한 색이 없어 색만 보고 배운 것으로 판단</li><li>바탕색, 무늬, 조명을 무작위로 바꾼 1,500장을 추가하고, 간격을 벌린 합성곱으로 모델이 보는 범위를 확대</li><li>효과를 나눠 확인. 검증 오차는 사진만 넓혔을 때 0.914 mm, 시야도 넓혔을 때 0.135 mm</li><li>1차 모델을 제어기에 연결하면 폭을 잘못 읽어 접착제가 끊겼고, 2차 모델은 합격 범위를 유지</li></ul>
 </section>
-<p class="cond"><b>조건</b>실제 설비 영상은 학습과 평가에 사용하지 않았습니다.</p>
-<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/disp2.webp"><img src="../../../photos/disp2.webp" alt="제품 색상과 조명, 접착제 형상 및 끊김 조건을 달리한 가상 영상" width="1920" height="810" loading="lazy" decoding="async"></a><figcaption><b>합성 학습 데이터</b>제품 색상과 조명, 접착제 형상 및 끊김 조건을 달리한 가상 영상</figcaption></figure><figure><a class="zoom" href="../../../photos/disp3.webp"><img src="../../../photos/disp3.webp" alt="에포크별 학습 및 검증 손실과 검증 IoU의 변화" width="1210" height="440" loading="lazy" decoding="async"></a><figcaption><b>U-Net 학습 곡선</b>에포크별 학습 및 검증 손실과 검증 IoU의 변화</figcaption></figure><figure><a class="zoom" href="../../../photos/disp4.webp"><img src="../../../photos/disp4.webp" alt="왼쪽부터 원본, 정답, HSV, 적응형 기법, U-Net의 분할 결과" width="1920" height="864" loading="lazy" decoding="async"></a><figcaption><b>분할 알고리즘 비교</b>왼쪽부터 원본, 정답, HSV, 적응형 기법, U-Net의 분할 결과</figcaption></figure><figure><a class="zoom" href="../../../photos/disp5.webp"><img src="../../../photos/disp5.webp" alt="어두운 배경에서의 오검출과 반사광에 의한 접착제 영역 누락" width="1920" height="540" loading="lazy" decoding="async"></a><figcaption><b>HSV 임계값 방식의 오류</b>어두운 배경에서의 오검출과 반사광에 의한 접착제 영역 누락</figcaption></figure><figure><a class="zoom" href="../../../photos/disp6.webp"><img src="../../../photos/disp6.webp" alt="저조도 도포 영상과 정답, HSV, U-Net의 경계 추정 결과" width="1200" height="400" loading="lazy" decoding="async"></a><figcaption><b>그림자 구간의 경계 검출</b>저조도 도포 영상과 정답, HSV, U-Net의 경계 추정 결과</figcaption></figure></div></section>
-<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/process/dispensing/"><span>공정 자동화</span><b>이송 지연 보상과 적응형 펌프 제어</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<p class="cond"><b>조건</b>사진은 모두 합성 이미지이고 실제 카메라로는 시험하지 않았습니다. 150장 중 2장은 0.5 mm 넘게 틀렸습니다.</p>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/dt-train.webp"><img src="../../../photos/dt-train.webp" alt="위는 1차에 쓴 바탕 4종, 아래는 2차에 추가한 무작위 바탕과 조명" width="2332" height="899" loading="lazy" decoding="async"></a><figcaption><b>학습 사진</b>위는 1차에 쓴 바탕 4종, 아래는 2차에 추가한 무작위 바탕과 조명</figcaption></figure><figure><a class="zoom" href="../../../photos/dt-vision.webp"><img src="../../../photos/dt-vision.webp" alt="색상 방식, 1차 U-Net, 2차 U-Net의 폭 오차. 왼쪽일수록 정확" width="1952" height="736" loading="lazy" decoding="async"></a><figcaption><b>세 방법의 시험 결과</b>색상 방식, 1차 U-Net, 2차 U-Net의 폭 오차. 왼쪽일수록 정확</figcaption></figure><figure><a class="zoom" href="../../../photos/dt-loop.webp"><img src="../../../photos/dt-loop.webp" alt="학습에 없던 초록 타일 바탕에서 1차와 2차 모델로 제어한 도포 폭" width="2142" height="793" loading="lazy" decoding="async"></a><figcaption><b>제어기에 연결한 결과</b>학습에 없던 초록 타일 바탕에서 1차와 2차 모델로 제어한 도포 폭</figcaption></figure><figure><a class="zoom" href="../../../photos/dt-fail.webp"><img src="../../../photos/dt-fail.webp" alt="어두운 그림자 속 끊긴 줄과 접착제와 비슷한 파란 나뭇결" width="2332" height="660" loading="lazy" decoding="async"></a><figcaption><b>아직 틀리는 사진</b>어두운 그림자 속 끊긴 줄과 접착제와 비슷한 파란 나뭇결</figcaption></figure></div></section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/process/dispensing/"><span>공정 자동화</span><b>제어기가 가린 노즐 막힘 찾기</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
 <nav class="pn" aria-label="ML/AI의 다른 프로젝트"><a class="pn-prev" href="../../../projects/ai/lab/"><small>이전</small><span>지형 분할 학습과 라벨 정의 수정</span></a><a class="pn-next" href="../../../projects/ai/vla/"><small>다음</small><span>VLA 로봇 연구동향 분석</span></a></nav>
 </article>
 </main>

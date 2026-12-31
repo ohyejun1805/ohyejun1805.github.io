@@ -45,7 +45,7 @@ UPDATED = "2026년 12월"
 SECTOR_ORDER = ["vision", "robotics", "ai", "process"]
 PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "dispensing", "uavugv", "gigacha", "lab", "bdd", "vla"]
 SECTOR_THUMB = {"vision": "p5-morai-detection.jpg", "robotics": "p2-alm-robot.jpg",
-                "ai": "r1-fire-real.jpg", "process": "disp0.webp"}
+                "ai": "r1-fire-real.jpg", "process": "dt-unity-run.webp"}
 SECTOR_THUMB_POS = {"robotics": "50% 30%"}
 
 SECTIONS = [("about", "자기소개"), ("projects", "프로젝트"), ("study", "기술 공부"), ("papers", "논문 분석")]
@@ -73,7 +73,7 @@ INTERESTS = [
     ("로봇 인지", "카메라 영상으로 주행 가능 영역과 장애물을 찾고, RGB와 열화상처럼 서로 다른 센서를 한 좌표에 맞춥니다.", "projects/vision", "Vision 프로젝트"),
     ("SLAM과 위치 추정", "LiDAR 지도와 VIO, 오차 상태 칼만 필터로 로봇이 지금 어디에 있는지 추정합니다.", "study/slam", "SLAM 공부 노트"),
     ("자율주행 시스템 통합", "ROS 2와 Nav2로 경로를 만들고, 하위 제어기와 통신해 실제 차량을 움직입니다.", "projects/robotics", "로보틱스/자율주행 프로젝트"),
-    ("공정 자동화와 품질", "접착제 도포 시뮬레이터에서 카메라로 잰 도포 폭을 펌프 제어에 쓰고, 측정 편향이 공정능력지수(Cpk) 판정을 어떻게 바꾸는지 확인했습니다. 생산기술, 공정기술, 품질관리로 이어 가고 싶습니다.", "projects/process", "공정 자동화 프로젝트"),
+    ("공정 자동화와 품질", "가상 도포 설비를 OPC UA로 Unity 화면에 연결하고, 도포 폭과 유량 명령을 함께 감시해 가려진 노즐 막힘을 찾았습니다. 생산기술, 공정기술, 품질관리로 이어 가고 싶습니다.", "projects/process", "공정 자동화 프로젝트"),
     ("엣지 AI 배포", "학습한 모델을 ONNX와 TensorRT로 바꿔 Jetson에서 지연 시간과 출력 오차를 확인합니다.", "projects/ai", "ML/AI 프로젝트"),
 ]
 
