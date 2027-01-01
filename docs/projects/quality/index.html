@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>품질과 시험 포트폴리오 - 오예준</title>
+<meta name="description" content="판정 기준을 먼저 정하고, 반복해 재고, 고친 뒤 다시 시험한 기록. 관리도, 센서 보정, 오차 원인 분석, 장시간 시험.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/quality/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="품질과 시험 포트폴리오 - 오예준">
+<meta property="og:description" content="판정 기준을 먼저 정하고, 반복해 재고, 고친 뒤 다시 시험한 기록. 관리도, 센서 보정, 오차 원인 분석, 장시간 시험.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/quality/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script src="../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../projects/" style="view-transition-name: vt-projects">프로젝트</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../about/">자기소개</a><a href="../../projects/" aria-current="true">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<div class="page doc">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-sec-quality">품질과 시험</span></h1>
+  <p class="abstract">만든 것이 맞게 작동하는지 확인한 일을 모았습니다. 판정 기준을 먼저 정하고, 시험 조건과 측정값을 함께 남기고, 고친 뒤에는 다시 시험했습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>5개</dd></div><div><dt>대표 결과</dt><dd>거리 센서 평균 오차, 보정에 쓰지 않은 거리에서 검증, <b>0.96 → 0.37%</b></dd></div><div><dt>주요 기술</dt><dd>SPC 관리도, 반복 측정, 센서 보정, 원인 분석, 재시험</dd></div></dl>
+</header>
+<ol class="contents contents-img">
+  <li><a class="row has-img" href="dispensing/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-quality-dispensing">폭은 합격인데 설비는 이상할 때</span></span><span class="row-m">접착제 도포 공정 디지털 트윈, 가상 설비, OPC UA와 Unity, 2026.11–12</span><span class="row-d">제품만 검사하면 놓치는 설비 이상을 찾은 시험입니다. 도포 폭은 규격 안이었지만, 유량 명령을 관리도로 함께 감시해 노즐 막힘 20회를 모두 감지했습니다.</span></span><span class="row-img"><img src="../../photos/dt-blockage.webp" alt="" style="object-position: 50% 50%" width="2142" height="1116" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row has-img" href="meas/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-quality-meas">거리 센서의 오차를 나눠서 줄이기</span></span><span class="row-m">거리 센서 측정과 보정, 전기전자계측 수업, 2026년 2학기</span><span class="row-d">센서가 내보내는 거리를 얼마나 믿을 수 있는지 확인했습니다. 보정표에 쓰지 않은 5개 거리에서 평균 오차가 0.96%에서 0.37%로 줄었습니다.</span></span><span class="row-img"><img src="../../photos/meas-tof-lut.webp" alt="" style="object-position: 50% 50%" width="812" height="427" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="scout/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-quality-scout">로봇 위치 오차의 원인 찾기</span></span><span class="row-m">이동로봇 위치추정, 알파프로젝트, WeGo Scout Mini, 2026.09–12</span><span class="row-d">실내를 돌고 온 로봇이 자기 위치를 5 m 틀리게 계산했습니다. 센서를 하나씩 기준과 비교해 원인을 찾고, 고친 뒤 다시 시험해 0.18 m까지 줄였습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row" href="alm/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-quality-alm">LiDAR 장시간 발열 시험</span></span><span class="row-m">ALM 4륜 독립조향, 자율주행 팀장, 2026.03–09</span><span class="row-d">센서의 열이 3D 프린팅 부품을 변형시킬 수 있다는 지적을 받고, 오래 켜 두어도 온도가 계속 오르지 않는지 84분 동안 확인했습니다.</span></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a class="row has-img" href="couv/"><span class="row-main"><span class="row-t"><span class="vt" style="view-transition-name: vt-p-quality-couv">화재 감지 로봇의 정지 시험</span></span><span class="row-m">Co-UV 화재 순찰 로봇, 인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</span><span class="row-d">언제 멈춰야 하는지 기준을 먼저 정하고, 헷갈리기 쉬운 장면과 실제 불꽃으로 시험했습니다. 순찰 중 정지 시험 4회에서 모두 멈췄습니다.</span><span class="row-a">수상: Advantech AIoT 대상</span></span><span class="row-img"><img src="../../photos/r1-fire-real.jpg" alt="" style="object-position: 50% 50%" width="640" height="382" loading="lazy" decoding="async"></span><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li>
+</ol>
+<section class="sec sec-tight" aria-labelledby="st-t">
+  <h2 id="st-t">이 분야에서 쓴 기술</h2>
+  <dl class="list list-tools"><div><dt>품질</dt><dd>SPC 관리도, 관리한계, 오경보 시험</dd></div><div><dt>측정</dt><dd>줄자와 마커 기준 비교, 반복 측정, 보정표</dd></div><div><dt>분석</dt><dd>계통오차와 랜덤오차 분리, 평가 데이터 분리</dd></div><div><dt>도구</dt><dd>Python, NumPy, Arduino, 오실로스코프, rosbag</dd></div></dl>
+</section>
+<nav class="also" aria-label="다른 분야"><span>다른 분야</span><a href="../../projects/vision/">Vision</a><a href="../../projects/robotics/">로보틱스/자율주행</a><a href="../../projects/ai/">ML/AI</a><a href="../../projects/process/">공정 자동화</a></nav>
+</div>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../about/">자기소개</a><a href="../../projects/">프로젝트</a><a href="../../study/">기술 공부</a><a href="../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+
+</body>
+</html>

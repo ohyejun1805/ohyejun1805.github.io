@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화재 감지 로봇의 정지 시험 - 오예준</title>
+<meta name="description" content="언제 멈춰야 하는지 기준을 먼저 정하고, 헷갈리기 쉬운 장면과 실제 불꽃으로 시험했습니다. 순찰 중 정지 시험 4회에서 모두 멈췄습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/quality/couv/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="화재 감지 로봇의 정지 시험 - 오예준">
+<meta property="og:description" content="언제 멈춰야 하는지 기준을 먼저 정하고, 헷갈리기 쉬운 장면과 실제 불꽃으로 시험했습니다. 순찰 중 정지 시험 4회에서 모두 멈췄습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/quality/couv/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/quality/" style="view-transition-name: vt-sec-quality">품질과 시험</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-quality-couv">화재 감지 로봇의 정지 시험</span></h1>
+  <p class="abstract">언제 멈춰야 하는지 기준을 먼저 정하고, 헷갈리기 쉬운 장면과 실제 불꽃으로 시험했습니다. 순찰 중 정지 시험 4회에서 모두 멈췄습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>Co-UV 화재 순찰 로봇</dd></div><div><dt>활동</dt><dd>인하이브 → 2026 Advantech AIoT Innoworks, 2026.06–12</dd></div><div><dt>분야</dt><dd>품질과 시험</dd></div><div><dt>수상</dt><dd>Advantech AIoT 대상</dd></div></dl>
+</header>
+<div class="media"><figure><div class="pair"><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-real.jpg" alt="실제 라이터 불꽃을 비춘 카메라 화면. 위험도 0.995." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>0.995</b>실제 라이터 불꽃</span></div><div><div class="ph dark" style="--ar: 640 / 382;"><img src="../../../photos/r1-fire-screen.jpg" alt="화면에 띄운 불꽃 영상. 위험도 0.000." width="640" height="382" loading="lazy" decoding="async"></div><span class="tag"><b>0.000</b>화면 속 불꽃</span></div></div><figcaption><span class="no">그림 1</span>같은 불꽃 모양, 다른 위험도<span class="src">녹화한 센서 데이터를 Jetson에서 재생해 계산</span></figcaption></figure></div>
+<section class="sec sec-tight" aria-labelledby="rs-t"><h2 id="rs-t">주요 결과</h2><dl class="results"><div><dt>4 / 4<small>회</small></dt><dd>순찰 중 화재 감지 시 정지</dd></div><div><dt>0.30–0.80<small>초</small></dt><dd>정지 명령 후 멈출 때까지</dd></div></dl></section>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">화재 위험도 모델의 정확도와 실제 로봇의 정지 동작을 나눠서 시험했습니다.</p>
+  <ul class="keys measure"><li>위험도 0.90 이상이 3프레임 연속일 때만 정지. 한 번 튄 값에는 멈추지 않도록 설정</li><li>핫팩, 화면 속 불꽃, 손전등처럼 잘못 판단하기 쉬운 장면을 시험에 포함</li><li>학습에 쓰지 않은 1,370개 구간에서 위험도의 평균 절대오차 0.0277</li><li>실차 시험 전에 Gazebo 시뮬레이션에서 감지부터 관제 알림까지의 동작과 오탐 사례를 확인</li></ul>
+</section>
+<p class="cond"><b>조건</b>정지 시험은 4회라 반복 횟수가 적습니다. 거리와 조명을 바꿔 멈추지 않는 경우가 있는지 더 확인해야 합니다.</p>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/couv-test-hotpack.webp"><img src="../../../photos/couv-test-hotpack.webp" alt="뜨겁지만 불꽃이 아닌 열원은 위험도 0.352" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>핫팩</b>뜨겁지만 불꽃이 아닌 열원은 위험도 0.352</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-test-flashlight.webp"><img src="../../../photos/couv-test-flashlight.webp" alt="밝은 빛만 있는 장면은 위험도 0.000" width="898" height="660" loading="lazy" decoding="async"></a><figcaption><b>손전등</b>밝은 빛만 있는 장면은 위험도 0.000</figcaption></figure><figure><a class="zoom" href="../../../photos/couv-timeseries.webp"><img src="../../../photos/couv-timeseries.webp" alt="위에서부터 위험도, 최고 온도, CO, 이동, 열화상. 빨간 선이 정지 시점" width="1200" height="1028" loading="lazy" decoding="async"></a><figcaption><b>정지 시험 4회차 기록</b>위에서부터 위험도, 최고 온도, CO, 이동, 열화상. 빨간 선이 정지 시점</figcaption></figure></div></section>
+<section class="sec sec-tight" aria-labelledby="rl-t"><h2 id="rl-t">같은 프로젝트, 다른 분야</h2><ul class="related"><li><a href="../../../projects/vision/couv/"><span>Vision</span><b>RGB–열화상 정합과 화재 판별</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/robotics/couv/"><span>로보틱스/자율주행</span><b>Co-UV 화재 순찰 로봇</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li><li><a href="../../../projects/ai/couv/"><span>ML/AI</span><b>멀티모달 화재 위험도 모델</b><svg class="i-go" aria-hidden="true"><use href="#i-go"/></svg></a></li></ul></section>
+<nav class="pn" aria-label="품질과 시험의 다른 프로젝트"><a class="pn-prev" href="../../../projects/quality/alm/"><small>이전</small><span>LiDAR 장시간 발열 시험</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

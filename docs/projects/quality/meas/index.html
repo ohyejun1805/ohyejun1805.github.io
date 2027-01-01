@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>거리 센서의 오차를 나눠서 줄이기 - 오예준</title>
+<meta name="description" content="센서가 내보내는 거리를 얼마나 믿을 수 있는지 확인했습니다. 보정표에 쓰지 않은 5개 거리에서 평균 오차가 0.96%에서 0.37%로 줄었습니다.">
+<meta name="author" content="오예준">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="canonical" href="https://ohyejun1805.github.io/projects/quality/meas/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="거리 센서의 오차를 나눠서 줄이기 - 오예준">
+<meta property="og:description" content="센서가 내보내는 거리를 얼마나 믿을 수 있는지 확인했습니다. 보정표에 쓰지 않은 5개 거리에서 평균 오차가 0.96%에서 0.37%로 줄었습니다.">
+<meta property="og:url" content="https://ohyejun1805.github.io/projects/quality/meas/">
+<meta property="og:image" content="https://ohyejun1805.github.io/photos/r1-couv-robot.jpg">
+<link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../../assets/fonts/pretendard.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/site.css">
+<script src="../../../assets/site.js" defer></script>
+</head>
+<body class="">
+<a class="skip" href="#main">본문 바로가기</a>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <symbol id="i-go" viewBox="0 0 20 20"><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-out" viewBox="0 0 20 20"><path d="M8 4.5H4.5v11h11V12M11 4.5h4.5V9M15.5 4.5 9 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <g id="st-n"><circle r="1.85" fill="#FFFFFF"/><circle r="1.2" fill="#FFFFFF" stroke="#2443B5" stroke-width="0.6"/></g>
+  </defs>
+</svg>
+<header class="mast">
+  <div class="page mast-in">
+    <nav class="trail" aria-label="현재 위치"><a href="../../../" style="view-transition-name: vt-home">오예준</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/" style="view-transition-name: vt-projects">프로젝트</a><span class="tr-sep" aria-hidden="true">/</span><a href="../../../projects/quality/" style="view-transition-name: vt-sec-quality">품질과 시험</a></nav>
+    <nav class="sections" aria-label="사이트"><a href="../../../about/">자기소개</a><a href="../../../projects/" aria-current="true">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</header>
+<main id="main">
+<article class="page doc project">
+<header class="tb">
+  <h1><span class="vt" style="view-transition-name: vt-p-quality-meas">거리 센서의 오차를 나눠서 줄이기</span></h1>
+  <p class="abstract">센서가 내보내는 거리를 얼마나 믿을 수 있는지 확인했습니다. 보정표에 쓰지 않은 5개 거리에서 평균 오차가 0.96%에서 0.37%로 줄었습니다.</p>
+  <dl class="byline"><div><dt>프로젝트</dt><dd>거리 센서 측정과 보정</dd></div><div><dt>활동</dt><dd>전기전자계측 수업, 2026년 2학기</dd></div><div><dt>분야</dt><dd>품질과 시험</dd></div></dl>
+</header>
+<div class="media"><figure><div class="ph paper" style="--ar: 812 / 427; --pos: 50% 50%;"><img src="../../../photos/meas-tof-lut.webp" alt="왼쪽은 실제 거리와 센서 출력, 오른쪽은 거리별 부호 있는 오차. 보정 후 오차가 0% 근처에 모임." width="812" height="427" loading="lazy" decoding="async"></div><figcaption><span class="no">그림 1</span>보정 전후 출력과 오차<span class="src">회색은 보정 전, 초록은 보정 후</span></figcaption></figure><section><p class="cap"><span class="no">표 1</span>보정 전후 오차, 거리마다 50회 평균</p><div class="scroll" tabindex="0" role="region" aria-label="보정 전후 오차, 거리마다 50회 평균"><table class="t-res"><thead><tr><th>실제 거리</th><th class="n">보정 전</th><th class="n">보정 후</th></tr></thead><tbody><tr><td class="k">15 cm</td><td class="n">−2.53%</td><td class="n after">+0.67%</td></tr><tr><td class="k">30 cm</td><td class="n">−0.90%</td><td class="n after">−0.17%</td></tr><tr><td class="k">50 cm</td><td class="n">−0.26%</td><td class="n after">+0.12%</td></tr><tr><td class="k">65 cm</td><td class="n">+0.25%</td><td class="n after">+0.52%</td></tr><tr><td class="k">80 cm</td><td class="n">+0.86%</td><td class="n after">+0.36%</td></tr><tr><td class="k">평균(절댓값)</td><td class="n">0.96%</td><td class="n after">0.37%</td></tr></tbody></table></div></section></div>
+<section class="sec sec-tight" aria-labelledby="rl-role">
+  <h2 id="rl-role">맡은 일</h2>
+  <p class="measure">ToF 거리 센서를 Arduino에 연결해 거리마다 50회씩 재고, 보정표를 만들어 검증했습니다.</p>
+  <ul class="keys measure"><li>50회 평균이 실제 거리에서 벗어난 정도는 계통오차, 50회 값의 표준편차는 랜덤오차로 구분</li><li>계통오차는 6개 거리로 만든 보정표로, 랜덤오차는 이동평균 필터로 축소</li><li>필터를 쓰자 오차가 오히려 커진 원인을 추적해, 센서를 옮기던 중의 값이 섞인 것을 발견. 고정 후 다시 재자 랜덤오차 약 43% 감소</li></ul>
+</section>
+<p class="cond"><b>조건</b>65 cm에서는 보정 후 오차가 조금 커졌습니다. 센서를 손으로 다시 놓을 때마다 값이 0.1~0.2 cm씩 달라져, 고정 지그가 필요합니다.</p>
+<section class="sec" aria-labelledby="g-t"><h2 id="g-t">실험 기록</h2><p class="sec-note">사진을 누르면 크게 볼 수 있습니다.</p><div class="shots" data-group><figure><a class="zoom" href="../../../photos/meas-tof-plotter.webp"><img src="../../../photos/meas-tof-plotter.webp" alt="센서를 50 cm에서 30 cm로 옮길 때의 출력. 평균 내는 개수가 많을수록 매끄럽지만 늦게 따라옴" width="697" height="333" loading="lazy" decoding="async"></a><figcaption><b>이동평균 필터 응답</b>센서를 50 cm에서 30 cm로 옮길 때의 출력. 평균 내는 개수가 많을수록 매끄럽지만 늦게 따라옴</figcaption></figure></div></section>
+<nav class="pn" aria-label="품질과 시험의 다른 프로젝트"><a class="pn-prev" href="../../../projects/quality/dispensing/"><small>이전</small><span>폭은 합격인데 설비는 이상할 때</span></a><a class="pn-next" href="../../../projects/quality/scout/"><small>다음</small><span>로봇 위치 오차의 원인 찾기</span></a></nav>
+</article>
+</main>
+<footer class="foot">
+  <div class="page foot-in">
+    <p class="foot-name">오예준<span>인하대학교 전기전자공학과</span></p>
+    <p class="foot-links"><a href="mailto:yjun1805@naver.com">yjun1805@naver.com</a><a href="https://github.com/ohyejun1805">GitHub</a></p>
+    <nav class="foot-nav" aria-label="사이트 아래 메뉴"><a href="../../../about/">자기소개</a><a href="../../../projects/">프로젝트</a><a href="../../../study/">기술 공부</a><a href="../../../papers/">논문 분석</a></nav>
+  </div>
+</footer>
+<dialog class="viewer" aria-label="사진 크게 보기">
+  <div class="v-top"><p aria-live="polite"></p><button type="button" class="v-close">닫기</button></div>
+  <div class="v-slide"><img alt=""></div>
+  <div class="v-nav"><button type="button" class="v-prev">이전</button><a class="v-open" target="_blank" rel="noopener">원본 열기</a><button type="button" class="v-next">다음</button></div>
+</dialog>
+</body>
+</html>

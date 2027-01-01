@@ -36,16 +36,22 @@ sys.path.insert(0, str(HERE))
 from content import ENTRIES, PROJECTS, SECTORS, VARIANTS  # noqa: E402
 import edwards as E  # noqa: E402
 from gallery import GALLERIES  # noqa: E402
+import quality as Q  # noqa: E402
 import study as S  # noqa: E402
+
+# 품질과 시험 분야는 edwards의 그래프를 함께 쓰므로 따로 두고 여기서 합친다
+SECTORS["quality"] = Q.SECTOR
+ENTRIES["quality"] = Q.ENTRIES
+PROJECTS.update(Q.PROJECTS)
 
 SITE_URL = "https://ohyejun1805.github.io/"
 EMAIL = "yjun1805@naver.com"
 GITHUB = "https://github.com/ohyejun1805"
 UPDATED = "2026년 12월"
-SECTOR_ORDER = ["vision", "robotics", "ai", "process"]
-PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "dispensing", "uavugv", "gigacha", "lab", "bdd", "vla"]
+SECTOR_ORDER = ["vision", "robotics", "ai", "process", "quality"]
+PROJECT_ORDER = ["couv", "roverx", "campus", "alm", "dispensing", "uavugv", "gigacha", "lab", "bdd", "vla", "scout", "meas"]
 SECTOR_THUMB = {"vision": "p5-morai-detection.jpg", "robotics": "p2-alm-robot.jpg",
-                "ai": "r1-fire-real.jpg", "process": "dt-unity-run.webp"}
+                "ai": "r1-fire-real.jpg", "process": "dt-unity-run.webp", "quality": "dt-blockage.webp"}
 SECTOR_THUMB_POS = {"robotics": "50% 30%"}
 
 SECTIONS = [("about", "자기소개"), ("projects", "프로젝트"), ("study", "기술 공부"), ("papers", "논문 분석")]
@@ -388,7 +394,7 @@ def projects_index() -> str:
         for k in SECTOR_ORDER)
     tb = title_block("프로젝트", "vt-projects",
                      "같은 프로젝트라도 분야마다 그 분야에서 한 일만 따로 정리했습니다. 지원 직무와 가까운 분야부터 보세요.",
-                     [("프로젝트", f"{len(PROJECT_ORDER)}개"), ("분야", "4개"), ("기간", "2025.12 – 2026.12")])
+                     [("프로젝트", f"{len(PROJECT_ORDER)}개"), ("분야", f"{len(SECTOR_ORDER)}개"), ("기간", "2025.12 – 2026.12")])
     body = f"""<div class="page doc">
 {tb}
 <ol class="contents contents-img">
@@ -396,7 +402,7 @@ def projects_index() -> str:
 </ol>
 </div>"""
     return shell(title="프로젝트 - 오예준", path="projects/", depth=depth, body=body, trail=[], section="projects",
-                 desc="오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화 분야로 나눠 정리했습니다.")
+                 desc="오예준의 프로젝트를 Vision, 로보틱스/자율주행, ML/AI, 공정 자동화, 품질과 시험 분야로 나눠 정리했습니다.")
 
 
 def variant_entries(v: dict) -> list[dict]:
